@@ -17,6 +17,8 @@ freak <command> [file.fk] [options]
 | `freak init NAME [--template=cli\|lib\|http]` | Create a project: manifest, sources and a test |
 | `freak doctor` | Validate the toolchain and payload |
 | `freak upgrade` | Download and stage a newer FREAK |
+| `freak v4 check\|emit\|build FILE.fk [--output=ABS]` | Run the bundled V4 preview compiler (since 0.16.0); see [below](#the-bundled-v4-preview) |
+| `freak bootstrap-v4 --source=DIR --output=NEW_DIR` | Build a V4 preview yourself from a source checkout |
 | `freak hangar <cmd>` | Package manager (also a standalone `hangar` binary) |
 | `freak version`, `freak --version`, `freak -V` | Print the version |
 | `freak help`, `freak --help`, `freak -h` | Print the help screen |
@@ -44,7 +46,8 @@ freak <command> [file.fk] [options]
 
 | Flag | Effect |
 |---|---|
-| `--llvm` | LLVM IR backend. **Default.** Full language surface |
+| `--llvm` | LLVM backend. **Default.** Full language surface. Since 0.16.0 it builds in process through LLVM's IRBuilder |
+| `--llvm-text` | LLVM through textual IR handed to Clang, the 0.15 path. Same as `FREAK_IRBUILDER=off` |
 | `--c` | Portable C backend. No claimed executable shape storage |
 | `--O0` … `--O3` | Optimisation level. Default `--O2`. The older `--opt=N` still works |
 | `--flto`, `--tlto` | Full or thin LTO. The older `--lto[=thin\|full\|off]` still works |
@@ -52,6 +55,8 @@ freak <command> [file.fk] [options]
 | `--target=TRIPLE` | Cross-compile target triple |
 | `--strict-borrow` | Enable the opt-in Phase-1 ownership checker |
 | `-o NAME`, `--output=NAME` | Name of the output binary. Default: the source basename |
+| `--lib-dir=DIR`, `--link=NAME` | Extra library folders and libraries for [native C libraries](ffi.html). Both repeat |
+| `--timings`, `--timings=json` | Print a per-phase millisecond table after the build (also on `test`, `hangar` and `bootstrap-v4`). `FREAK_TIMINGS=1` or `json` does the same |
 
 Flags may appear in any order after the file:
 
@@ -73,6 +78,31 @@ freak build game.fk --strict-borrow
 > `--voice=`, `--clearance=` and `--build-mode=` are V4-only. The output name
 > can be chosen with `-o NAME` or `--output=NAME`; without it, it is the source
 > basename plus `.exe` (Windows) or no extension elsewhere.
+
+### Build output and timings
+
+Since 0.16.0 a build in a terminal shows live phase rows (sources, lexing,
+parsing, type checking, emit, link) with a millisecond timer each, and ends
+with a summary card. Every build-shaped command reports how long it took. When
+output goes to a pipe or a CI log, the plain line-by-line output is used
+instead. `--timings` adds the full phase table, and `--timings=json` prints the
+same data as JSON for tools.
+
+### The IRBuilder backend
+
+From 0.16.0 the default LLVM backend builds each module in process with LLVM
+22.1.8's own IRBuilder, optimises it there and writes an object file directly.
+Clang only links. The textual `.ll` is still written beside your source. You
+normally have nothing to change; these knobs exist for the rare case:
+
+- `--llvm-text`, or `FREAK_IRBUILDER=off` for a whole shell, uses the old
+  textual path. `--lto=thin|full` builds always use it.
+- `FREAK_IRBUILDER_TRACE=1` prints which path a build took.
+- If the IRBuilder stumbles on a module, the build prints one dim line and
+  carries on from the textual IR.
+- `freak doctor` reports `LLVM backend: in-process IRBuilder, LLVM 22.1.8`.
+  On Windows, `freak.exe` needs `runtime/LLVM-C.dll` from the install for
+  this path and falls back to textual IR without it.
 
 ## `--strict-borrow`
 
@@ -126,12 +156,12 @@ standalone binary.
 | `hangar publish [--dry-run]` | works |
 | `hangar search <query>` | not in this build |
 
-> [!warn]
-> On Windows, `hangar add <name> <git-url>` fails in 0.15.1 while cleaning up
-> its temporary clone (*"could not safely remove complete owned temporary
-> directory"*), because Git's read-only object files can't be deleted. Clone
-> the repository yourself and use `hangar add <name> --path <clone>` until the
-> fix ships.
+> [!note]
+> Since 0.16.0 Hangar only requires that you own the project folder. Projects
+> on a second Windows drive (`D:\Projects\app`, which inherits "Authenticated
+> Users: Modify") and folders created under `umask 002` used to be refused with
+> `package transaction original lock parking failed`; they work now. Hangar's
+> private state under `.freak` keeps the strict ownership rules.
 
 What `hangar init` writes:
 
@@ -153,11 +183,33 @@ comparison and `^`-constraint logic you can call directly — see
 > an app, `entry`, which both `freak init` and `hangar init` write. See
 > [Hangar & packages](hangar.html).
 
+## The bundled V4 preview
+
+Every 0.16.0 release archive carries a prebuilt V4 preview compiler under
+`v4/`, and the installers put it at `<install root>/v4/`. `freak v4` forwards
+its arguments there and returns its exit status:
+
+```sh
+freak v4 --version
+freak v4 check /abs/path/app.fk
+freak v4 build /abs/path/app.fk --output=/abs/path/app
+```
+
+It is a preview, not the supported compiler: paths must be absolute, the
+output folder must be owned by you and not writable by other users (so `/tmp`
+itself is refused), Clang 15 or newer is needed, and it builds for the host
+only. `freak build` stays the V3 compiler this site documents. The Homebrew
+formula does not install `v4/` yet; run `freak bootstrap-v4` there instead.
+
 ## Environment
 
 | Variable | Meaning |
 |---|---|
 | `FREAK_HOME` | Authoritative payload root. Overrides checkout-relative and executable-adjacent discovery |
+| `FREAK_IRBUILDER` | `off` forces the textual LLVM path (same as `--llvm-text`) |
+| `FREAK_IRBUILDER_TRACE` | `1` prints which LLVM path each build took |
+| `FREAK_TIMINGS` | `1` or `json`: same as `--timings` / `--timings=json` |
+| `FREAK_STD` | `bundled` ignores any selected [std bundle](hangar.html#standard-library-bundles) and uses the std shipped with the compiler |
 
 Discovery order for `runtime/` and `std/`:
 

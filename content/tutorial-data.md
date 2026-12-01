@@ -179,9 +179,9 @@ The `array_*` **builtins** are more forgiving — `array_len`, `array_get`,
 `array_set`, `array_push` accept either. Builtins bridge; library tasks do not.
 
 > [!warn]
-> Two helpers are broken in the shipping compiler: `array_sort_word()`
-> segfaults, and `array_unique()` returns an empty array. Use `array_sort_int`,
-> and deduplicate by hand.
+> `array_unique()` is broken in the shipping compiler: it returns `0` and
+> empties the array, so deduplicate by hand. (`array_sort_word()` segfaulted up
+> to 0.15.x and works since 0.16.0.)
 
 ## Step 6 — Choosing between them
 

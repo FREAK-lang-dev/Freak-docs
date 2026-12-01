@@ -1,0 +1,22 @@
+use std::ffi
+
+extern [C] {
+    task abs(v: c_int) -> c_int
+    task strlen(s: *const c_char) -> usize
+    @link_name("labs")
+    task long_abs(v: c_long) -> c_long
+}
+
+
+task main() -> void {
+    say word_from_int(abs(0 - 41))
+    say word_from_int(long_abs(0 - 7))
+    pilot text = ffi::cstring("Takeru")
+    say word_from_int(strlen(text))
+    say ffi::from_cstring(text)
+    ffi::free(text)
+    pilot buf = ffi::alloc(8)
+    ffi::write_i32(buf, 1234)
+    say word_from_int(ffi::read_i32(buf))
+    ffi::free(buf)
+}

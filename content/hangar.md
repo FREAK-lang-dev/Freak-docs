@@ -98,7 +98,8 @@ An import is checked, not skipped:
 ## What does get linked
 
 `cli_load_std` in `src/cli/build.fk` is how the standard library reaches your
-program. It concatenates a fixed list ahead of your source:
+program. Since 0.16.0 the list comes from the `[modules]` table of
+`std/std.toml`, and the files are concatenated ahead of your source:
 
 | Source | When |
 |---|---|
@@ -110,8 +111,11 @@ program. It concatenates a fixed list ahead of your source:
 | `std/test.fk` | The source text contains `use std::test` |
 | `std/json_document.fk` | The source text contains `use std::json_document` |
 | `std/http_server.fk` | The source text contains `use std::http_server` |
+| `std/random.fk` | The source text contains `use std::random` |
+| `std/crypto.fk` | The source text contains `use std::crypto` |
+| `std/tls.fk` | The source text contains `use std::tls` (also links the bundled Mbed TLS) |
 
-Those six `use` forms are **textual triggers**, not imports — the build greps
+Those nine `use` forms are **textual triggers**, not imports — the build greps
 your source for the string and links a hard-coded path. Everything else already
 in that list is in scope whether you write `use` or not. Packages are not part
 of this list: they come in through `[dependencies]` and `use name::{item}`, as
@@ -136,16 +140,17 @@ These are the `hangar` subcommands.
 | `hangar version patch\|minor\|major` | Bump it in the manifest |
 | `hangar audit` / `hangar audit --fix` | Verify or repair package integrity |
 | `hangar auth login` / `hangar auth status` / `hangar auth logout` | Sign in, see who you are, sign out (`hangar login` / `hangar logout` are shortcuts) |
-| `hangar publish [--dry-run]` | Publish to the registry |
+| `hangar publish [--dry-run]` | Publish to the registry. Needs a changelog entry for the version (since 0.16.0) |
+| `hangar std status\|list\|update\|install <file>\|use\|rollback\|pin\|unpin\|prune` | Manage [standard library bundles](#standard-library-bundles) (since 0.16.0) |
 
 `hangar search` from the specification does not exist in this build.
 
-> [!warn]
-> On Windows, `hangar add <name> <git-url>` fails in 0.15.1 while cleaning up
-> its temporary clone (*"could not safely remove complete owned temporary
-> directory"*), because Git's read-only object files can't be deleted. Clone
-> the repository yourself and use `hangar add <name> --path <clone>` until the
-> fix ships.
+> [!note]
+> Since 0.16.0 Hangar only requires that you own the project folder. Projects
+> on a second Windows drive (`D:\Projects\app`, which inherits "Authenticated
+> Users: Modify") and folders created under `umask 002` used to be refused with
+> `package transaction original lock parking failed`; they work now. Hangar's
+> private state under `.freak` keeps the strict ownership rules.
 
 ### Signing in
 
@@ -165,6 +170,44 @@ what would be uploaded. The registry defaults to
 > Tokens saved by 0.15.0's `hangar login` don't record which registry they
 > belong to, so Hangar only sends them to the default registry. Sign in again
 > to use another one.
+
+### Changelogs
+
+Since 0.16.0 `hangar publish` reads `CHANGELOG.md`, or the file that
+`[project] changelog` names, and refuses to publish unless it has a heading for
+the version being published with text under it:
+
+```markdown
+## 0.2.0
+
+- Added `scout` for recursive listings.
+```
+
+The entry is sent with the package, and the registry shows it on the
+package's Changelog tab.
+
+### Standard library bundles
+
+From 0.16.0 the standard library can be updated without a new compiler. The
+CLI loads std through the `std/std.toml` manifest, and can switch to a newer
+signed std bundle kept under `~/.hangar/std`:
+
+| Command | Effect |
+|---|---|
+| `hangar std status` | Which std a build would use, and why |
+| `hangar std install <file>` | Install a bundle from a file |
+| `hangar std update` / `list` | Fetch or list available bundles |
+| `hangar std use <version>` / `rollback` | Select a bundle, or go back to the previous one |
+| `hangar std pin` / `unpin` | Pin the selection in the project's `std.lock` |
+| `hangar std prune` | Delete bundles nothing uses |
+
+Bundles are checked with a built-in Ed25519 verifier, must match the
+compiler's API levels, and are re-hashed before every build. A damaged
+selected bundle makes the build fall back to the bundled std with a notice; a
+damaged or missing bundle pinned by `std.lock` stops the build and says how to
+fix it. `FREAK_STD=bundled` forces the copy that shipped with the compiler.
+`runtime`, `ui` and `http_server` always come from the compiler. Hosted bundles
+come after 0.16.0, so `hangar std install <file>` is the way in for now.
 
 ### Registry dependencies
 

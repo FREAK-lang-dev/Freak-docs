@@ -1,0 +1,13 @@
+use std::crypto
+use std::random
+
+task main() -> void {
+    pilot data = ByteBuffer::new()
+    data.write_word("abc")
+    pilot digest = ByteBuffer::new()
+    say bool_to_word(crypto_sha256(data, digest))
+    say word_from_int(digest.length())
+    pilot roll = random_secure_range(1, 6)
+    say bool_to_word(roll >= 1 and roll <= 6)
+    say word_from_int(random_secure_hex(4).length())
+}

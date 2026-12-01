@@ -48,8 +48,8 @@ language as it is meant to be. Neither compiler implements all of it. V3
 implements a small core. V4 understands much more of it than it can run yet.
 
 > [!note]
-> The released V3 compiler prints the name Maverick too: `freak --version`
-> answers `freak 0.15.1 (Maverick)`. That overlap is historical. In this book
+> Releases 0.13 to 0.15 of the V3 compiler printed the name Maverick too.
+> Since 0.16.0 `freak --version` answers `freak 0.16.0 (Afterburner)`. In this book
 > "V3" always means the compiler you install, and "V4" always means the new one
 > under development.
 
