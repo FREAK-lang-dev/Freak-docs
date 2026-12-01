@@ -176,7 +176,7 @@ Your guess: You guessed: 50</code></pre>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Step 3: a secret number between 1 and 100.</span>
-<span class="c-com">-- V3 has no random-number library, so the clock supplies the unpredictability.</span>
+<span class="c-com">-- The clock supplies the unpredictability (fine for a game; use std::random for secrets).</span>
 <span class="c-kw">task</span> <span class="c-fn">secret_number</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> micros <span class="c-op">=</span> time<span class="c-op">::</span><span class="c-fn">monotonic_ns</span>() <span class="c-op">/</span> <span class="c-num">1000</span>
     <span class="c-kw">give back</span> micros <span class="c-op">%</span> <span class="c-num">100</span> <span class="c-op">+</span> <span class="c-num">1</span>
