@@ -27,6 +27,8 @@ from pathlib import Path
 
 from evidence import diagnostic_expectations, expectations, file_hash, input_hash
 
+# Codenames of stable V3-line releases (0.13-0.15 Maverick, 0.16 Afterburner).
+V3_CODENAMES = ('Maverick', 'Afterburner')
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "examples"
 REJECTED = ROOT / "diagnostics" / "v3"
@@ -288,8 +290,8 @@ def main() -> int:
         print("compiler version probe failed", file=sys.stderr)
         return 2
     compiler_version = ver_out.strip().splitlines()[0] if ver_out.strip() else "unknown"
-    if 'Maverick' not in compiler_version or provenance['release'].lstrip('v') not in compiler_version:
-        print("release is not the matching V3 Maverick compiler; refusing to mix generations", file=sys.stderr)
+    if not any(name in compiler_version for name in V3_CODENAMES) or provenance['release'].lstrip('v') not in compiler_version:
+        print("release is not the matching V3 compiler; refusing to mix generations", file=sys.stderr)
         return 2
 
     results = {}

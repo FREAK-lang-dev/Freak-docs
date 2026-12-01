@@ -74,7 +74,7 @@ and on demand. Unattended runs use the stable V3 tag committed in `v3-release.tx
 Advance that pin and regenerate the report/site together when adopting a newer
 V3 release. Manual dispatch or `--release` can override it for evaluation (even
 with `latest`), but PR publication evidence must match the committed pin.
-A compiler without the V3 Maverick identity is rejected. Future V4 releases
+A compiler without a V3 release identity (Maverick, Afterburner) is rejected. Future V4 releases
 cannot change the V3 selection; V4 retains its separate snapshot job.
 
 Successful trusted runs upload `docs-v3-verified` for the host site's sync job
@@ -94,7 +94,7 @@ never approve reviews. Scheduled runs start when this workflow is merged
 to the default branch. They do not auto-merge or deploy.
 
 ```sh
-python tools/refresh.py --release v0.15.1 --jobs 6
+python tools/refresh.py --release v0.16.0 --jobs 6
 python tools/verify_v4.py --checkout ../Freak-lang   # checked out at v4-snapshot.txt
 python -m unittest discover -s tests -v
 # After committing regenerated files, check the exact static publication:
