@@ -153,9 +153,10 @@ value out first, give it a name, and interpolate the name.
 
 ## Step 3: a secret number
 
-The game needs a number the player cannot predict. Most languages have a
-random-number library. V3 does not have one yet, so this program takes its
-unpredictability from the clock.
+The game needs a number the player cannot predict. Since 0.16.0 V3 has a
+random-number library, `std::random`, but this step takes its unpredictability
+from the clock, which needs no library at all and shows how a namespaced
+builtin works.
 
 {{example:book_guess_secret}}
 
@@ -190,13 +191,16 @@ range instead. `and` joins two conditions and is true when both are.
 
 > [!warn]
 > A clock is fine for a game and wrong for anything that must not be guessed.
-> Do not use this technique for passwords, tokens or keys.
+> Do not use this technique for passwords, tokens or keys. For those, write
+> `use std::random` and call `random_secure_range(1, 100)`, which draws from
+> the operating system's secure generator; see
+> [the standard library](stdlib.html#stdcrypto-and-stdrandom).
 
 > [!planned]
-> The specification includes a `std::random` module, with
-> `random::rand_int_range(lo, hi)` for a whole number in a range and
-> `random::secure()` for randomness from the operating system. Neither
-> compiler has it yet.
+> The specification's `std::random` has the shape
+> `random::rand_int_range(lo, hi)` and `random::secure()`. V3's module is
+> named differently (`random_secure_range`, `random_secure_int`, ...) and has
+> no seeded generator.
 
 ## Step 4: comparing the guess
 

@@ -76,7 +76,7 @@
     <span class="c-attr">@link_name</span>(<span class="c-str">&quot;greet_add&quot;</span>)
     <span class="c-kw">task</span> <span class="c-fn">plus</span>(a<span class="c-op">:</span> c_int, b<span class="c-op">:</span> c_int) <span class="c-op">-&gt;</span> c_int
 }</code></pre></div>
-<p>A block declares any number of tasks from one library, on both backends. Signatures use the [<code>std::ffi</code> C types](#types-at-the-boundary). <code>@link_name(&quot;sym&quot;)</code> binds a FREAK name to a different C symbol. The C library is always linked, so a block without <code>link=</code> reaches libc directly:</p>
+<p>A block declares any number of tasks from one library, on both backends. Signatures use the <a href="#types-at-the-boundary">C boundary types</a>. <code>@link_name(&quot;sym&quot;)</code> binds a FREAK name to a different C symbol. The C library is always linked, so a block without <code>link=</code> reaches libc directly:</p>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/ffi_blocks.fk</span>
@@ -147,9 +147,9 @@ Takeru
     <span class="ex-name">examples/extern.fk</span>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- V3&#x27;s `extern` is a single flat declaration -- no `extern [C] { ... }`</span>
-<span class="c-com">-- block, no calling convention, no `link=`. Parameter and return types</span>
-<span class="c-com">-- are single identifiers.</span>
+  <pre class="code"><code><span class="c-com">-- The one-line `extern task` form: one declaration, no block, no `link=`.</span>
+<span class="c-com">-- Since 0.16.0 `extern [C] { ... }` blocks also exist (see extern &amp; FFI).</span>
+<span class="c-com">-- Parameter and return types are single identifiers.</span>
 <span class="c-com">--</span>
 <span class="c-com">-- The declared symbol must exist at link time and must not start with</span>
 <span class="c-com">-- the reserved `__freak_` prefix.</span>

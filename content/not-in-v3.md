@@ -112,7 +112,8 @@ repeat array_len(items) times {
 ```
 
 There is no `std::iter` either — no `.map`, `.filter`, `.fold`, `.any`,
-`.collect`. Write the loop.
+`.collect`. Write the loop. (Since 0.16.0 lists do have `.contains`, `.join`
+and `==`, and `list_sort_int` / `list_sort_word` sort them.)
 
 ## Closures
 

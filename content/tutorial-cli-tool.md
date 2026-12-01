@@ -81,7 +81,7 @@ task target_path() -> word {
 
 ## Step 4 — Counting
 
-No regex, no `.split()` into a list. Walk the characters:
+No regex, and `.split()` (since 0.16.0) only splits on one fixed separator, so for this format walk the characters:
 
 ```fk
 task count_words(text: word) -> int {
@@ -192,7 +192,7 @@ Worth knowing before you plan a bigger tool:
 | You might want | V3 reality |
 |---|---|
 | `result<T, E>` and `?` | None. Sentinels and `process::exit` |
-| `.split(",")` into a list | `string_split` returns an encoded word, not a list. Walk characters |
+| `.split(",")` into a list | Works since 0.16.0 and gives a `List<word>`. `string_split` from `std/string.fk` still returns an encoded word |
 | A map for counting words | No `Map<K,V>`. Two parallel collections and `array_find` |
 | `for each line in lines` | `for each` walks a `List<T>` or an int range, not a word. Here, a counted loop plus an index |
 | Writing to stderr | No stderr writer. Everything goes to stdout |

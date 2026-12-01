@@ -480,9 +480,17 @@ Hello, Ada!
 
 ## In V4
 
-V4 has no installer and no release. To try it you need a copy of the compiler
-repository and Python, and you build programs with a script from that
-repository:
+Since 0.16.0 every release archive carries a V4 preview compiler, which you
+reach through `freak v4` with absolute paths:
+
+```sh
+freak v4 build /abs/path/hello.fk --output=/abs/path/hello
+```
+
+The V4 notes in this book are pinned to one development commit rather than to
+that preview. To reproduce them exactly you need a copy of the compiler
+repository at that commit and Python, and you build programs with a script
+from that repository:
 
 ```sh
 python src/compiler/v4/build_v4.py hello.fk -o hello

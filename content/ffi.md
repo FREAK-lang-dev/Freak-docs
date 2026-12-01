@@ -17,7 +17,7 @@ extern [C, link="greet"] {
 ```
 
 A block declares any number of tasks from one library, on both backends.
-Signatures use the [`std::ffi` C types](#types-at-the-boundary).
+Signatures use the [C boundary types](#types-at-the-boundary).
 `@link_name("sym")` binds a FREAK name to a different C symbol. The C library
 is always linked, so a block without `link=` reaches libc directly:
 

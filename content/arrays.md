@@ -168,7 +168,8 @@ loop will not extend the iteration.
 ## std/algorithm.fk helpers
 
 Plain FREAK source, linked by `freak build` and `freak run` (not `freak check`).
-Every helper takes a **legacy `int` handle**.
+Every `array_*` helper takes a **legacy `int` handle**; the `list_sort_*`
+helpers take a `List`.
 
 | Task | Signature | Notes |
 |---|---|---|

@@ -126,7 +126,7 @@ error: unexpected &#x27;or else&#x27;</code></pre></div>
     <span class="c-kw">say</span> <span class="c-fn">array_get</span>(items, i)
     i <span class="c-op">+=</span> <span class="c-num">1</span>
 }</code></pre></div>
-<p>There is no <code>std::iter</code> either — no <code>.map</code>, <code>.filter</code>, <code>.fold</code>, <code>.any</code>, <code>.collect</code>. Write the loop.</p>
+<p>There is no <code>std::iter</code> either — no <code>.map</code>, <code>.filter</code>, <code>.fold</code>, <code>.any</code>, <code>.collect</code>. Write the loop. (Since 0.16.0 lists do have <code>.contains</code>, <code>.join</code> and <code>==</code>, and <code>list_sort_int</code> / <code>list_sort_word</code> sort them.)</p>
 <h2 id="closures">Closures<a class="anchor" href="#closures" aria-label="Link to this section">#</a></h2>
 <div class="codeblock"><pre class="code"><code>error: unexpected &#x27;|&#x27; — this token cannot start an expression</code></pre></div>
 <p>No lambdas, no capture modes, no <code>Callable</code> / <code>MutCallable</code> / <code>OneShot</code>. Since tasks cannot be passed as values, the substitute is a named task plus a dispatch <code>when</code>:</p>

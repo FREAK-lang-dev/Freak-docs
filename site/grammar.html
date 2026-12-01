@@ -180,6 +180,10 @@ impl-method = &quot;task&quot; identifier &quot;(&quot; params &quot;)&quot; [ &
 task-decl   = &quot;task&quot; identifier &quot;(&quot; params &quot;)&quot; [ &quot;-&gt;&quot; type ] block
 
 extern-decl = &quot;extern&quot; &quot;task&quot; identifier &quot;(&quot; ext-params &quot;)&quot; &quot;-&gt;&quot; type
+            | &quot;extern&quot; &quot;[&quot; extern-attr { &quot;,&quot; extern-attr } &quot;]&quot; &quot;{&quot; { extern-item } &quot;}&quot;
+extern-attr = identifier [ &quot;=&quot; string ]
+            | &quot;if&quot; identifier &quot;=&quot; string
+extern-item = [ &quot;@link_name&quot; &quot;(&quot; string &quot;)&quot; ] &quot;task&quot; identifier &quot;(&quot; ext-params &quot;)&quot; [ &quot;-&gt;&quot; type ]
 
 params      = [ param { &quot;,&quot; param } ]
 param       = &quot;self&quot; | identifier &quot;:&quot; type

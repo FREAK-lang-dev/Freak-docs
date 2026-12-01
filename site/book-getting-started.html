@@ -356,7 +356,9 @@ Hello, Ada!</code></pre></div>
 <div class="codeblock"><pre class="code"><code>  run: passed (11 ms), exit 0
 1 passed, 0 failed (1 tests)</code></pre></div>
 <h2 id="in-v4">In V4<a class="anchor" href="#in-v4" aria-label="Link to this section">#</a></h2>
-<p>V4 has no installer and no release. To try it you need a copy of the compiler repository and Python, and you build programs with a script from that repository:</p>
+<p>Since 0.16.0 every release archive carries a V4 preview compiler, which you reach through <code>freak v4</code> with absolute paths:</p>
+<div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>freak v4 build /abs/path/hello.fk --output=/abs/path/hello</code></pre></div>
+<p>The V4 notes in this book are pinned to one development commit rather than to that preview. To reproduce them exactly you need a copy of the compiler repository at that commit and Python, and you build programs with a script from that repository:</p>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>python src/compiler/v4/build_v4.py hello.fk -o hello
 ./hello</code></pre></div>
 <p>At the commit this book is pinned to, V4 builds and runs this version of the first program:</p>

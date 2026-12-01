@@ -199,12 +199,14 @@ empty words or `false`.
 |---|---|
 | `time::now_ms()` | `-> int` — milliseconds since the epoch |
 | `time::monotonic_ns()` | `-> int` — nanoseconds from a monotonic clock |
+| `time::sleep(ms)` | `int -> void` — pause for `ms` milliseconds |
 
 Use `monotonic_ns()` for measuring elapsed time; it does not jump when the wall
 clock is adjusted.
 
-There is no `sleep`, no `Instant`, no `Duration`, and no duration literals like
-`500.milliseconds`.
+`time::sleep(ms)` pauses for `ms` milliseconds (inside an `oni::` green task it
+parks only that task). There is no `Instant`, no `Duration`, and no duration
+literals like `500.milliseconds`.
 
 ## `tcp::` builtins
 

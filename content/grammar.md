@@ -173,6 +173,10 @@ impl-method = "task" identifier "(" params ")" [ "->" type ] block
 task-decl   = "task" identifier "(" params ")" [ "->" type ] block
 
 extern-decl = "extern" "task" identifier "(" ext-params ")" "->" type
+            | "extern" "[" extern-attr { "," extern-attr } "]" "{" { extern-item } "}"
+extern-attr = identifier [ "=" string ]
+            | "if" identifier "=" string
+extern-item = [ "@link_name" "(" string ")" ] "task" identifier "(" ext-params ")" [ "->" type ]
 
 params      = [ param { "," param } ]
 param       = "self" | identifier ":" type

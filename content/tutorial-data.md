@@ -107,7 +107,7 @@ queue.push(20)
 say word_from_int(queue.pop())      -- 20
 ```
 
-Still no `insert`, `remove`, `sort` or iterator.
+Still no `insert`, `remove` or iterator. Since 0.16.0 `list_sort_int` / `list_sort_word` give back a sorted copy.
 
 ## Step 4 — The restriction
 
@@ -190,7 +190,7 @@ The `array_*` **builtins** are more forgiving — `array_len`, `array_get`,
 | Typed elements, fixed size | `List<T>` |
 | Numbers without converting to `word` | `List<int>` / `List<num>` |
 | Growing a collection | `List<T>` + `.push()` |
-| Sorting, joining, searching | Legacy handle + `std/algorithm.fk` |
+| Sorting, joining, searching | `List<T>` with `.join` / `.contains` and `list_sort_*` (0.16.0), or a legacy handle + `std/algorithm.fk` |
 | A field inside a shape | Legacy handle — `List` is rejected |
 | Returning a collection from a task | Either; or mutate a handle passed in |
 
