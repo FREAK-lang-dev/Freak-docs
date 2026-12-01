@@ -147,7 +147,7 @@ assign-op      = "=" | "+=" | "-=" | "*=" | "/=" | "%="
 those positions; they are not reserved.
 
 Every type position — `pilot-decl`, `fixed-decl`, shape fields, parameters,
-return types, `extern` signatures — goes through one rule:
+return types, one-line `extern` signatures — goes through one rule:
 
 ```text
 type        = identifier
@@ -158,8 +158,9 @@ type        = identifier
 > `List<T>` is the language's only generic form, and it is a hard-coded special
 > case in `parser_take_type` rather than a general mechanism: the element must
 > be a plain identifier, so `List<List<int>>` is rejected. That single rule is
-> why `maybe<T>`, `result<T,E>`, `Map<K,V>`, fixed arrays, tuples and raw
-> pointers have no syntax.
+> why `maybe<T>`, `result<T,E>`, `Map<K,V>`, fixed arrays and tuples have no
+> syntax. Raw pointers exist only inside `extern [C] { }` blocks (since 0.16.0),
+> through `ext-type` below.
 
 ## Declarations
 
@@ -176,7 +177,10 @@ extern-decl = "extern" "task" identifier "(" ext-params ")" "->" type
             | "extern" "[" extern-attr { "," extern-attr } "]" "{" { extern-item } "}"
 extern-attr = identifier [ "=" string ]
             | "if" identifier "=" string
-extern-item = [ "@link_name" "(" string ")" ] "task" identifier "(" ext-params ")" [ "->" type ]
+extern-item = [ "@link_name" "(" string ")" ] "task" identifier "(" block-params ")" [ "->" ext-type ]
+block-params = [ identifier ":" ext-type { "," identifier ":" ext-type } ]
+ext-type    = identifier
+            | "*" [ "const" | "mut" ] ext-type
 
 params      = [ param { "," param } ]
 param       = "self" | identifier ":" type

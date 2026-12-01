@@ -166,10 +166,10 @@ block         = &quot;{&quot; { statement | &quot;;&quot; } &quot;}&quot;
 assign-or-expr = expression [ assign-op expression ]
 assign-op      = &quot;=&quot; | &quot;+=&quot; | &quot;-=&quot; | &quot;*=&quot; | &quot;/=&quot; | &quot;%=&quot;</code></pre></div>
 <p><code>with</code> and <code>step</code> are ordinary identifiers that the parser recognises only in those positions; they are not reserved.</p>
-<p>Every type position — <code>pilot-decl</code>, <code>fixed-decl</code>, shape fields, parameters, return types, <code>extern</code> signatures — goes through one rule:</p>
+<p>Every type position — <code>pilot-decl</code>, <code>fixed-decl</code>, shape fields, parameters, return types, one-line <code>extern</code> signatures — goes through one rule:</p>
 <div class="codeblock"><pre class="code"><code>type        = identifier
             | &quot;List&quot; &quot;&lt;&quot; identifier &quot;&gt;&quot;</code></pre></div>
-<div class="callout note"><div class="callout-title">Note</div><p><code>List&lt;T&gt;</code> is the language&#x27;s only generic form, and it is a hard-coded special case in <code>parser_take_type</code> rather than a general mechanism: the element must be a plain identifier, so <code>List&lt;List&lt;int&gt;&gt;</code> is rejected. That single rule is why <code>maybe&lt;T&gt;</code>, <code>result&lt;T,E&gt;</code>, <code>Map&lt;K,V&gt;</code>, fixed arrays, tuples and raw pointers have no syntax.</p></div>
+<div class="callout note"><div class="callout-title">Note</div><p><code>List&lt;T&gt;</code> is the language&#x27;s only generic form, and it is a hard-coded special case in <code>parser_take_type</code> rather than a general mechanism: the element must be a plain identifier, so <code>List&lt;List&lt;int&gt;&gt;</code> is rejected. That single rule is why <code>maybe&lt;T&gt;</code>, <code>result&lt;T,E&gt;</code>, <code>Map&lt;K,V&gt;</code>, fixed arrays and tuples have no syntax. Raw pointers exist only inside <code>extern [C] { }</code> blocks (since 0.16.0), through <code>ext-type</code> below.</p></div>
 <h2 id="declarations">Declarations<a class="anchor" href="#declarations" aria-label="Link to this section">#</a></h2>
 <div class="codeblock"><pre class="code"><code>shape-decl  = &quot;shape&quot; identifier &quot;{&quot; { field } &quot;}&quot;
 field       = identifier &quot;:&quot; type [ &quot;,&quot; ]
@@ -183,7 +183,10 @@ extern-decl = &quot;extern&quot; &quot;task&quot; identifier &quot;(&quot; ext-p
             | &quot;extern&quot; &quot;[&quot; extern-attr { &quot;,&quot; extern-attr } &quot;]&quot; &quot;{&quot; { extern-item } &quot;}&quot;
 extern-attr = identifier [ &quot;=&quot; string ]
             | &quot;if&quot; identifier &quot;=&quot; string
-extern-item = [ &quot;@link_name&quot; &quot;(&quot; string &quot;)&quot; ] &quot;task&quot; identifier &quot;(&quot; ext-params &quot;)&quot; [ &quot;-&gt;&quot; type ]
+extern-item = [ &quot;@link_name&quot; &quot;(&quot; string &quot;)&quot; ] &quot;task&quot; identifier &quot;(&quot; block-params &quot;)&quot; [ &quot;-&gt;&quot; ext-type ]
+block-params = [ identifier &quot;:&quot; ext-type { &quot;,&quot; identifier &quot;:&quot; ext-type } ]
+ext-type    = identifier
+            | &quot;*&quot; [ &quot;const&quot; | &quot;mut&quot; ] ext-type
 
 params      = [ param { &quot;,&quot; param } ]
 param       = &quot;self&quot; | identifier &quot;:&quot; type

@@ -10,9 +10,9 @@
     "archive_sha256": "5fc67e5c252efed700ecf1dd3ab83ca18b3fbbbb896b968b23528911d209d271",
     "compiler_sha256": "990ed51ef4dccace5c0e95a579302bae705cd68affd08e3ae3c4d7ea0adb4af5"
   },
-  "input_sha256": "143941b2884150512e5551bef972a6f6c1ef34e539bcb581ea6ac1b62b078b29",
+  "input_sha256": "fe6b054a443edc354082af6e523b902e7f331130371482623f34cd03ec239c36",
   "compiler": "freak 0.16.0 (Afterburner)",
-  "generated_utc": "2026-12-01T23:41:00Z",
+  "generated_utc": "2026-12-01T23:45:35Z",
   "total": 88,
   "compiled": 88,
   "passed": 88,
@@ -28,7 +28,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 19517
+      "elapsed_ms": 19808
     },
     "anime_operators": {
       "name": "anime_operators",
@@ -41,7 +41,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 19450
+      "elapsed_ms": 19742
     },
     "annotations": {
       "name": "annotations",
@@ -54,7 +54,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 19865
+      "elapsed_ms": 19524
     },
     "ansi_codes": {
       "name": "ansi_codes",
@@ -67,7 +67,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 19544
+      "elapsed_ms": 19143
     },
     "array_literal": {
       "name": "array_literal",
@@ -80,7 +80,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 19675
+      "elapsed_ms": 19860
     },
     "arrays": {
       "name": "arrays",
@@ -93,7 +93,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 19437
+      "elapsed_ms": 19789
     },
     "book_bool": {
       "name": "book_bool",
@@ -107,7 +107,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 26077
+      "elapsed_ms": 25496
     },
     "book_break_continue": {
       "name": "book_break_continue",
@@ -121,7 +121,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 25912
+      "elapsed_ms": 26005
     },
     "book_by_value": {
       "name": "book_by_value",
@@ -135,7 +135,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 23963
+      "elapsed_ms": 13634
     },
     "book_collatz": {
       "name": "book_collatz",
@@ -149,7 +149,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13456
+      "elapsed_ms": 13245
     },
     "book_comments": {
       "name": "book_comments",
@@ -163,7 +163,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12843
+      "elapsed_ms": 24193
     },
     "book_constants": {
       "name": "book_constants",
@@ -177,7 +177,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13062
+      "elapsed_ms": 13929
     },
     "book_contextual_words": {
       "name": "book_contextual_words",
@@ -191,7 +191,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13874
+      "elapsed_ms": 12929
     },
     "book_conversions": {
       "name": "book_conversions",
@@ -205,7 +205,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 23946
+      "elapsed_ms": 24928
     },
     "book_exit_code": {
       "name": "book_exit_code",
@@ -220,7 +220,7 @@
       "exit_code": 3,
       "expected_exit_code": 3,
       "strict_borrow": true,
-      "elapsed_ms": 24467
+      "elapsed_ms": 23606
     },
     "book_fizzbuzz": {
       "name": "book_fizzbuzz",
@@ -234,7 +234,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 23637
+      "elapsed_ms": 12931
     },
     "book_for_each": {
       "name": "book_for_each",
@@ -248,7 +248,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13252
+      "elapsed_ms": 13034
     },
     "book_for_ranges": {
       "name": "book_for_ranges",
@@ -262,7 +262,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13160
+      "elapsed_ms": 13159
     },
     "book_give_back": {
       "name": "book_give_back",
@@ -276,7 +276,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12404
+      "elapsed_ms": 13011
     },
     "book_guess": {
       "name": "book_guess",
@@ -294,7 +294,7 @@
       ],
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 22637
+      "elapsed_ms": 11953
     },
     "book_guess_compare": {
       "name": "book_guess_compare",
@@ -309,7 +309,7 @@
       "stdin": "50\n",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12534
+      "elapsed_ms": 12616
     },
     "book_guess_input": {
       "name": "book_guess_input",
@@ -324,7 +324,7 @@
       "stdin": "50\n",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13713
+      "elapsed_ms": 13382
     },
     "book_guess_parse": {
       "name": "book_guess_parse",
@@ -339,7 +339,7 @@
       "stdin": "fifty\n",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12422
+      "elapsed_ms": 12874
     },
     "book_guess_secret": {
       "name": "book_guess_secret",
@@ -353,7 +353,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 11955
+      "elapsed_ms": 12318
     },
     "book_hello": {
       "name": "book_hello",
@@ -367,7 +367,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12262
+      "elapsed_ms": 23046
     },
     "book_if": {
       "name": "book_if",
@@ -381,7 +381,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12368
+      "elapsed_ms": 12348
     },
     "book_int": {
       "name": "book_int",
@@ -397,7 +397,7 @@
       "expected_exit_code": 1,
       "stderr": "FREAK: integer overflow in addition",
       "strict_borrow": true,
-      "elapsed_ms": 12739
+      "elapsed_ms": 12822
     },
     "book_keyword_case": {
       "name": "book_keyword_case",
@@ -411,7 +411,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13020
+      "elapsed_ms": 13193
     },
     "book_loop_forever": {
       "name": "book_loop_forever",
@@ -425,7 +425,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12137
+      "elapsed_ms": 23097
     },
     "book_num": {
       "name": "book_num",
@@ -439,7 +439,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12588
+      "elapsed_ms": 12822
     },
     "book_order": {
       "name": "book_order",
@@ -453,7 +453,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12575
+      "elapsed_ms": 12831
     },
     "book_pilots": {
       "name": "book_pilots",
@@ -467,7 +467,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12137
+      "elapsed_ms": 12725
     },
     "book_pipe": {
       "name": "book_pipe",
@@ -481,7 +481,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12396
+      "elapsed_ms": 34184
     },
     "book_repeat_times": {
       "name": "book_repeat_times",
@@ -495,7 +495,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12608
+      "elapsed_ms": 12828
     },
     "book_repeat_until": {
       "name": "book_repeat_until",
@@ -509,7 +509,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12482
+      "elapsed_ms": 12706
     },
     "book_scope": {
       "name": "book_scope",
@@ -523,7 +523,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12875
+      "elapsed_ms": 13585
     },
     "book_script": {
       "name": "book_script",
@@ -537,7 +537,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12781
+      "elapsed_ms": 12665
     },
     "book_shared_pilot": {
       "name": "book_shared_pilot",
@@ -551,7 +551,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12511
+      "elapsed_ms": 12388
     },
     "book_statements": {
       "name": "book_statements",
@@ -565,7 +565,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12290
+      "elapsed_ms": 12678
     },
     "book_tasks": {
       "name": "book_tasks",
@@ -579,7 +579,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12504
+      "elapsed_ms": 12589
     },
     "book_training_arc": {
       "name": "book_training_arc",
@@ -593,7 +593,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13715
+      "elapsed_ms": 13822
     },
     "book_two_word_case": {
       "name": "book_two_word_case",
@@ -607,7 +607,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12924
+      "elapsed_ms": 13133
     },
     "book_when": {
       "name": "book_when",
@@ -621,7 +621,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13034
+      "elapsed_ms": 12818
     },
     "book_while": {
       "name": "book_while",
@@ -635,7 +635,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12572
+      "elapsed_ms": 12136
     },
     "book_words_intro": {
       "name": "book_words_intro",
@@ -649,7 +649,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12704
+      "elapsed_ms": 12940
     },
     "bounded_search": {
       "name": "bounded_search",
@@ -662,7 +662,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6947
+      "elapsed_ms": 6194
     },
     "bytebuffer": {
       "name": "bytebuffer",
@@ -675,7 +675,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6434
+      "elapsed_ms": 6283
     },
     "colour": {
       "name": "colour",
@@ -688,7 +688,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6769
+      "elapsed_ms": 6649
     },
     "control_if": {
       "name": "control_if",
@@ -701,7 +701,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6339
+      "elapsed_ms": 6154
     },
     "control_loops": {
       "name": "control_loops",
@@ -714,7 +714,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6208
+      "elapsed_ms": 6482
     },
     "control_when": {
       "name": "control_when",
@@ -727,7 +727,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6389
+      "elapsed_ms": 6756
     },
     "eventually": {
       "name": "eventually",
@@ -740,7 +740,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6207
+      "elapsed_ms": 6148
     },
     "extern": {
       "name": "extern",
@@ -753,7 +753,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6229
+      "elapsed_ms": 6023
     },
     "ffi_blocks": {
       "name": "ffi_blocks",
@@ -766,7 +766,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 5773
+      "elapsed_ms": 6277
     },
     "files": {
       "name": "files",
@@ -779,7 +779,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6053
+      "elapsed_ms": 6362
     },
     "fizzbuzz": {
       "name": "fizzbuzz",
@@ -792,7 +792,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 5855
+      "elapsed_ms": 6281
     },
     "hello": {
       "name": "hello",
@@ -805,7 +805,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 5990
+      "elapsed_ms": 6172
     },
     "impl_methods": {
       "name": "impl_methods",
@@ -818,7 +818,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 5865
+      "elapsed_ms": 5936
     },
     "inference": {
       "name": "inference",
@@ -831,7 +831,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6751
+      "elapsed_ms": 6425
     },
     "interpolation": {
       "name": "interpolation",
@@ -844,7 +844,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6292
+      "elapsed_ms": 6099
     },
     "list_methods": {
       "name": "list_methods",
@@ -857,7 +857,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6141
+      "elapsed_ms": 6194
     },
     "lists": {
       "name": "lists",
@@ -870,7 +870,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6431
+      "elapsed_ms": 6423
     },
     "module_pattern": {
       "name": "module_pattern",
@@ -883,7 +883,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 5911
+      "elapsed_ms": 6277
     },
     "nested_shapes": {
       "name": "nested_shapes",
@@ -896,7 +896,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6354
+      "elapsed_ms": 7065
     },
     "operator_overload": {
       "name": "operator_overload",
@@ -909,7 +909,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6300
+      "elapsed_ms": 5976
     },
     "operators": {
       "name": "operators",
@@ -922,7 +922,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6007
+      "elapsed_ms": 6604
     },
     "pipe": {
       "name": "pipe",
@@ -935,7 +935,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 5944
+      "elapsed_ms": 6026
     },
     "process_time": {
       "name": "process_time",
@@ -952,7 +952,7 @@
         "bravo"
       ],
       "exit_code": 0,
-      "elapsed_ms": 6516
+      "elapsed_ms": 6092
     },
     "recursion": {
       "name": "recursion",
@@ -965,7 +965,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6079
+      "elapsed_ms": 6295
     },
     "reserved_words": {
       "name": "reserved_words",
@@ -978,7 +978,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6212
+      "elapsed_ms": 6243
     },
     "same_line": {
       "name": "same_line",
@@ -991,7 +991,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6409
+      "elapsed_ms": 6178
     },
     "shapes": {
       "name": "shapes",
@@ -1004,7 +1004,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6160
+      "elapsed_ms": 6197
     },
     "stdlib_convert": {
       "name": "stdlib_convert",
@@ -1017,7 +1017,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 7057
+      "elapsed_ms": 7126
     },
     "stdlib_crypto": {
       "name": "stdlib_crypto",
@@ -1030,7 +1030,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 5937
+      "elapsed_ms": 6407
     },
     "stdlib_json": {
       "name": "stdlib_json",
@@ -1043,7 +1043,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6222
+      "elapsed_ms": 6143
     },
     "stdlib_math": {
       "name": "stdlib_math",
@@ -1056,7 +1056,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 15015
+      "elapsed_ms": 6215
     },
     "stdlib_string": {
       "name": "stdlib_string",
@@ -1069,7 +1069,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6316
+      "elapsed_ms": 6679
     },
     "stdlib_version": {
       "name": "stdlib_version",
@@ -1082,7 +1082,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6022
+      "elapsed_ms": 6132
     },
     "strings": {
       "name": "strings",
@@ -1095,7 +1095,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6278
+      "elapsed_ms": 6309
     },
     "tasks": {
       "name": "tasks",
@@ -1108,7 +1108,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6825
+      "elapsed_ms": 6951
     },
     "toplevel": {
       "name": "toplevel",
@@ -1121,7 +1121,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6519
+      "elapsed_ms": 6383
     },
     "training_arc": {
       "name": "training_arc",
@@ -1134,7 +1134,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6423
+      "elapsed_ms": 6434
     },
     "tut_cli": {
       "name": "tut_cli",
@@ -1147,7 +1147,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 7233
+      "elapsed_ms": 6684
     },
     "tut_greet": {
       "name": "tut_greet",
@@ -1160,7 +1160,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6298
+      "elapsed_ms": 5937
     },
     "tut_roster": {
       "name": "tut_roster",
@@ -1173,7 +1173,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6385
+      "elapsed_ms": 4437
     },
     "variables": {
       "name": "variables",
@@ -1186,7 +1186,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 5807
+      "elapsed_ms": 4362
     },
     "word_builder": {
       "name": "word_builder",
@@ -1199,7 +1199,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 4261
+      "elapsed_ms": 4441
     },
     "wordcount": {
       "name": "wordcount",
@@ -1212,7 +1212,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 9854
+      "elapsed_ms": 4163
     }
   },
   "diagnostics": {
