@@ -52,6 +52,7 @@ All of these are compiler builtins — no import, and they work under
 | `.parse_int()` | `-> int` | Checked; sets the parse status on failure |
 | `.parse_num()` | `-> num` | Checked; sets the parse status on failure |
 | `.repeated(n)` | `int -> word` | The word repeated `n` times |
+| `.split(sep)` | `word -> List<word>` | Since 0.16.0. See [Lists & arrays](arrays.html#searching-joining-and-comparing) |
 
 > [!note]
 > `.substring(start, len)` takes a **length** as its second argument. The bible
@@ -232,6 +233,15 @@ namespaced calls over a handle rather than methods on an object.
 | `string_replace(s, old, new)` | `word, word, word -> word` |
 | `string_contains` / `string_starts_with` / `string_ends_with` | `-> bool` |
 | `is_digit(c)` / `is_alpha(c)` / `is_whitespace(c)` | `word -> bool` |
+| `string_trim_left(s)` / `string_trim_right(s)` | `word -> word` — since 0.16.0 |
+| `string_last_index_of(s, needle)` | `word, word -> int` — since 0.16.0 |
+| `string_index_of_from(s, needle, from)` | `word, word, int -> int` — since 0.16.0 |
+| `string_strip_prefix(s, prefix)` / `string_strip_suffix(s, suffix)` | `word, word -> word` — since 0.16.0 |
+| `string_center(s, width, pad)` | `word, int, word -> word` — since 0.16.0 |
+| `string_char_count(s)` | `word -> int` — since 0.16.0 |
+
+Since 0.16.0 `string_reverse` reverses characters, not bytes, so UTF-8 text
+comes back intact.
 
 > [!note]
 > These duplicate several builtin methods. The builtins are cheaper and work
@@ -241,7 +251,10 @@ namespaced calls over a handle rather than methods on an object.
 
 ## Splitting into an array
 
-`string_split` returns an encoded word, not an array handle. To get a real
-array, walk the characters yourself:
+Since 0.16.0 the builtin `.split(sep)` returns a real `List<word>`, and
+`.join(sep)` puts one back together; see
+[Lists & arrays](arrays.html#searching-joining-and-comparing). `string_split`
+from `std/string.fk` still returns an encoded word, not a list. To split on
+anything other than one fixed separator, walk the characters yourself:
 
 {{example:wordcount}}

@@ -4,8 +4,8 @@
 
 FREAK is a programming language written entirely by AI. Its compiler is
 self-hosted: the compiler that builds FREAK programs is itself written in FREAK.
-This site documents **V3 "Maverick"** — the shipping, self-hosted generation
-that lives in `src/compiler/v3/`.
+This site documents **V3** — the shipping, self-hosted generation that lives
+in `src/compiler/v3/`, as released in 0.16.0 "Afterburner".
 
 {{verified-summary}}
 

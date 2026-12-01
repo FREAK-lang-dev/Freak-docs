@@ -1,0 +1,13 @@
+use std::algorithm
+
+task main() -> void {
+    pilot h = array_new()
+    array_push(h, "Sumika")
+    array_push(h, "Meiya")
+    array_push(h, "Chizuru")
+    array_sort_word(h)
+    say word_join(h)
+    pilot sorted = list_sort_word(["Yuuko", "Kasumi", "Marimo"])
+    say sorted.join(", ")
+    say list_sort_int([3, 1, 2]).join(" ")
+}

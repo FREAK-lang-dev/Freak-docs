@@ -107,7 +107,7 @@ queue.push(20)
 say word_from_int(queue.pop())      -- 20
 ```
 
-Still no `insert`, `remove`, `sort` or iterator.
+Still no `insert`, `remove` or iterator. Since 0.16.0 `list_sort_int` / `list_sort_word` give back a sorted copy.
 
 ## Step 4 — The restriction
 
@@ -179,9 +179,9 @@ The `array_*` **builtins** are more forgiving — `array_len`, `array_get`,
 `array_set`, `array_push` accept either. Builtins bridge; library tasks do not.
 
 > [!warn]
-> Two helpers are broken in the shipping compiler: `array_sort_word()`
-> segfaults, and `array_unique()` returns an empty array. Use `array_sort_int`,
-> and deduplicate by hand.
+> `array_unique()` is broken in the shipping compiler: it returns `0` and
+> empties the array, so deduplicate by hand. (`array_sort_word()` segfaulted up
+> to 0.15.x and works since 0.16.0.)
 
 ## Step 6 — Choosing between them
 
@@ -190,7 +190,7 @@ The `array_*` **builtins** are more forgiving — `array_len`, `array_get`,
 | Typed elements, fixed size | `List<T>` |
 | Numbers without converting to `word` | `List<int>` / `List<num>` |
 | Growing a collection | `List<T>` + `.push()` |
-| Sorting, joining, searching | Legacy handle + `std/algorithm.fk` |
+| Sorting, joining, searching | `List<T>` with `.join` / `.contains` and `list_sort_*` (0.16.0), or a legacy handle + `std/algorithm.fk` |
 | A field inside a shape | Legacy handle — `List` is rejected |
 | Returning a collection from a task | Either; or mutate a handle passed in |
 

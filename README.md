@@ -196,10 +196,8 @@ SVG mark for the same reason.
 Found while writing these docs, reproduced against the current `main`, and
 documented rather than worked around silently:
 
-- **`array_sort_word()` segfaults.** It routes through
-  `extern task freak_word_compare(a: word, b: word) -> int`, and that
-  declaration does not bridge the LLVM backend's `word` handle representation.
-- **`array_unique()` returns an empty array.**
+- **`array_unique()` returns `0` and empties the array** (re-checked on 0.16.0).
+- `array_sort_word()` segfaulted up to 0.15.x; it works since 0.16.0.
 
 ## Caveat: V3 moves inside its version number
 

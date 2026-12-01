@@ -177,18 +177,18 @@ The four anime operators also diverge in form, not just in enforcement:
 > A single file built outside a project still shares one flat global namespace
 > with every standard-library file linked into the build. There, a `use std::…`
 > line only signals the build to link `std/math3d.fk`, `std/zip.fk`,
-> `std/ui/window.fk`, `std/test.fk`, `std/json_document.fk` or
-> `std/http_server.fk`. See
+> `std/ui/window.fk`, `std/test.fk`, `std/json_document.fk`,
+> `std/http_server.fk`, `std/random.fk`, `std/crypto.fk` or `std/tls.fk`. See
 > [Hangar & packages](hangar.html).
 
 ## Section 7 — Standard library
 
 | Bible module | V3 |
 |---|---|
-| `std::word` methods | Partial — as builtin `word` methods, plus `.repeated(n)`. `.substring` takes a **length**, not an end index; no `.split`, `.chars` |
+| `std::word` methods | Partial — as builtin `word` methods, plus `.repeated(n)`. `.substring` takes a **length**, not an end index; `.split(sep)` since 0.16.0; no `.chars` |
 | `std::word` `WordBuilder` | Present as `word_builder::*` over an `int` handle |
 | `std::num` | Absent — `math::*` builtins plus `std_*` int tasks instead |
-| `std::collections` `List<T>` | Partial — typed, indexable and growable as of v0.14.2; no `sort`, `insert` or iterators |
+| `std::collections` `List<T>` | Partial — typed, indexable and growable as of v0.14.2; `contains`, `join` and `==` since 0.16.0; sorting through `list_sort_*`; no `insert` or iterators |
 | `std::collections` `Map`/`Set`/`Lineup` | **Absent** |
 | `std::iter` | **Absent** |
 | `std::io` | `say` and `ask` only |
@@ -196,18 +196,21 @@ The four anime operators also diverge in form, not just in enforcement:
 | `std::net` | Partial — the older `tcp::` calls plus a `tcp::socket_*` family with listen, accept, timeouts and `ByteBuffer` transfer |
 | `std::time` | `time::now_ms()` and `time::monotonic_ns()` |
 | `std::math` | 8 `math::` builtins; no `log`, `exp`, `atan2`, `gcd`, `simd` |
-| `std::random` | **Absent** |
+| `std::random` | Partial — `use std::random` since 0.16.0: OS-secure integers, ranges, hex and byte fills; no seeded generators |
 | `std::process` | Partial — adds `pid()` and `set_env()`; `args()` deliberately rejected in favour of `args_count()` / `arg(i)` |
 | `std::thread` | **Absent** |
 | `std::bytes` | Present as the builtin `ByteBuffer` type, with `status()` instead of `result<T,E>` |
 | `std::anime`, `std::narrative` | **Absent** |
 | `std::test` | Partial — `test_assert*` helpers behind `use std::test`; no `test` blocks |
-| `std::mem`, `std::ffi` | **Absent** |
+| `std::mem` | **Absent** |
+| `std::ffi` | Partial — C aliases and `ffi::` memory and loader helpers since 0.16.0. See [extern & FFI](ffi.html) |
+| `std::crypto` | Partial — SHA-256, HMAC-SHA-256 and PBKDF2 behind `use std::crypto` since 0.16.0 |
 | `std::json`, `std::version`, `std::string`, `std::convert`, `std::algorithm` | **Present** as FREAK source — not in the bible's shape, but real and working |
 
-Two `std/algorithm.fk` helpers are defective in the shipping compiler:
-`array_sort_word` segfaults, `array_unique` returns an empty array. Both were
-confirmed against the binary that verified this site.
+One `std/algorithm.fk` helper is defective in the shipping compiler:
+`array_unique` returns `0` and empties the array, confirmed against the binary
+that verified this site. `array_sort_word`, which segfaulted up to 0.15.x,
+works since 0.16.0.
 
 ## Section 8 — Lexer
 
@@ -239,7 +242,7 @@ practical divergence for someone writing V3 code.
 | §13 Compiler CLI | :partial: | Most commands present; `--voice=`, `--clearance=`, `--build-mode=`, and in-language `test` blocks absent |
 | §14 Error voices | :v4: | Absent — generic diagnostics, plus two signature borrow-checker lines. The opt-in `--diagnostic-cast` adds a stock character comment after a diagnostic; it is not the bible's voice system |
 | §15 Cheatsheet | :partial: | Describes the full language; roughly a fifth applies to V3 |
-| §16 FFI | :v4: | Only bare `extern task f(...) -> T`. No blocks, conventions, `link=`, layout attributes, raw pointers or `trust me` |
+| §16 FFI | :partial: | Since 0.16.0: `extern [C, link=/load=, if target_os=...] { }` blocks, `@link_name`, `std::ffi` C aliases, pointer types as addresses and `ffi::` memory helpers. No variadics, callbacks, `@layout(C)`, other calling conventions or `trust me` |
 | §17 Compiler internals / IDE | :v4: | Absent. Parse errors abort; no tolerant AST, no panic infrastructure, no LSP |
 
 ## Summary
@@ -254,8 +257,8 @@ Counting the bible's own feature inventory against compile evidence:
 | §4 Borrow checker | 3 Phase-1 rules, opt-in | the rest |
 | §5 Anime layer | 4 of 20 | 16 |
 | §6 Modules | Manifest modules, exports and dependencies | `launch` visibility, glob imports |
-| §7 Stdlib | ~8 of 19 modules, reshaped | 11 |
-| §16 FFI | 1 declaration form | all else |
+| §7 Stdlib | ~11 of 19 modules, reshaped | 8 |
+| §16 FFI | C blocks, `link=`/`load=`, `std::ffi` aliases and helpers | variadics, callbacks, layouts, `trust me` |
 
 > [!note]
 > **v0.14.2 update.** Lists became growable (`push`, `pop`, `reserve`,

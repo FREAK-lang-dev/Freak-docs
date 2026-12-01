@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.15.1 (Maverick)</span>
+  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -127,7 +127,7 @@ tally[<span class="c-num">0</span>] <span class="c-op">=</span> <span class="c-n
 queue.<span class="c-fn">push</span>(<span class="c-num">10</span>)
 queue.<span class="c-fn">push</span>(<span class="c-num">20</span>)
 <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(queue.<span class="c-fn">pop</span>())      <span class="c-com">-- 20</span></code></pre></div>
-<p>Still no <code>insert</code>, <code>remove</code>, <code>sort</code> or iterator.</p>
+<p>Still no <code>insert</code>, <code>remove</code> or iterator. Since 0.16.0 <code>list_sort_int</code> / <code>list_sort_word</code> give back a sorted copy.</p>
 <h2 id="step-4-the-restriction">Step 4 — The restriction<a class="anchor" href="#step-4-the-restriction" aria-label="Link to this section">#</a></h2>
 <p>This is the one that catches people:</p>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
@@ -165,9 +165,9 @@ queue.<span class="c-fn">push</span>(<span class="c-num">20</span>)
 <p>Those helpers are declared <code>handle: int</code>, so passing a <code>List&lt;word&gt;</code> fails:</p>
 <div class="codeblock"><pre class="code"><code>type error: call to &#x27;array_join&#x27; argument 1 expects int, got List&lt;word&gt;</code></pre></div>
 <p>The <code>array_*</code> <strong>builtins</strong> are more forgiving — <code>array_len</code>, <code>array_get</code>, <code>array_set</code>, <code>array_push</code> accept either. Builtins bridge; library tasks do not.</p>
-<div class="callout warn"><div class="callout-title">Careful</div><p>Two helpers are broken in the shipping compiler: <code>array_sort_word()</code> segfaults, and <code>array_unique()</code> returns an empty array. Use <code>array_sort_int</code>, and deduplicate by hand.</p></div>
+<div class="callout warn"><div class="callout-title">Careful</div><p><code>array_unique()</code> is broken in the shipping compiler: it returns <code>0</code> and empties the array, so deduplicate by hand. (<code>array_sort_word()</code> segfaulted up to 0.15.x and works since 0.16.0.)</p></div>
 <h2 id="step-6-choosing-between-them">Step 6 — Choosing between them<a class="anchor" href="#step-6-choosing-between-them" aria-label="Link to this section">#</a></h2>
-<div class="tablewrap"><table><thead><tr><th>Need</th><th>Use</th></tr></thead><tbody><tr><td>Typed elements, fixed size</td><td><code>List&lt;T&gt;</code></td></tr><tr><td>Numbers without converting to <code>word</code></td><td><code>List&lt;int&gt;</code> / <code>List&lt;num&gt;</code></td></tr><tr><td>Growing a collection</td><td><code>List&lt;T&gt;</code> + <code>.push()</code></td></tr><tr><td>Sorting, joining, searching</td><td>Legacy handle + <code>std/algorithm.fk</code></td></tr><tr><td>A field inside a shape</td><td>Legacy handle — <code>List</code> is rejected</td></tr><tr><td>Returning a collection from a task</td><td>Either; or mutate a handle passed in</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Need</th><th>Use</th></tr></thead><tbody><tr><td>Typed elements, fixed size</td><td><code>List&lt;T&gt;</code></td></tr><tr><td>Numbers without converting to <code>word</code></td><td><code>List&lt;int&gt;</code> / <code>List&lt;num&gt;</code></td></tr><tr><td>Growing a collection</td><td><code>List&lt;T&gt;</code> + <code>.push()</code></td></tr><tr><td>Sorting, joining, searching</td><td><code>List&lt;T&gt;</code> with <code>.join</code> / <code>.contains</code> and <code>list_sort_*</code> (0.16.0), or a legacy handle + <code>std/algorithm.fk</code></td></tr><tr><td>A field inside a shape</td><td>Legacy handle — <code>List</code> is rejected</td></tr><tr><td>Returning a collection from a task</td><td>Either; or mutate a handle passed in</td></tr></tbody></table></div>
 <p><code>array_release(h)</code> frees a legacy array. V3 has no garbage collector, so a long-running program that allocates in a loop must release.</p>
 <h2 id="the-finished-program">The finished program<a class="anchor" href="#the-finished-program" aria-label="Link to this section">#</a></h2>
 <figure class="example">
@@ -288,8 +288,8 @@ busiest pilot flew 31</code></pre>
 <ul><li><a href="arrays.html">Lists &amp; arrays</a> — the full reference for both surfaces</li><li><a href="shapes.html">Shapes &amp; impl</a> — operator doctrines and backend caveats</li><li><a href="stdlib.html">Standard library</a> — <code>ByteBuffer</code>, <code>word_builder</code>, JSON, semver</li><li><a href="conformance.html">Bible vs V3</a> — how far this is from the specification</li></ul>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.15.1 (Maverick)</strong>.
-      84/84 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
+      88/88 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
       <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
     </footer>

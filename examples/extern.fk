@@ -1,6 +1,6 @@
--- V3's `extern` is a single flat declaration -- no `extern [C] { ... }`
--- block, no calling convention, no `link=`. Parameter and return types
--- are single identifiers.
+-- The one-line `extern task` form: one declaration, no block, no `link=`.
+-- Since 0.16.0 `extern [C] { ... }` blocks also exist (see extern & FFI).
+-- Parameter and return types are single identifiers.
 --
 -- The declared symbol must exist at link time and must not start with
 -- the reserved `__freak_` prefix.

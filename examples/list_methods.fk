@@ -1,0 +1,12 @@
+task main() -> void {
+    pilot squad = "Takeru,Meiya,Sumika".split(",")
+    say word_from_int(squad.length())
+    say squad.join(" / ")
+    say bool_to_word(squad.contains("Meiya"))
+    say bool_to_word(squad.contains("Yuuko"))
+    pilot n = [1, 2, 3]
+    say n.join("-")
+    say bool_to_word(n.contains(2))
+    say bool_to_word(["x"] == ["x"])
+    say bool_to_word([1, 2] == [1, 3])
+}

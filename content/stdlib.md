@@ -32,6 +32,13 @@ exist is an error: `unsupported standard module`.
 | `std/test.fk` | Only if the source text contains `use std::test` |
 | `std/json_document.fk` | Only if the source text contains `use std::json_document` |
 | `std/http_server.fk` | Only if the source text contains `use std::http_server` |
+| `std/random.fk` | Only if the source text contains `use std::random` |
+| `std/crypto.fk` | Only if the source text contains `use std::crypto` |
+| `std/tls.fk` | Only if the source text contains `use std::tls` |
+
+Since 0.16.0 this table lives in the `[modules]` section of `std/std.toml`,
+and a newer signed std can replace the bundled one without a compiler release.
+See [standard library bundles](hangar.html#standard-library-bundles).
 
 So `use std::ui` is not an import — it is a build flag written in import
 syntax. Everything else is already in scope without it.
@@ -68,7 +75,7 @@ Covered in full in [Words & interpolation](words.html#methods):
 `.length()`, `.trim()`, `.to_upper()`, `.to_lower()`, `.contains()`,
 `.starts_with()`, `.ends_with()`, `.replace()`, `.substring()`, `.char_at()`,
 `.to_int()`, `.to_num()`, `.parse_int()`, `.parse_num()`, `.checksum()`,
-`.repeated(n)`, plus seven internal
+`.repeated(n)`, `.split(sep)` (since 0.16.0, gives a `List<word>`), plus seven internal
 `snapshot_*` helpers.
 
 Scalar methods: `int.to_num()`, `int.to_word()`, `num.to_int()`,
@@ -78,7 +85,8 @@ Scalar methods: `int.to_num()`, `int.to_word()`, `num.to_int()`,
 
 Typed `List<T>`: `List::new()`, `List::with_capacity(n)`,
 `List::filled(v, n)`, indexing, `.length()`, `.push()`, `.pop()`,
-`.capacity()`, `.reserve(n)`, `.clear()`.
+`.capacity()`, `.reserve(n)`, `.clear()`, and since 0.16.0 `.contains(x)`,
+`.join(sep)` and content comparison with `==`.
 
 Legacy handle: `array_new`, `array_push`, `array_get`, `array_set`,
 `array_len`, `array_release`, `word_join`.
@@ -191,12 +199,14 @@ empty words or `false`.
 |---|---|
 | `time::now_ms()` | `-> int` — milliseconds since the epoch |
 | `time::monotonic_ns()` | `-> int` — nanoseconds from a monotonic clock |
+| `time::sleep(ms)` | `int -> void` — pause for `ms` milliseconds |
 
 Use `monotonic_ns()` for measuring elapsed time; it does not jump when the wall
 clock is adjusted.
 
-There is no `sleep`, no `Instant`, no `Duration`, and no duration literals like
-`500.milliseconds`.
+`time::sleep(ms)` pauses for `ms` milliseconds (inside an `oni::` green task it
+parks only that task). There is no `Instant`, no `Duration`, and no duration
+literals like `500.milliseconds`.
 
 ## `tcp::` builtins
 
@@ -285,11 +295,17 @@ Listed in full in [Words & interpolation](words.html#standard-library-word-tasks
 | `char_to_digit(c)` | `word -> int` |
 | `word_to_int_safe(s)` | `word -> int` — `0` on failure, never panics |
 | `bool_to_word(b)` | `bool -> word` |
+| `base_to_int(s, base)` | `word, int -> int` — since 0.16.0 |
+| `hex_to_int(s)` / `bin_to_int(s)` / `oct_to_int(s)` | `word -> int` — since 0.16.0 |
+
+Since 0.16.0 the conversions are exact for the smallest `int`.
 
 ## `std::algorithm`
 
-See [Arrays](arrays.html#stdalgorithmfk-helpers), including the two functions
-that are broken.
+See [Arrays](arrays.html#stdalgorithmfk-helpers). Since 0.16.0 arrays sort
+with a stable merge sort (about 400x faster at 20,000 items),
+`array_sort_word` works, and `list_sort_int` / `list_sort_word` sort typed
+lists. `array_unique` is still broken.
 
 ## `std::json`
 
@@ -307,6 +323,16 @@ A complete JSON parser in pure FREAK. Values are `int` handles.
 | `json_is_null(h)` | `int -> bool` |
 | `json_obj_len(h)` / `json_obj_has(h, key)` / `json_obj_get(h, key)` / `json_obj_key_at(h, i)` | object access |
 | `json_arr_len(h)` / `json_arr_get(h, i)` | array access |
+| `json_get_num(h)` | `int -> num` |
+| `json_ok()` / `json_last_error()` / `json_error_pos()` | `-> bool` / `word` / `int` — the last parse error, since 0.16.0 |
+| `json_new_null()`, `json_new_bool(b)`, `json_new_int(i)`, `json_new_num(n)`, `json_new_str(s)`, `json_new_array()`, `json_new_object()` | build values, since 0.16.0 |
+| `json_arr_push(arr, child)` / `json_obj_set(obj, key, child)` | `-> void` — since 0.16.0 |
+| `json_stringify_pretty(h, indent)` | `int, int -> word` — since 0.16.0 |
+
+Since 0.16.0 `json_stringify` escapes strings, so its output is always valid
+JSON, and numbers round-trip exactly. A parse error is state you query with
+`json_ok()` instead of printed text. The parser is iterative with no container
+cap, so large documents no longer crash it.
 
 ## `std::version`
 
@@ -326,21 +352,99 @@ Hangar's dependency resolution.
 | `ver_satisfies(version, constraint)` | `word, word -> bool` |
 | `version_matches_constraint(version, constraint)` | `word, word -> bool` |
 
+Since 0.16.0 pre-releases order by the SemVer spec
+(`1.0.0-alpha.2 < 1.0.0-alpha.10 < 1.0.0-beta`), and Hangar's constraint
+resolution follows it.
+
+## `std::http`
+
+The HTTP/1.1 client in `std/http.fk`, linked automatically on the LLVM backend.
+Since 0.16.0 it decodes chunked bodies, caps response size, and adds
+`http_resp_header(resp, name)`, `http_patch(...)` and the general
+`http_request(method, host, path, port, content_type, body)`.
+
+## `std::http_server`
+
+Linked by `use std::http_server`. Since 0.16.0 every connection is served from
+one event loop per process (epoll on Linux, kqueue on macOS, WSAPoll on
+Windows), so a slow client only holds its own connection.
+
+| Task | Effect |
+|---|---|
+| `http_set_keep_alive(server, idle_ms, max_requests)` | Keep-alive and pipelining; on by default (5 s, 1000 requests). `0` turns it off |
+| `http_set_workers(server, n)` | Fork `n` worker processes sharing the listener; `0` means one per CPU. `FREAK_HTTP_WORKERS=n` does the same |
+| `http_worker_index(server)` | Which worker this is |
+| `http_set_max_connections(server, n)` | Open connections per worker, default 4096 |
+
+> [!warn]
+> **What changed in 0.16.0 for existing servers.** `send_text` / `send_bytes`
+> return `1` once the response is queued, and the write finishes
+> asynchronously. Releasing a request without answering it closes the
+> connection. State in memory is per worker, so open sockets and database
+> connections after the first `next_request`: forked workers share anything
+> opened before it.
+
+## `std::crypto` and `std::random`
+
+Both since 0.16.0, each linked by its `use` line.
+
+{{example:stdlib_crypto}}
+
+| Task | Signature |
+|---|---|
+| `crypto_sha256(data, out)` | `ByteBuffer, ByteBuffer -> bool` — 32 bytes into `out` |
+| `crypto_hmac_sha256(key, message, out)` | `ByteBuffer, ByteBuffer, ByteBuffer -> bool` |
+| `crypto_pbkdf2_sha256(password, salt, rounds, length, out)` | PBKDF2-HMAC-SHA-256 |
+| `random_secure_int()` / `random_secure_bits63()` | `-> int` |
+| `random_secure_below(n)` / `random_secure_range(lo, hi)` | Unbiased, `hi` inclusive |
+| `random_secure_hex(bytes)` | `int -> word` — `2 * bytes` hex digits |
+| `random_secure_fill(out, count)` | `ByteBuffer, int -> bool` |
+
+`std::random` draws only from the operating system's secure generator. There
+is no weaker fallback: if the OS source fails, the call fails.
+
+## `std::tls`
+
+Since 0.16.0, linked by `use std::tls`: a TLS 1.2/1.3 client and server over
+the `tcp::socket_*` sockets, built on vendored, unmodified Mbed TLS 3.6.8 LTS.
+No system OpenSSL is needed, and programs that don't `use std::tls` don't carry
+it. Certificate and hostname verification are on by default; it supports a
+custom CA file, client certificates, SNI, ALPN, and the RFC 5929
+`tls-server-end-point` channel binding. Non-blocking sessions return
+`TLS_WANT_READ` / `TLS_WANT_WRITE` and pair with `tls_flush`.
+`tls_closed_cleanly` tells a real `close_notify` from a truncated stream.
+
+## `std::ffi`
+
+The C type aliases and memory helpers for calling C libraries, since 0.16.0.
+See [extern & FFI](ffi.html).
+
+## `oni::` green tasks
+
+Since 0.16.0, `oni::summon("task_name", arg)` starts a stackful green task on
+the current OS thread. The first argument is a string literal naming a
+top-level `task (int) -> void` or `task (int) -> int`. Inside an oni,
+`tcp::socket_*` calls and `time::sleep` park the task instead of blocking the
+thread. It is the hook under the separate **hyakki** async runtime package.
+Limits for now: one OS thread, a stack overflow in an oni crashes like one in
+`main`, and file, process, HTTP client and `http_server` calls still block.
+`oni` is a reserved builtin namespace.
+
 ## Modules that do not exist
 
 The bible's Section 7 lists many more. None of these are in V3:
 
 `std::iter` (`.map`, `.filter`, `.fold`, …), `Map<K,V>`, `Set<T>` and
 `Lineup<T>` from `std::collections`, `std::io` beyond `say` / `ask`,
-`std::random`, `std::thread`, `std::anime`, `std::narrative`,
-`std::mem` (`Shared`, `Weak`, `size_of`, `alloc`), `std::ffi`, `std::os`,
-`std::panic`, `std::regex`, `std::crypto`.
+`std::thread`, `std::anime`, `std::narrative`,
+`std::mem` (`Shared`, `Weak`, `size_of`, `alloc`), `std::os`,
+`std::panic`, `std::regex`.
 
 Partially covered, in a V3-specific shape rather than the bible's:
 
 | Bible module | V3 equivalent |
 |---|---|
-| `std::collections` `List<T>` | Typed `List<T>` with indexing and `List::filled` — no `push`/`pop`/`sort` |
+| `std::collections` `List<T>` | Typed `List<T>` with indexing, `push`/`pop`, `contains`/`join` and `==`; sorting through `list_sort_*` |
 | `std::bytes` `ByteBuffer` | The builtin `ByteBuffer` type |
 | `std::word` `WordBuilder` | `word_builder::*` over an `int` handle |
 | `std::net` | `tcp::socket_*`, including listen and accept |

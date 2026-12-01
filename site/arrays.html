@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.15.1 (Maverick)</span>
+  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -179,7 +179,39 @@ xs.<span class="c-fn">push</span>(<span class="c-num">20</span>)
 <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(xs.<span class="c-fn">length</span>())  <span class="c-com">-- 1</span></code></pre></div>
 <p>Constructors: <code>List::new()</code>, <code>List::with_capacity(n)</code>, <code>List::filled(v, n)</code>, or a literal.</p>
 <p>Mutating methods work on any list that is not <code>fixed</code> or <code>grounded</code>.</p>
-<p>Still missing: <code>insert</code>, <code>remove</code>, <code>sort</code>, and any iterator. Sorting a list means copying into a legacy handle, or writing the loop.</p>
+<p>Still missing: <code>insert</code>, <code>remove</code> and any iterator. Sorting a list goes through <code>list_sort_int</code> / <code>list_sort_word</code> from <a href="#stdalgorithmfk-helpers">std/algorithm.fk</a>, which return a sorted copy.</p>
+<h3 id="searching-joining-and-comparing">Searching, joining and comparing<a class="anchor" href="#searching-joining-and-comparing" aria-label="Link to this section">#</a></h3>
+<p>Since 0.16.0 a list of <code>int</code>, <code>num</code>, <code>bool</code> or <code>word</code> has <code>.contains(x)</code> and <code>.join(sep)</code>, <code>word.split(sep)</code> gives back a <code>List&lt;word&gt;</code>, and <code>==</code> on two lists compares their contents. All of it works on both backends.</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/list_methods.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
+    <span class="c-kw">pilot</span> squad <span class="c-op">=</span> <span class="c-str">&quot;Takeru,Meiya,Sumika&quot;</span>.<span class="c-fn">split</span>(<span class="c-str">&quot;,&quot;</span>)
+    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(squad.<span class="c-fn">length</span>())
+    <span class="c-kw">say</span> squad.<span class="c-fn">join</span>(<span class="c-str">&quot; / &quot;</span>)
+    <span class="c-kw">say</span> <span class="c-fn">bool_to_word</span>(squad.<span class="c-fn">contains</span>(<span class="c-str">&quot;Meiya&quot;</span>))
+    <span class="c-kw">say</span> <span class="c-fn">bool_to_word</span>(squad.<span class="c-fn">contains</span>(<span class="c-str">&quot;Yuuko&quot;</span>))
+    <span class="c-kw">pilot</span> n <span class="c-op">=</span> [<span class="c-num">1</span>, <span class="c-num">2</span>, <span class="c-num">3</span>]
+    <span class="c-kw">say</span> n.<span class="c-fn">join</span>(<span class="c-str">&quot;-&quot;</span>)
+    <span class="c-kw">say</span> <span class="c-fn">bool_to_word</span>(n.<span class="c-fn">contains</span>(<span class="c-num">2</span>))
+    <span class="c-kw">say</span> <span class="c-fn">bool_to_word</span>([<span class="c-str">&quot;x&quot;</span>] <span class="c-op">==</span> [<span class="c-str">&quot;x&quot;</span>])
+    <span class="c-kw">say</span> <span class="c-fn">bool_to_word</span>([<span class="c-num">1</span>, <span class="c-num">2</span>] <span class="c-op">==</span> [<span class="c-num">1</span>, <span class="c-num">3</span>])
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>3
+Takeru / Meiya / Sumika
+true
+false
+1-2-3
+true
+true
+false</code></pre>
+  </div>
+</figure>
+<p>Lists of shapes have no <code>.contains</code> yet.</p>
 <h3 id="where-a-list-may-appear">Where a List may appear<a class="anchor" href="#where-a-list-may-appear" aria-label="Link to this section">#</a></h3>
 <div class="tablewrap"><table><thead><tr><th>Position</th><th>Allowed</th></tr></thead><tbody><tr><td><code>pilot</code> / <code>fixed pilot</code> binding</td><td>yes</td></tr><tr><td>Task parameter</td><td>yes</td></tr><tr><td>Task return type</td><td>yes</td></tr><tr><td><strong>Shape field</strong></td><td><strong>no</strong></td></tr></tbody></table></div>
 <div class="callout warn"><div class="callout-title">Careful</div><p>A shape field cannot hold a list: ``<code>text type error: V3 owned shape fields do not yet support List values </code>`<code> Store a legacy </code>int` array handle in the field instead, or keep the list in a separate binding beside the shape.</p></div>
@@ -309,9 +341,34 @@ true</code></pre>
 }</code></pre></div>
 <p><code>repeat N times</code> evaluates its count once, so growing the collection inside the loop will not extend the iteration.</p>
 <h2 id="stdalgorithmfk-helpers">std/algorithm.fk helpers<a class="anchor" href="#stdalgorithmfk-helpers" aria-label="Link to this section">#</a></h2>
-<p>Plain FREAK source, linked by <code>freak build</code> and <code>freak run</code> (not <code>freak check</code>). Every helper takes a **legacy <code>int</code> handle**.</p>
-<div class="tablewrap"><table><thead><tr><th>Task</th><th>Signature</th><th>Notes</th></tr></thead><tbody><tr><td><code>array_sort_int(h)</code></td><td><code>int -&gt; void</code></td><td>In-place insertion sort, numeric order</td></tr><tr><td><code>array_binary_search_int(h, target)</code></td><td><code>int, int -&gt; int</code></td><td>Index or <code>-1</code>; needs a sorted array</td></tr><tr><td><code>array_reverse(h)</code></td><td><code>int -&gt; void</code></td><td>In place</td></tr><tr><td><code>array_find(h, target)</code></td><td><code>int, word -&gt; int</code></td><td>Index or <code>-1</code></td></tr><tr><td><code>array_contains(h, target)</code></td><td><code>int, word -&gt; bool</code></td><td></td></tr><tr><td><code>array_count(h, target)</code></td><td><code>int, word -&gt; int</code></td><td></td></tr><tr><td><code>array_copy(h)</code></td><td><code>int -&gt; int</code></td><td>New handle, shallow copy</td></tr><tr><td><code>array_join(h, sep)</code></td><td><code>int, word -&gt; word</code></td><td></td></tr><tr><td><code>array_sum_int(h)</code></td><td><code>int -&gt; int</code></td><td></td></tr><tr><td><code>array_max_int(h)</code> / <code>array_min_int(h)</code></td><td><code>int -&gt; int</code></td><td></td></tr></tbody></table></div>
-<div class="callout warn"><div class="callout-title">Careful</div><p><strong>Two of these are broken</strong>, re-confirmed against the compiler that verified this site: - <code>array_sort_word(h)</code> <strong>segfaults</strong>. It routes through <code>extern task freak_word_compare(a: word, b: word) -&gt; int</code>, and that declaration does not bridge the LLVM backend&#x27;s <code>word</code> handle representation. See <a href="ffi.html#type-mapping">extern &amp; FFI</a>. - <code>array_unique(h)</code> <strong>returns an empty array</strong>. To sort words, keep a parallel <code>int</code> key array and sort that, or write an insertion sort in your own code comparing with <code>.char_at()</code>.</p></div>
+<p>Plain FREAK source, linked by <code>freak build</code> and <code>freak run</code> (not <code>freak check</code>). Every <code>array_*</code> helper takes a **legacy <code>int</code> handle**; the <code>list_sort_*</code> helpers take a <code>List</code>.</p>
+<div class="tablewrap"><table><thead><tr><th>Task</th><th>Signature</th><th>Notes</th></tr></thead><tbody><tr><td><code>array_sort_int(h)</code></td><td><code>int -&gt; void</code></td><td>In place, numeric order. A stable merge sort since 0.16.0</td></tr><tr><td><code>array_sort_word(h)</code></td><td><code>int -&gt; void</code></td><td>In place, byte order. Works since 0.16.0</td></tr><tr><td><code>list_sort_int(xs)</code> / <code>list_sort_word(xs)</code></td><td><code>List&lt;T&gt; -&gt; List&lt;T&gt;</code></td><td>Sorted copy. Since 0.16.0</td></tr><tr><td><code>array_binary_search_int(h, target)</code></td><td><code>int, int -&gt; int</code></td><td>Index or <code>-1</code>; needs a sorted array</td></tr><tr><td><code>array_reverse(h)</code></td><td><code>int -&gt; void</code></td><td>In place</td></tr><tr><td><code>array_find(h, target)</code></td><td><code>int, word -&gt; int</code></td><td>Index or <code>-1</code></td></tr><tr><td><code>array_contains(h, target)</code></td><td><code>int, word -&gt; bool</code></td><td></td></tr><tr><td><code>array_count(h, target)</code></td><td><code>int, word -&gt; int</code></td><td></td></tr><tr><td><code>array_copy(h)</code></td><td><code>int -&gt; int</code></td><td>New handle, shallow copy</td></tr><tr><td><code>array_join(h, sep)</code></td><td><code>int, word -&gt; word</code></td><td></td></tr><tr><td><code>array_sum_int(h)</code></td><td><code>int -&gt; int</code></td><td></td></tr><tr><td><code>array_max_int(h)</code> / <code>array_min_int(h)</code></td><td><code>int -&gt; int</code></td><td></td></tr></tbody></table></div>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/algorithm_sorting.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">use</span> std<span class="c-op">::</span>algorithm
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
+    <span class="c-kw">pilot</span> h <span class="c-op">=</span> <span class="c-fn">array_new</span>()
+    <span class="c-fn">array_push</span>(h, <span class="c-str">&quot;Sumika&quot;</span>)
+    <span class="c-fn">array_push</span>(h, <span class="c-str">&quot;Meiya&quot;</span>)
+    <span class="c-fn">array_push</span>(h, <span class="c-str">&quot;Chizuru&quot;</span>)
+    <span class="c-fn">array_sort_word</span>(h)
+    <span class="c-kw">say</span> <span class="c-fn">word_join</span>(h)
+    <span class="c-kw">pilot</span> sorted <span class="c-op">=</span> <span class="c-fn">list_sort_word</span>([<span class="c-str">&quot;Yuuko&quot;</span>, <span class="c-str">&quot;Kasumi&quot;</span>, <span class="c-str">&quot;Marimo&quot;</span>])
+    <span class="c-kw">say</span> sorted.<span class="c-fn">join</span>(<span class="c-str">&quot;, &quot;</span>)
+    <span class="c-kw">say</span> <span class="c-fn">list_sort_int</span>([<span class="c-num">3</span>, <span class="c-num">1</span>, <span class="c-num">2</span>]).<span class="c-fn">join</span>(<span class="c-str">&quot; &quot;</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>ChizuruMeiyaSumika
+Kasumi, Marimo, Yuuko
+1 2 3</code></pre>
+  </div>
+</figure>
+<div class="callout warn"><div class="callout-title">Careful</div><p>**<code>array_unique(h)</code> is broken**, re-confirmed against the compiler that verified this site: it returns <code>0</code> and leaves the array empty. Remove duplicates yourself after sorting, by comparing each element with the one before it. <code>array_sort_word</code> segfaulted up to 0.15.x; 0.16.0 rewrote it in FREAK and it sorts correctly now.</p></div>
 <h2 id="memory">Memory<a class="anchor" href="#memory" aria-label="Link to this section">#</a></h2>
 <p><code>array_release(h)</code> frees a legacy array. V3 has no garbage collector and no automatic drop, so a long-running program that allocates in a loop must release. Do not use a handle after releasing it, and do not release twice.</p>
 <p><code>List&lt;T&gt;</code> values have no explicit release call.</p>
@@ -334,8 +391,8 @@ true</code></pre>
 <p>Still none. <code>Map&lt;K,V&gt;</code>, <code>Set&lt;T&gt;</code> and <code>Lineup&lt;T&gt;</code> do not exist, and the <code>{ &quot;k&quot;: v }</code> map literal does not parse. For small lookups, use two parallel collections and <code>array_find</code>.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.15.1 (Maverick)</strong>.
-      84/84 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
+      88/88 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
       <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
     </footer>

@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.15.1 (Maverick)</span>
+  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -169,14 +169,14 @@ Your guess: You guessed: 50</code></pre>
 <p>It would be shorter to write <code>{guess * 2}</code> inside the word. That does not work. Braces interpolate a <em>name</em>: a pilot, or as Part II will show, a field of one. They never interpolate a calculation or a call: the compiler refuses <code>{guess * 2}</code> with the message <code>unsupported interpolation expression</code>. Work the value out first, give it a name, and interpolate the name.</p>
 <div class="callout planned"><div class="callout-title">Planned</div><p>The specification gives conversion a different shape. <code>&quot;42&quot;.to_int()</code> would give back a <code>maybe&lt;int&gt;</code>, a value that is either a number or nothing. You would get the number out with <code>check</code> or <code>or else</code>, both of which make you say what happens when there is none. The status record is how V3 manages without that type. Part VII describes the planned design.</p></div>
 <h2 id="step-3-a-secret-number">Step 3: a secret number<a class="anchor" href="#step-3-a-secret-number" aria-label="Link to this section">#</a></h2>
-<p>The game needs a number the player cannot predict. Most languages have a random-number library. V3 does not have one yet, so this program takes its unpredictability from the clock.</p>
+<p>The game needs a number the player cannot predict. Since 0.16.0 V3 has a random-number library, <code>std::random</code>, but this step takes its unpredictability from the clock, which needs no library at all and shows how a namespaced builtin works.</p>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/book_guess_secret.fk</span>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Step 3: a secret number between 1 and 100.</span>
-<span class="c-com">-- V3 has no random-number library, so the clock supplies the unpredictability.</span>
+<span class="c-com">-- The clock supplies the unpredictability (fine for a game; use std::random for secrets).</span>
 <span class="c-kw">task</span> <span class="c-fn">secret_number</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> micros <span class="c-op">=</span> time<span class="c-op">::</span><span class="c-fn">monotonic_ns</span>() <span class="c-op">/</span> <span class="c-num">1000</span>
     <span class="c-kw">give back</span> micros <span class="c-op">%</span> <span class="c-num">100</span> <span class="c-op">+</span> <span class="c-num">1</span>
@@ -203,8 +203,8 @@ Your guess: You guessed: 50</code></pre>
 <div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">secret_number</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {</code></pre></div>
 <p><code>-&gt; int</code> declares that the task gives back an int, and <code>give back</code> is the statement that does it. <code>main</code> calls the task by writing its name with parentheses and keeps the answer in a pilot.</p>
 <p>The listing cannot print the secret, since a different number each run could not be checked against a fixed expected output. It checks that the number is in range instead. <code>and</code> joins two conditions and is true when both are.</p>
-<div class="callout warn"><div class="callout-title">Careful</div><p>A clock is fine for a game and wrong for anything that must not be guessed. Do not use this technique for passwords, tokens or keys.</p></div>
-<div class="callout planned"><div class="callout-title">Planned</div><p>The specification includes a <code>std::random</code> module, with <code>random::rand_int_range(lo, hi)</code> for a whole number in a range and <code>random::secure()</code> for randomness from the operating system. Neither compiler has it yet.</p></div>
+<div class="callout warn"><div class="callout-title">Careful</div><p>A clock is fine for a game and wrong for anything that must not be guessed. Do not use this technique for passwords, tokens or keys. For those, write <code>use std::random</code> and call <code>random_secure_range(1, 100)</code>, which draws from the operating system&#x27;s secure generator; see <a href="stdlib.html#stdcrypto-and-stdrandom">the standard library</a>.</p></div>
+<div class="callout planned"><div class="callout-title">Planned</div><p>The specification&#x27;s <code>std::random</code> has the shape <code>random::rand_int_range(lo, hi)</code> and <code>random::secure()</code>. V3&#x27;s module is named differently (<code>random_secure_range</code>, <code>random_secure_int</code>, ...) and has no seeded generator.</p></div>
 <h2 id="step-4-comparing-the-guess">Step 4: comparing the guess<a class="anchor" href="#step-4-comparing-the-guess" aria-label="Link to this section">#</a></h2>
 <p>Now put a secret and a guess side by side. To keep this step easy to check, the secret is fixed at 42 for the moment.</p>
 <figure class="example">
@@ -464,8 +464,8 @@ Your guess: You got it in 4 guesses!</code></pre>
 <p>Each of these was introduced quickly. The next three chapters go back over them with care. <a href="book-pilots-and-types.html">Chapter 3</a> starts with pilots and the types of the values they hold.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.15.1 (Maverick)</strong>.
-      84/84 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
+      88/88 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
       <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
     </footer>

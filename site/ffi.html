@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>extern &amp; FFI &middot; FREAK V3</title>
-<meta name="description" content="V3&#x27;s foreign-function interface is one line long, and that is the whole of it.">
+<meta name="description" content="Since 0.16.0 V3 calls functions in C shared libraries through extern [C] { } blocks. The older one-line extern task still works for symbols the program already links.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.15.1 (Maverick)</span>
+  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -64,19 +64,92 @@
   <main id="main">
     <article class="prose">
 <h1 id="extern-ffi">extern &amp; FFI<a class="anchor" href="#extern-ffi" aria-label="Link to this section">#</a></h1>
-<p class="lede">V3&#x27;s foreign-function interface is one line long, and that is the whole of it.</p>
-<h2 id="the-declaration-form">The declaration form<a class="anchor" href="#the-declaration-form" aria-label="Link to this section">#</a></h2>
+<p class="lede">Since 0.16.0 V3 calls functions in C shared libraries through <code>extern [C] { }</code> blocks. The older one-line <code>extern task</code> still works for symbols the program already links.</p>
+<h2 id="c-library-blocks">C library blocks<a class="anchor" href="#c-library-blocks" aria-label="Link to this section">#</a></h2>
+<p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
+<div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code><span class="c-kw">use</span> std<span class="c-op">::</span>ffi
+
+<span class="c-kw">extern</span> [<span class="c-type">C</span>, link<span class="c-op">=</span><span class="c-str">&quot;greet&quot;</span>] {
+    <span class="c-kw">task</span> <span class="c-fn">greet_add</span>(a<span class="c-op">:</span> c_int, b<span class="c-op">:</span> c_int) <span class="c-op">-&gt;</span> c_int
+    <span class="c-kw">task</span> <span class="c-fn">greet_hello</span>() <span class="c-op">-&gt;</span> <span class="c-op">*</span>const c_char
+
+    <span class="c-attr">@link_name</span>(<span class="c-str">&quot;greet_add&quot;</span>)
+    <span class="c-kw">task</span> <span class="c-fn">plus</span>(a<span class="c-op">:</span> c_int, b<span class="c-op">:</span> c_int) <span class="c-op">-&gt;</span> c_int
+}</code></pre></div>
+<p>A block declares any number of tasks from one library, on both backends. Signatures use the <a href="#types-at-the-boundary">C boundary types</a>. <code>@link_name(&quot;sym&quot;)</code> binds a FREAK name to a different C symbol. The C library is always linked, so a block without <code>link=</code> reaches libc directly:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/ffi_blocks.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">use</span> std<span class="c-op">::</span>ffi
+
+<span class="c-kw">extern</span> [<span class="c-type">C</span>] {
+    <span class="c-kw">task</span> <span class="c-fn">abs</span>(v<span class="c-op">:</span> c_int) <span class="c-op">-&gt;</span> c_int
+    <span class="c-kw">task</span> <span class="c-fn">strlen</span>(s<span class="c-op">:</span> <span class="c-op">*</span>const c_char) <span class="c-op">-&gt;</span> usize
+    <span class="c-attr">@link_name</span>(<span class="c-str">&quot;labs&quot;</span>)
+    <span class="c-kw">task</span> <span class="c-fn">long_abs</span>(v<span class="c-op">:</span> c_long) <span class="c-op">-&gt;</span> c_long
+}
+
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
+    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">abs</span>(<span class="c-num">0</span> <span class="c-op">-</span> <span class="c-num">41</span>))
+    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">long_abs</span>(<span class="c-num">0</span> <span class="c-op">-</span> <span class="c-num">7</span>))
+    <span class="c-kw">pilot</span> text <span class="c-op">=</span> ffi<span class="c-op">::</span><span class="c-fn">cstring</span>(<span class="c-str">&quot;Takeru&quot;</span>)
+    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">strlen</span>(text))
+    <span class="c-kw">say</span> ffi<span class="c-op">::</span><span class="c-fn">from_cstring</span>(text)
+    ffi<span class="c-op">::</span><span class="c-fn">free</span>(text)
+    <span class="c-kw">pilot</span> buf <span class="c-op">=</span> ffi<span class="c-op">::</span><span class="c-fn">alloc</span>(<span class="c-num">8</span>)
+    ffi<span class="c-op">::</span><span class="c-fn">write_i32</span>(buf, <span class="c-num">1234</span>)
+    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(ffi<span class="c-op">::</span><span class="c-fn">read_i32</span>(buf))
+    ffi<span class="c-op">::</span><span class="c-fn">free</span>(buf)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>41
+7
+6
+Takeru
+1234</code></pre>
+  </div>
+</figure>
+<h3 id="link-at-build-time-link">Link at build time: <code>link=</code><a class="anchor" href="#link-at-build-time-link" aria-label="Link to this section">#</a></h3>
+<ul><li><code>link=&quot;greet&quot;</code> becomes <code>-lgreet</code>. A value with a path separator or a library suffix (<code>link=&quot;./vendor/libgreet.so&quot;</code>) is used as a file, relative to the source file.</li><li>The source file&#x27;s folder is always searched. <code>--lib-dir=DIR</code> adds folders and <code>--link=NAME</code> adds libraries; both repeat.</li><li>On Linux and macOS the binary gets an rpath for its own folder and every <code>--lib-dir</code>, so a library next to the executable is found at run time. A macOS dylib should use an <code>@rpath/...</code> install name.</li><li>On Windows the linker needs the import library (<code>greet.lib</code> or <code>libgreet.dll.a</code>), and the DLL must sit next to the <code>.exe</code> or on <code>PATH</code> at run time. With only the DLL, use <code>load=</code>.</li><li><code>freak run</code> fingerprints every library a build can link and rebuilds when one changes.</li></ul>
+<h3 id="load-at-run-time-load">Load at run time: <code>load=</code><a class="anchor" href="#load-at-run-time-load" aria-label="Link to this section">#</a></h3>
+<p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
+<div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code><span class="c-kw">extern</span> [<span class="c-type">C</span>, load<span class="c-op">=</span><span class="c-str">&quot;greet&quot;</span>] {
+    <span class="c-kw">task</span> <span class="c-fn">greet_add</span>(a<span class="c-op">:</span> c_int, b<span class="c-op">:</span> c_int) <span class="c-op">-&gt;</span> c_int
+}</code></pre></div>
+<p>Nothing is linked. Each task is resolved on its first call (<code>dlopen</code> / <code>LoadLibrary</code>), next to the executable first and then on the platform&#x27;s search path. A bare name becomes <code>libgreet.so</code>, <code>libgreet.dylib</code> or <code>greet.dll</code>. A missing library or symbol stops the program with a message that names it.</p>
+<h3 id="platform-specific-blocks">Platform-specific blocks<a class="anchor" href="#platform-specific-blocks" aria-label="Link to this section">#</a></h3>
+<p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
+<div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code><span class="c-kw">extern</span> [system, link<span class="c-op">=</span><span class="c-str">&quot;user32&quot;</span>, <span class="c-kw">if</span> target_os <span class="c-op">=</span> <span class="c-str">&quot;windows&quot;</span>] {
+    <span class="c-kw">task</span> <span class="c-fn">MessageBeep</span>(kind<span class="c-op">:</span> c_uint) <span class="c-op">-&gt;</span> c_int
+}
+<span class="c-kw">extern</span> [<span class="c-type">C</span>, link<span class="c-op">=</span><span class="c-str">&quot;m&quot;</span>, <span class="c-kw">if</span> target_os <span class="c-op">=</span> <span class="c-str">&quot;linux&quot;</span>] {
+    <span class="c-attr">@link_name</span>(<span class="c-str">&quot;cbrt&quot;</span>)
+    <span class="c-kw">task</span> <span class="c-fn">cube_root</span>(x<span class="c-op">:</span> c_double) <span class="c-op">-&gt;</span> c_double
+}</code></pre></div>
+<p>A block whose condition doesn&#x27;t match the build target, including a <code>--target=</code> cross build, is skipped. <code>target_arch = &quot;x86_64&quot;</code> / <code>&quot;aarch64&quot;</code> works the same way.</p>
+<h2 id="types-at-the-boundary">Types at the boundary<a class="anchor" href="#types-at-the-boundary" aria-label="Link to this section">#</a></h2>
+<p>The <code>std::ffi</code> aliases are declared at their real C width and behave as ordinary values inside FREAK:</p>
+<div class="tablewrap"><table><thead><tr><th>In the signature</th><th>C type</th><th>In FREAK</th></tr></thead><tbody><tr><td><code>c_int</code>, <code>c_uint</code>, <code>c_short</code>, <code>c_ushort</code>, <code>c_char</code>, <code>c_uchar</code></td><td><code>int</code>, <code>unsigned</code>, <code>short</code>, ...</td><td><code>int</code></td></tr><tr><td><code>c_long</code>, <code>c_ulong</code></td><td><code>long</code> (32-bit on Windows)</td><td><code>int</code></td></tr><tr><td><code>usize</code>, <code>c_size</code>, <code>isize</code>, <code>c_isize</code></td><td><code>size_t</code>, <code>ptrdiff_t</code></td><td><code>int</code></td></tr><tr><td><code>c_double</code>, <code>c_float</code></td><td><code>double</code>, <code>float</code></td><td><code>num</code></td></tr><tr><td><code>c_bool</code></td><td><code>_Bool</code></td><td><code>bool</code></td></tr><tr><td><code>*T</code>, <code>*const T</code>, <code>*mut T</code></td><td>any pointer</td><td><code>int</code> (an address)</td></tr><tr><td><code>-&gt; void</code> / <code>-&gt; c_void</code> / no arrow</td><td><code>void</code></td><td>—</td></tr></tbody></table></div>
+<p>Inside a block, FREAK&#x27;s own <code>int</code>, <code>num</code>, <code>bool</code> and <code>word</code>, and <code>List</code>, are rejected by name: they make no promise about C&#x27;s layout. A <code>word</code> is not a <code>char*</code>, so convert explicitly with the helpers below.</p>
+<h2 id="stdffi-helpers">std::ffi helpers<a class="anchor" href="#stdffi-helpers" aria-label="Link to this section">#</a></h2>
+<div class="tablewrap"><table><thead><tr><th>Helper</th><th>What it does</th></tr></thead><tbody><tr><td><code>ffi::cstring(w) -&gt; int</code></td><td>Copy a word into new C memory (free it with <code>ffi::free</code>)</td></tr><tr><td><code>ffi::from_cstring(p) -&gt; word</code></td><td>Copy a NUL-terminated C string; null reads as <code>&quot;&quot;</code></td></tr><tr><td><code>ffi::alloc(size) -&gt; int</code> / <code>ffi::free(p)</code></td><td>Zeroed C memory</td></tr><tr><td><code>ffi::read_i8/u8/i16/u16/i32/u32/i64/f32/f64(p)</code></td><td>Read a value at an address</td></tr><tr><td><code>ffi::write_i8/.../f64(p, value)</code></td><td>Write a value at an address</td></tr><tr><td><code>ffi::open(name) -&gt; int</code></td><td>Load a library (0 on failure)</td></tr><tr><td><code>ffi::symbol(lib, name) -&gt; int</code></td><td>Address of a symbol (0 if missing)</td></tr><tr><td><code>ffi::close(lib)</code> / <code>ffi::last_error() -&gt; word</code></td><td>Unload, and explain the last failure</td></tr></tbody></table></div>
+<p>Pointers are plain integers, so pointer arithmetic is addition: <code>ffi::read_i32(array + 4 * i)</code>.</p>
+<h2 id="the-one-line-form">The one-line form<a class="anchor" href="#the-one-line-form" aria-label="Link to this section">#</a></h2>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
 <div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code><span class="c-kw">extern</span> <span class="c-kw">task</span> <span class="c-fn">name</span>(param<span class="c-op">:</span> type, param<span class="c-op">:</span> type) <span class="c-op">-&gt;</span> returntype</code></pre></div>
-<p>One line, no body, no block, no attributes. Parameter and return types use the usual <a href="language-basics.html#the-type-annotation-grammar">type grammar</a>, but only a small set makes sense at a C boundary: <code>int</code>, <code>num</code>, <code>bool</code>, <code>void</code>. See <a href="#type-mapping">type mapping</a> below before reaching for <code>word</code> — and never for <code>List&lt;T&gt;</code> or <code>ByteBuffer</code>, which have no C representation.</p>
+<p>The form V3 had before 0.16.0, and still accepts: one task, no block, no attributes, FREAK types instead of the C aliases. It suits symbols the program already links (libc, the FREAK runtime). Keep it to <code>int</code>, <code>num</code>, <code>bool</code> and <code>void</code>.</p>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/extern.fk</span>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- V3&#x27;s `extern` is a single flat declaration -- no `extern [C] { ... }`</span>
-<span class="c-com">-- block, no calling convention, no `link=`. Parameter and return types</span>
-<span class="c-com">-- are single identifiers.</span>
+  <pre class="code"><code><span class="c-com">-- The one-line `extern task` form: one declaration, no block, no `link=`.</span>
+<span class="c-com">-- Since 0.16.0 `extern [C] { ... }` blocks also exist (see extern &amp; FFI).</span>
+<span class="c-com">-- Parameter and return types are single identifiers.</span>
 <span class="c-com">--</span>
 <span class="c-com">-- The declared symbol must exist at link time and must not start with</span>
 <span class="c-com">-- the reserved `__freak_` prefix.</span>
@@ -92,48 +165,25 @@
 41</code></pre>
   </div>
 </figure>
-<p>The declared symbol must be resolvable by the linker when Clang links the program. Because V3 already links the C runtime and the platform C library, ordinary libc symbols are available with no extra flags — <code>abs</code> above is <code>abs(3)</code> from the C library.</p>
+<div class="callout warn"><div class="callout-title">Careful</div><p>**<code>word</code> is not <code>char*</code>.** In a one-line <code>extern task</code>, a <code>word</code> crosses as the runtime&#x27;s handle, not a pointer to bytes, so <code>extern task puts(s: word) -&gt; int</code> compiles and then passes C the wrong thing. Use a block with <code>*const c_char</code> and <code>ffi::cstring</code> instead.</p></div>
 <h2 id="the-reserved-symbol-namespace">The reserved symbol namespace<a class="anchor" href="#the-reserved-symbol-namespace" aria-label="Link to this section">#</a></h2>
 <p>V3 mangles source task symbols into a reserved <code>__freak_</code> namespace so generated code can never be shadowed by user names. Two rules follow:</p>
 <ul><li>An <code>extern task</code> whose native name begins with <code>__freak_</code> is a <strong>hard type error</strong>. This stops a raw ABI symbol from being captured by generated locals, parameters, globals or task symbols.</li><li>A source task cannot redeclare a compiler builtin call name. Declaring <code>task say(...)</code> or <code>extern task fs::read(...)</code> is rejected before either backend emits code.</li></ul>
-<h2 id="type-mapping">Type mapping<a class="anchor" href="#type-mapping" aria-label="Link to this section">#</a></h2>
-<p>There are no <code>std::ffi</code> aliases in V3 — no <code>c_int</code>, <code>c_size</code>, <code>usize</code>, <code>wchar</code>. You declare the FREAK type and the backend picks the representation.</p>
-<div class="tablewrap"><table><thead><tr><th>FREAK type</th><th>LLVM representation</th></tr></thead><tbody><tr><td><code>int</code></td><td><code>i64</code></td></tr><tr><td><code>num</code></td><td><code>double</code></td></tr><tr><td><code>bool</code></td><td><code>i64</code> (0 / 1)</td></tr><tr><td><code>word</code></td><td><code>i64</code> handle into the runtime&#x27;s word table</td></tr><tr><td><code>void</code></td><td><code>void</code></td></tr></tbody></table></div>
-<div class="callout warn"><div class="callout-title">Careful</div><p>**<code>word</code> is not <code>char*</code>.** On the LLVM backend a <code>word</code> is an <code>i64</code> handle managed by the FREAK runtime, not a pointer to bytes. Declaring <code>extern task puts(s: word) -&gt; int</code> will compile and then pass a handle where C expects a pointer. This is not hypothetical: <code>std/algorithm.fk</code> declares <code>extern task freak_word_compare(a: word, b: word) -&gt; int</code> and the resulting <code>array_sort_word</code> <strong>segfaults</strong>. Treat <code>word</code> across <code>extern</code> as unsafe until you have checked the specific runtime function&#x27;s real C signature.</p></div>
-<p>The safe subset is <code>int</code>, <code>num</code>, <code>bool</code> and <code>void</code>. For string work, prefer the builtin <code>word</code> methods and the runtime functions FREAK already exposes.</p>
-<h2 id="calling">Calling<a class="anchor" href="#calling" aria-label="Link to this section">#</a></h2>
-<p>An extern task is called exactly like a FREAK task, and its arguments are type-checked against the declaration:</p>
-<p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
-<div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code><span class="c-kw">extern</span> <span class="c-kw">task</span> <span class="c-fn">abs</span>(v<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span>
-
-<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
-    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">abs</span>(<span class="c-num">0</span> <span class="c-op">-</span> <span class="c-num">41</span>))
-}</code></pre></div>
 <h2 id="backend-differences">Backend differences<a class="anchor" href="#backend-differences" aria-label="Link to this section">#</a></h2>
 <p>The C backend emits a plain C call and relies on the symbol being declared by an included header or implicitly. The LLVM backend emits a <code>declare</code> for the symbol with the mapped signature. A signature that disagrees with the real C function is undefined behaviour on both — there is no cross-check.</p>
-<h2 id="what-the-bible-specifies-and-v3-does-not-have">What the bible specifies and V3 does not have<a class="anchor" href="#what-the-bible-specifies-and-v3-does-not-have" aria-label="Link to this section">#</a></h2>
-<p>Section 16 of the bible describes a full FFI contract. Essentially none of it is in V3:</p>
-<div class="tablewrap"><table><thead><tr><th>Feature</th><th>Status</th></tr></thead><tbody><tr><td><code>extern [C] { ... }</code> blocks</td><td>V4 — V3 takes exactly one <code>extern task</code> per declaration</td></tr><tr><td>Calling conventions (<code>cdecl</code>, <code>stdcall</code>, <code>system</code>, …)</td><td>V4</td></tr><tr><td><code>link=&quot;user32&quot;</code> library binding</td><td>V4</td></tr><tr><td><code>@link_name(&quot;symbol&quot;)</code></td><td>V4</td></tr><tr><td>Variadics <code>args: ...</code></td><td>V4</td></tr><tr><td><code>std::ffi</code> type aliases</td><td>V4</td></tr><tr><td>Raw pointers <code>*T</code>, <code>*const T</code>, <code>*mut T</code></td><td>V4</td></tr><tr><td><code>*ptr</code>, <code>.read()</code>, <code>.write()</code>, <code>.offset()</code>, <code>.cast&lt;U&gt;()</code>, <code>.is_null()</code></td><td>V4</td></tr><tr><td><code>@layout(C)</code>, <code>@layout(C, packed=N)</code>, <code>@layout(transparent)</code></td><td>V4</td></tr><tr><td><code>@repr(u32)</code> on fieldless variants</td><td>V4</td></tr><tr><td><code>@extern_callback(&quot;C&quot;)</code> and panic-abort trampolines</td><td>V4</td></tr><tr><td><code>@allow_unwinder</code></td><td>V4</td></tr><tr><td><code>trust me &quot;...&quot; on my honor as .level { }</code></td><td>V4 — does not parse</td></tr><tr><td><code>alloc</code>, <code>free</code>, <code>size_of&lt;T&gt;()</code>, <code>align_of&lt;T&gt;()</code></td><td>V4</td></tr><tr><td><code>std::os::windows</code> / <code>macos</code> / <code>linux</code></td><td>V4</td></tr><tr><td>Conditional imports <code>use[target_os=&quot;windows&quot;] ...</code></td><td>V4</td></tr></tbody></table></div>
-<p>There is no <code>trust me</code> block in V3, which means there is no unsafe boundary to gate — and equally, no honour-level audit trail on the code you actually compile. <code>freak audit-trust</code> scans source text for <code>trust me</code> blocks that the compiler itself would reject.</p>
-<h2 id="practical-guidance">Practical guidance<a class="anchor" href="#practical-guidance" aria-label="Link to this section">#</a></h2>
-<p>Keep the FFI surface to scalars:</p>
-<p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
-<div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code><span class="c-kw">extern</span> <span class="c-kw">task</span> <span class="c-fn">abs</span>(v<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span>
-<span class="c-kw">extern</span> <span class="c-kw">task</span> <span class="c-fn">labs</span>(v<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span>
-
-<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
-    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">abs</span>(<span class="c-num">0</span> <span class="c-op">-</span> <span class="c-num">7</span>))
-}</code></pre></div>
-<p>If you need to hand a string to C, do it from the C side instead: add your function to <code>freakc/runtime/freak_runtime.c</code>, expose it the way the existing runtime bridges do, and call it through the builtin table rather than through <code>extern</code>. That is how <code>fs::read</code>, <code>tcp::send</code> and the <code>ui::*</code> family are wired, and it is the only path that handles the <code>word</code> representation correctly.</p>
+<h2 id="what-v3-still-lacks">What V3 still lacks<a class="anchor" href="#what-v3-still-lacks" aria-label="Link to this section">#</a></h2>
+<p>From the bible&#x27;s §16 these arrive with V4:</p>
+<div class="tablewrap"><table><thead><tr><th>Feature</th><th>Status</th></tr></thead><tbody><tr><td>Variadic functions (<code>printf</code>, <code>args: ...</code>)</td><td>V4</td></tr><tr><td>Callbacks into FREAK, <code>@extern_callback(&quot;C&quot;)</code>, <code>@allow_unwinder</code></td><td>V4</td></tr><tr><td><code>@layout(C)</code> shapes passed by value, <code>@layout(transparent)</code>, <code>@repr(u32)</code></td><td>V4</td></tr><tr><td>Calling conventions other than the platform C one (<code>system</code> is accepted for Win32)</td><td>V4</td></tr><tr><td><code>*ptr</code>, <code>.read()</code>, <code>.offset()</code>, <code>.cast&lt;U&gt;()</code> on pointers</td><td>V4 — use the <code>ffi::</code> helpers</td></tr><tr><td><code>trust me &quot;...&quot; on my honor as .level { }</code> gating</td><td>V4 — does not parse</td></tr><tr><td><code>size_of&lt;T&gt;()</code>, <code>align_of&lt;T&gt;()</code></td><td>V4</td></tr><tr><td><code>std::os::windows</code> / <code>macos</code> / <code>linux</code>, conditional <code>use[...]</code> imports</td><td>V4</td></tr><tr><td>Extern declarations inside Hangar package modules</td><td>V4</td></tr><tr><td>Checked narrowing of out-of-range integers</td><td>V4 — out-of-range values are not checked yet</td></tr></tbody></table></div>
+<p>There is no <code>trust me</code> block in V3, so there is no unsafe boundary to gate and no honour-level audit trail. <code>freak audit-trust</code> scans source text for <code>trust me</code> blocks that the compiler itself would reject.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.15.1 (Maverick)</strong>.
-      84/84 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
+      88/88 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
       <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
     </footer>
   </main>
-  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#the-declaration-form">The declaration form</a></li><li><a href="#the-reserved-symbol-namespace">The reserved symbol namespace</a></li><li><a href="#type-mapping">Type mapping</a></li><li><a href="#calling">Calling</a></li><li><a href="#backend-differences">Backend differences</a></li><li><a href="#what-the-bible-specifies-and-v3-does-not-have">What the bible specifies and V3 does not have</a></li><li><a href="#practical-guidance">Practical guidance</a></li></ul></aside>
+  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#c-library-blocks">C library blocks</a></li><li><a href="#types-at-the-boundary">Types at the boundary</a></li><li><a href="#stdffi-helpers">std::ffi helpers</a></li><li><a href="#the-one-line-form">The one-line form</a></li><li><a href="#the-reserved-symbol-namespace">The reserved symbol namespace</a></li><li><a href="#backend-differences">Backend differences</a></li><li><a href="#what-v3-still-lacks">What V3 still lacks</a></li></ul></aside>
 </div>
 <script src="assets/search-index.js"></script>
 <script src="assets/app.js"></script>

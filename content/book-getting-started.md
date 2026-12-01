@@ -36,13 +36,13 @@ directory in place of `/home/you`:
 > Detected platform: linux-x64
 > Clang is available
 > Fetching latest release...
-> Release: v0.15.1
+> Release: v0.16.0
 > Downloading freak-linux-x64.tar.gz...
 > Verified SHA-256 for freak-linux-x64.tar.gz
 > Extracting distribution...
 > Added /home/you/.freak/bin to PATH in /home/you/.bashrc
 >
-> FREAK v0.15.1 installed successfully!
+> FREAK v0.16.0 installed successfully!
 >   Compiler: /home/you/.freak/bin/freak
 >   Hangar:   /home/you/.freak/bin/hangar
 >   Runtime:  /home/you/.freak/runtime/
@@ -110,7 +110,7 @@ freak --version
 ```
 
 ```text
-freak 0.15.1 (Maverick)
+freak 0.16.0 (Afterburner)
 ```
 
 If your shell answers `command not found`, the `PATH` change has not taken
@@ -480,9 +480,17 @@ Hello, Ada!
 
 ## In V4
 
-V4 has no installer and no release. To try it you need a copy of the compiler
-repository and Python, and you build programs with a script from that
-repository:
+Since 0.16.0 every release archive carries a V4 preview compiler, which you
+reach through `freak v4` with absolute paths:
+
+```sh
+freak v4 build /abs/path/hello.fk --output=/abs/path/hello
+```
+
+The V4 notes in this book are pinned to one development commit rather than to
+that preview. To reproduce them exactly you need a copy of the compiler
+repository at that commit and Python, and you build programs with a script
+from that repository:
 
 ```sh
 python src/compiler/v4/build_v4.py hello.fk -o hello

@@ -471,5 +471,25 @@
       "fuel 3\nfuel 2\nfuel 1\nlaps 2"
     ],
     "strict_borrow": true
+  },
+  "ffi_blocks": {
+    "stdout_any_of": [
+      "41\n7\n6\nTakeru\n1234"
+    ]
+  },
+  "list_methods": {
+    "stdout_any_of": [
+      "3\nTakeru / Meiya / Sumika\ntrue\nfalse\n1-2-3\ntrue\ntrue\nfalse"
+    ]
+  },
+  "stdlib_crypto": {
+    "stdout_any_of": [
+      "true\n32\ntrue\n8"
+    ]
+  },
+  "algorithm_sorting": {
+    "stdout_any_of": [
+      "ChizuruMeiyaSumika\nKasumi, Marimo, Yuuko\n1 2 3"
+    ]
   }
 }

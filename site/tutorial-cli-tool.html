@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.15.1 (Maverick)</span>
+  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -113,7 +113,7 @@
     <span class="c-kw">give back</span> <span class="c-fn">sample_path</span>()
 }</code></pre></div>
 <h2 id="step-4-counting">Step 4 — Counting<a class="anchor" href="#step-4-counting" aria-label="Link to this section">#</a></h2>
-<p>No regex, no <code>.split()</code> into a list. Walk the characters:</p>
+<p>No regex, and <code>.split()</code> (since 0.16.0) only splits on one fixed separator, so for this format walk the characters:</p>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
 <div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">count_words</span>(text<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> <span class="c-kw">mut</span> total<span class="c-op">:</span> <span class="c-type">int</span> <span class="c-op">=</span> <span class="c-num">0</span>
@@ -292,12 +292,12 @@
 NO_COLOR=1 freak run wordcount.fk -- README.md</code></pre></div>
 <h2 id="what-you-would-reach-for-next-and-cannot">What you would reach for next, and cannot<a class="anchor" href="#what-you-would-reach-for-next-and-cannot" aria-label="Link to this section">#</a></h2>
 <p>Worth knowing before you plan a bigger tool:</p>
-<div class="tablewrap"><table><thead><tr><th>You might want</th><th>V3 reality</th></tr></thead><tbody><tr><td><code>result&lt;T, E&gt;</code> and <code>?</code></td><td>None. Sentinels and <code>process::exit</code></td></tr><tr><td><code>.split(&quot;,&quot;)</code> into a list</td><td><code>string_split</code> returns an encoded word, not a list. Walk characters</td></tr><tr><td>A map for counting words</td><td>No <code>Map&lt;K,V&gt;</code>. Two parallel collections and <code>array_find</code></td></tr><tr><td><code>for each line in lines</code></td><td><code>for each</code> walks a <code>List&lt;T&gt;</code> or an int range, not a word. Here, a counted loop plus an index</td></tr><tr><td>Writing to stderr</td><td>No stderr writer. Everything goes to stdout</td></tr><tr><td>A <code>-o</code> output flag</td><td><code>freak build -o NAME</code> or <code>--output=NAME</code>. Default: the source basename</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>You might want</th><th>V3 reality</th></tr></thead><tbody><tr><td><code>result&lt;T, E&gt;</code> and <code>?</code></td><td>None. Sentinels and <code>process::exit</code></td></tr><tr><td><code>.split(&quot;,&quot;)</code> into a list</td><td>Works since 0.16.0 and gives a <code>List&lt;word&gt;</code>. <code>string_split</code> from <code>std/string.fk</code> still returns an encoded word</td></tr><tr><td>A map for counting words</td><td>No <code>Map&lt;K,V&gt;</code>. Two parallel collections and <code>array_find</code></td></tr><tr><td><code>for each line in lines</code></td><td><code>for each</code> walks a <code>List&lt;T&gt;</code> or an int range, not a word. Here, a counted loop plus an index</td></tr><tr><td>Writing to stderr</td><td>No stderr writer. Everything goes to stdout</td></tr><tr><td>A <code>-o</code> output flag</td><td><code>freak build -o NAME</code> or <code>--output=NAME</code>. Default: the source basename</td></tr></tbody></table></div>
 <p>See <a href="not-in-v3.html">Not in V3</a> for substitutes.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.15.1 (Maverick)</strong>.
-      84/84 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
+      88/88 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
       <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
     </footer>

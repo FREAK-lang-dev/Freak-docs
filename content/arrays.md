@@ -66,8 +66,19 @@ a literal.
 
 Mutating methods work on any list that is not `fixed` or `grounded`.
 
-Still missing: `insert`, `remove`, `sort`, and any iterator. Sorting a list
-means copying into a legacy handle, or writing the loop.
+Still missing: `insert`, `remove` and any iterator. Sorting a list goes
+through `list_sort_int` / `list_sort_word` from
+[std/algorithm.fk](#stdalgorithmfk-helpers), which return a sorted copy.
+
+### Searching, joining and comparing
+
+Since 0.16.0 a list of `int`, `num`, `bool` or `word` has `.contains(x)` and
+`.join(sep)`, `word.split(sep)` gives back a `List<word>`, and `==` on two
+lists compares their contents. All of it works on both backends.
+
+{{example:list_methods}}
+
+Lists of shapes have no `.contains` yet.
 
 ### Where a List may appear
 
@@ -157,11 +168,14 @@ loop will not extend the iteration.
 ## std/algorithm.fk helpers
 
 Plain FREAK source, linked by `freak build` and `freak run` (not `freak check`).
-Every helper takes a **legacy `int` handle**.
+Every `array_*` helper takes a **legacy `int` handle**; the `list_sort_*`
+helpers take a `List`.
 
 | Task | Signature | Notes |
 |---|---|---|
-| `array_sort_int(h)` | `int -> void` | In-place insertion sort, numeric order |
+| `array_sort_int(h)` | `int -> void` | In place, numeric order. A stable merge sort since 0.16.0 |
+| `array_sort_word(h)` | `int -> void` | In place, byte order. Works since 0.16.0 |
+| `list_sort_int(xs)` / `list_sort_word(xs)` | `List<T> -> List<T>` | Sorted copy. Since 0.16.0 |
 | `array_binary_search_int(h, target)` | `int, int -> int` | Index or `-1`; needs a sorted array |
 | `array_reverse(h)` | `int -> void` | In place |
 | `array_find(h, target)` | `int, word -> int` | Index or `-1` |
@@ -172,18 +186,16 @@ Every helper takes a **legacy `int` handle**.
 | `array_sum_int(h)` | `int -> int` | |
 | `array_max_int(h)` / `array_min_int(h)` | `int -> int` | |
 
+{{example:algorithm_sorting}}
+
 > [!warn]
-> **Two of these are broken**, re-confirmed against the compiler that verified
-> this site:
+> **`array_unique(h)` is broken**, re-confirmed against the compiler that
+> verified this site: it returns `0` and leaves the array empty. Remove
+> duplicates yourself after sorting, by comparing each element with the one
+> before it.
 >
-> - `array_sort_word(h)` **segfaults**. It routes through
->   `extern task freak_word_compare(a: word, b: word) -> int`, and that
->   declaration does not bridge the LLVM backend's `word` handle
->   representation. See [extern & FFI](ffi.html#type-mapping).
-> - `array_unique(h)` **returns an empty array**.
->
-> To sort words, keep a parallel `int` key array and sort that, or write an
-> insertion sort in your own code comparing with `.char_at()`.
+> `array_sort_word` segfaulted up to 0.15.x; 0.16.0 rewrote it in FREAK and it
+> sorts correctly now.
 
 ## Memory
 

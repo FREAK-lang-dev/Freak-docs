@@ -112,7 +112,8 @@ repeat array_len(items) times {
 ```
 
 There is no `std::iter` either — no `.map`, `.filter`, `.fold`, `.any`,
-`.collect`. Write the loop.
+`.collect`. Write the loop. (Since 0.16.0 lists do have `.contains`, `.join`
+and `==`, and `list_sort_int` / `list_sort_word` sort them.)
 
 ## Closures
 
@@ -277,12 +278,13 @@ the four anime operators. See [Anime layer](anime-layer.html).
 
 ## FFI
 
-Only `extern task name(p: T) -> R`, one per line. No `extern [C] { }` blocks,
-calling conventions, `link=`, `@link_name`, variadics, `std::ffi` aliases, raw
-pointers, `@layout(C)`, `@repr(...)`, `@extern_callback` or `trust me`.
-
-Stick to `int`, `num`, `bool` and `void` across the boundary — `word` is an
-`i64` runtime handle, not a `char*`. See [extern & FFI](ffi.html).
+Since 0.16.0 V3 has `extern [C] { }` blocks with `link=` / `load=`,
+`@link_name`, target conditions, the `std::ffi` C aliases and pointer types
+carried as plain addresses. Still missing: variadics (`printf`), callbacks into
+FREAK, `@layout(C)` shapes, `@repr(...)`, calling conventions other than the
+platform C one (`system` is accepted for Win32), `trust me` gating of pointer
+helpers, and extern declarations inside Hangar package modules. See
+[extern & FFI](ffi.html).
 
 ## Syntax shorthands
 
