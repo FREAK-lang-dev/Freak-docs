@@ -168,8 +168,33 @@ That is the entire `math::` namespace. No `log`, `exp`, `asin`, `atan2`, `abs`,
 | `fs::make_dir(path)` | `word -> void` | |
 
 There is no `fs::copy`, `fs::move`, `fs::is_file`, `fs::is_dir`,
-`dir::create_all` or `dir::delete`, and no `result<T, E>` — errors surface as
-empty words or `false`.
+`dir::create_all` or `dir::delete`, and no `result<T, E>`. The calls above report
+failure as an empty word or `false`, which cannot tell a missing file from an
+empty one.
+
+### Checked calls and cleanup
+
+When the reason matters, use the checked forms. Each returns an `int` result
+handle. Ask the handle what happened, read its value, then give it back with
+`fs::result_release`. A handle you do not release stays allocated until the
+program ends.
+
+| Call | Signature | Notes |
+|---|---|---|
+| `fs::read_ticket(path)` | `word -> int` | Read a whole file |
+| `fs::write_checked(path, text)` | `word, word -> int` | |
+| `fs::append_checked(path, text)` | `word, word -> int` | |
+| `fs::stat_checked(path)` | `word -> int` | Kind and size; no modification time |
+| `fs::result_ok(h)` | `int -> bool` | |
+| `fs::result_missing(h)` | `int -> bool` | The path does not exist |
+| `fs::result_error(h)` | `int -> word` | Readable reason when it failed |
+| `fs::result_word(h)` | `int -> word` | The value of a successful read |
+| `fs::result_release(h)` | `int -> void` | Release the handle |
+
+{{example:files_checked}}
+
+A `ByteBuffer` is given back the same way, with `.release()`, and a
+`WordBuilder` with `finish` or `discard`.
 
 ## `process::` builtins
 

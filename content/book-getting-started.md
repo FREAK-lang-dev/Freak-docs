@@ -101,6 +101,24 @@ curl -fsSL https://raw.githubusercontent.com/FREAK-lang-dev/Freak-lang/main/inst
 On Windows, set `$env:FREAK_INSTALL_DEPS = "1"` before running the PowerShell
 line, and the installer fetches a self-contained toolchain.
 
+FREAK needs Clang 15 or newer (Apple Clang 15 or newer on a Mac). To install it
+yourself:
+
+| System | Command |
+|---|---|
+| Debian, Ubuntu | `sudo apt install clang lld` |
+| Fedora | `sudo dnf install clang lld` |
+| Arch | `sudo pacman -S clang lld` |
+| macOS | `xcode-select --install`, or `brew install llvm` |
+| Windows | `winget install --id MartinStorsjo.LLVM-MinGW.UCRT -e`, then open a new terminal |
+
+`lld` is optional; Clang can link without it. FREAK looks for `clang` on your
+`PATH`, then for versioned names such as `clang-19`, then for Homebrew's LLVM.
+To use one particular Clang, set `FREAK_CLANG` to the path of its executable.
+`freak doctor`, described next, tells you which Clang it found and whether it
+can build with it. `freak check` does not need Clang at all, so you can type
+check programs while Clang is still installing.
+
 ## Checking the installation
 
 Ask the compiler for its version:

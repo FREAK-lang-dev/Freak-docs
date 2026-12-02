@@ -165,6 +165,15 @@ repeat items.length() times {
 `repeat N times` evaluates its count once, so growing the collection inside the
 loop will not extend the iteration.
 
+### Transform, filter and reduce
+
+V3 has no closures, so there is no `map` or `filter` that takes a function. The
+same work is a `for each` loop that pushes into a new list, one small task per
+step. Sums, minimums and maximums of a legacy array are also in
+[std/algorithm.fk](#stdalgorithmfk-helpers).
+
+{{example:list_transform_reduce|source}}
+
 ## std/algorithm.fk helpers
 
 Plain FREAK source, linked by `freak build` and `freak run` (not `freak check`).

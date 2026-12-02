@@ -491,5 +491,15 @@
     "stdout_any_of": [
       "ChizuruMeiyaSumika\nKasumi, Marimo, Yuuko\n1 2 3"
     ]
+  },
+  "list_transform_reduce": {
+    "stdout_any_of": [
+      "4\n2\n26"
+    ]
+  },
+  "files_checked": {
+    "stdout_any_of": [
+      "sortie at dawn\nno such file: no-orders.txt\n0"
+    ]
   }
 }

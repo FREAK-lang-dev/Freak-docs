@@ -1,6 +1,11 @@
-# Getting started
+# Build FREAK from source
 
 > Build a real V3 compiler from source, then compile and run your first program.
+
+> [!note]
+> Most people should use the installer instead: [The Freak Book, chapter 1](book-getting-started.html)
+> installs a release, checks it with `freak doctor` and runs a first program.
+> This page is for working on the compiler itself.
 
 ## What you need
 

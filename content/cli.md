@@ -232,4 +232,25 @@ hello.exe       the binary
 hello.pdb       debug info, Windows
 ```
 
-`freak transpile` produces only the `.ll` or `.c`.
+`freak run` also writes `hello.freak-run-cache`, the proof that `hello` is the
+binary it built from exactly these inputs. `freak transpile` produces only the
+`.ll` or `.c`.
+
+## Two builds at once
+
+Both backends write the same binary name. `freak run hello.fk` and
+`freak run hello.fk --c` therefore write the same `hello` (and the same
+`hello.freak-run-cache`). If you start them at the same time, each one can
+replace the other's binary before it launches. `freak run` checks the binary
+again just before starting it and refuses one it did not just verify, so you
+get a `RUN ABORTED` message instead of the wrong program.
+
+To build side by side, give each build its own output:
+
+```sh
+freak run hello.fk -o hello-llvm
+freak run hello.fk --c -o hello-c
+```
+
+Separate directories work too. CI jobs that build the same source in parallel
+should do one of these.

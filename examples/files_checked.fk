@@ -1,0 +1,34 @@
+-- The `_checked` and `_ticket` calls return a result handle instead of an
+-- empty word or `false`. Ask it what happened, then release it.
+task save(path: word, text: word) -> bool {
+    pilot outcome = fs::write_checked(path, text)
+    pilot saved = fs::result_ok(outcome)
+    if not saved {
+        say "could not write " + path + ": " + fs::result_error(outcome)
+    }
+    fs::result_release(outcome)
+    give back saved
+}
+
+task load(path: word) -> word {
+    pilot ticket = fs::read_ticket(path)
+    pilot text = ""
+    if fs::result_ok(ticket) {
+        text = fs::result_word(ticket)
+    } else if fs::result_missing(ticket) {
+        say "no such file: " + path
+    } else {
+        say "could not read " + path + ": " + fs::result_error(ticket)
+    }
+    fs::result_release(ticket)
+    give back text
+}
+
+task main() {
+    if save("orders.txt", "sortie at dawn") {
+        say load("orders.txt")
+    }
+    pilot nothing = load("no-orders.txt")
+    say nothing.length()
+    fs::delete("orders.txt")
+}

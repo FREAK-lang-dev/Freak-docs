@@ -32,7 +32,7 @@
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
-<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="getting-started.html">Build from source</a></li>
 <li><a href="cli.html">Compiler CLI</a></li>
 <li><a href="hangar.html">Hangar & packages</a></li>
 </ul></div>
@@ -340,6 +340,51 @@ true</code></pre>
     i <span class="c-op">+=</span> <span class="c-num">1</span>
 }</code></pre></div>
 <p><code>repeat N times</code> evaluates its count once, so growing the collection inside the loop will not extend the iteration.</p>
+<h3 id="transform-filter-and-reduce">Transform, filter and reduce<a class="anchor" href="#transform-filter-and-reduce" aria-label="Link to this section">#</a></h3>
+<p>V3 has no closures, so there is no <code>map</code> or <code>filter</code> that takes a function. The same work is a <code>for each</code> loop that pushes into a new list, one small task per step. Sums, minimums and maximums of a legacy array are also in <a href="#stdalgorithmfk-helpers">std/algorithm.fk</a>.</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/list_transform_reduce.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- Transform, filter and reduce a List&lt;int&gt; with `for each` and `push`.</span>
+<span class="c-com">-- V3 has no closures, so each step is a small task.</span>
+<span class="c-kw">task</span> <span class="c-fn">doubled</span>(xs<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span>) <span class="c-op">-&gt;</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> {
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> out<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> <span class="c-op">=</span> []
+    <span class="c-kw">for each</span> x <span class="c-kw">in</span> xs {
+        out.<span class="c-fn">push</span>(x <span class="c-op">*</span> <span class="c-num">2</span>)
+    }
+    <span class="c-kw">give back</span> out
+}
+
+<span class="c-kw">task</span> <span class="c-fn">over</span>(xs<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span>, limit<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> {
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> out<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> <span class="c-op">=</span> []
+    <span class="c-kw">for each</span> x <span class="c-kw">in</span> xs {
+        <span class="c-kw">if</span> x <span class="c-op">&gt;</span> limit {
+            out.<span class="c-fn">push</span>(x)
+        }
+    }
+    <span class="c-kw">give back</span> out
+}
+
+<span class="c-kw">task</span> <span class="c-fn">total</span>(xs<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> sum <span class="c-op">=</span> <span class="c-num">0</span>
+    <span class="c-kw">for each</span> x <span class="c-kw">in</span> xs {
+        sum <span class="c-op">+=</span> x
+    }
+    <span class="c-kw">give back</span> sum
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> kills<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> <span class="c-op">=</span> [<span class="c-num">3</span>, <span class="c-num">4</span>, <span class="c-num">5</span>, <span class="c-num">8</span>]
+    <span class="c-kw">pilot</span> twice <span class="c-op">=</span> <span class="c-fn">doubled</span>(kills)
+    <span class="c-kw">pilot</span> big <span class="c-op">=</span> <span class="c-fn">over</span>(twice, <span class="c-num">8</span>)
+    <span class="c-kw">pilot</span> sum <span class="c-op">=</span> <span class="c-fn">total</span>(big)
+    <span class="c-kw">say</span> twice.<span class="c-fn">length</span>()
+    <span class="c-kw">say</span> big.<span class="c-fn">length</span>()
+    <span class="c-kw">say</span> sum
+}</code></pre>
+</figure>
 <h2 id="stdalgorithmfk-helpers">std/algorithm.fk helpers<a class="anchor" href="#stdalgorithmfk-helpers" aria-label="Link to this section">#</a></h2>
 <p>Plain FREAK source, linked by <code>freak build</code> and <code>freak run</code> (not <code>freak check</code>). Every <code>array_*</code> helper takes a **legacy <code>int</code> handle**; the <code>list_sort_*</code> helpers take a <code>List</code>.</p>
 <div class="tablewrap"><table><thead><tr><th>Task</th><th>Signature</th><th>Notes</th></tr></thead><tbody><tr><td><code>array_sort_int(h)</code></td><td><code>int -&gt; void</code></td><td>In place, numeric order. A stable merge sort since 0.16.0</td></tr><tr><td><code>array_sort_word(h)</code></td><td><code>int -&gt; void</code></td><td>In place, byte order. Works since 0.16.0</td></tr><tr><td><code>list_sort_int(xs)</code> / <code>list_sort_word(xs)</code></td><td><code>List&lt;T&gt; -&gt; List&lt;T&gt;</code></td><td>Sorted copy. Since 0.16.0</td></tr><tr><td><code>array_binary_search_int(h, target)</code></td><td><code>int, int -&gt; int</code></td><td>Index or <code>-1</code>; needs a sorted array</td></tr><tr><td><code>array_reverse(h)</code></td><td><code>int -&gt; void</code></td><td>In place</td></tr><tr><td><code>array_find(h, target)</code></td><td><code>int, word -&gt; int</code></td><td>Index or <code>-1</code></td></tr><tr><td><code>array_contains(h, target)</code></td><td><code>int, word -&gt; bool</code></td><td></td></tr><tr><td><code>array_count(h, target)</code></td><td><code>int, word -&gt; int</code></td><td></td></tr><tr><td><code>array_copy(h)</code></td><td><code>int -&gt; int</code></td><td>New handle, shallow copy</td></tr><tr><td><code>array_join(h, sep)</code></td><td><code>int, word -&gt; word</code></td><td></td></tr><tr><td><code>array_sum_int(h)</code></td><td><code>int -&gt; int</code></td><td></td></tr><tr><td><code>array_max_int(h)</code> / <code>array_min_int(h)</code></td><td><code>int -&gt; int</code></td><td></td></tr></tbody></table></div>
@@ -392,7 +437,7 @@ Kasumi, Marimo, Yuuko
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      88/88 examples match their reviewed expected output. Illustrative snippets
+      90/90 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
       <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
     </footer>
