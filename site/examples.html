@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Verified examples &middot; FREAK V3</title>
-<meta name="description" content="Every program on this site, compiled and executed by a real V3 binary.">
+<meta name="description" content="Every reference program on this site, compiled and executed by a real V3">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -29,6 +29,12 @@
 <li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
 <li><a href="book-tasks.html">4 · Tasks</a></li>
 <li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -64,8 +70,8 @@
   <main id="main">
     <article class="prose">
 <h1 id="verified-examples">Verified examples<a class="anchor" href="#verified-examples" aria-label="Link to this section">#</a></h1>
-<p class="lede">Every program on this site, compiled and executed by a real V3 binary.</p>
-<div class="summary-card"><div class="sc-num">90/90</div><div class="sc-body"><strong>executable examples compile and pass</strong><span>Verified with freak 0.16.0 (Afterburner) on 2026-12-02T20:07:17Z. Every code block on this site marked <em>compiles</em> was built, executed, and checked against its reviewed expected output.</span></div></div>
+<p class="lede">Every reference program on this site, compiled and executed by a real V3 binary. The Freak Book&#x27;s programs are verified the same way and appear in their chapters.</p>
+<div class="summary-card"><div class="sc-num">129/129</div><div class="sc-body"><strong>executable examples compile and pass</strong><span>Verified with freak 0.16.0 (Afterburner) on 2026-12-03T22:12:19Z. Every code block on this site marked <em>compiles</em> was built, executed, and checked against its reviewed expected output.</span></div></div>
 <p>Each card below shows the exact source file under <code>examples/</code>, a badge for whether it compiled and ran, and the program&#x27;s captured output. Reproduce the whole set with:</p>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>python tools/refresh.py --jobs 6</code></pre></div>
 <p>The harness copies each example into a clean temporary directory, runs <code>freak build</code> with the default LLVM backend, executes the resulting binary, and checks stdout against reviewed expectations. It normalizes CRLF and omits at most one final newline; extra blank lines and standalone carriage returns remain significant. A failure is recorded with its diagnostics and blocks publication.</p>
@@ -999,6 +1005,55 @@ charlie</code></pre>
 </figure>
 <figure class="example">
   <figcaption>
+    <span class="ex-name">examples/list_transform_reduce.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- Transform, filter and reduce a List&lt;int&gt; with `for each` and `push`.</span>
+<span class="c-com">-- V3 has no closures, so each step is a small task.</span>
+<span class="c-kw">task</span> <span class="c-fn">doubled</span>(xs<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span>) <span class="c-op">-&gt;</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> {
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> out<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> <span class="c-op">=</span> []
+    <span class="c-kw">for each</span> x <span class="c-kw">in</span> xs {
+        out.<span class="c-fn">push</span>(x <span class="c-op">*</span> <span class="c-num">2</span>)
+    }
+    <span class="c-kw">give back</span> out
+}
+
+<span class="c-kw">task</span> <span class="c-fn">over</span>(xs<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span>, limit<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> {
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> out<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> <span class="c-op">=</span> []
+    <span class="c-kw">for each</span> x <span class="c-kw">in</span> xs {
+        <span class="c-kw">if</span> x <span class="c-op">&gt;</span> limit {
+            out.<span class="c-fn">push</span>(x)
+        }
+    }
+    <span class="c-kw">give back</span> out
+}
+
+<span class="c-kw">task</span> <span class="c-fn">total</span>(xs<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> sum <span class="c-op">=</span> <span class="c-num">0</span>
+    <span class="c-kw">for each</span> x <span class="c-kw">in</span> xs {
+        sum <span class="c-op">+=</span> x
+    }
+    <span class="c-kw">give back</span> sum
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> kills<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> <span class="c-op">=</span> [<span class="c-num">3</span>, <span class="c-num">4</span>, <span class="c-num">5</span>, <span class="c-num">8</span>]
+    <span class="c-kw">pilot</span> twice <span class="c-op">=</span> <span class="c-fn">doubled</span>(kills)
+    <span class="c-kw">pilot</span> big <span class="c-op">=</span> <span class="c-fn">over</span>(twice, <span class="c-num">8</span>)
+    <span class="c-kw">pilot</span> sum <span class="c-op">=</span> <span class="c-fn">total</span>(big)
+    <span class="c-kw">say</span> twice.<span class="c-fn">length</span>()
+    <span class="c-kw">say</span> big.<span class="c-fn">length</span>()
+    <span class="c-kw">say</span> sum
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>4
+2
+26</code></pre>
+  </div>
+</figure>
+<figure class="example">
+  <figcaption>
     <span class="ex-name">examples/array_literal.fk</span>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
@@ -1487,6 +1542,52 @@ engage
 true
 true
 false</code></pre>
+  </div>
+</figure>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/files_checked.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- The `_checked` and `_ticket` calls return a result handle instead of an</span>
+<span class="c-com">-- empty word or `false`. Ask it what happened, then release it.</span>
+<span class="c-kw">task</span> <span class="c-fn">save</span>(path<span class="c-op">:</span> <span class="c-type">word</span>, text<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">bool</span> {
+    <span class="c-kw">pilot</span> outcome <span class="c-op">=</span> fs<span class="c-op">::</span><span class="c-fn">write_checked</span>(path, text)
+    <span class="c-kw">pilot</span> saved <span class="c-op">=</span> fs<span class="c-op">::</span><span class="c-fn">result_ok</span>(outcome)
+    <span class="c-kw">if</span> <span class="c-kw">not</span> saved {
+        <span class="c-kw">say</span> <span class="c-str">&quot;could not write &quot;</span> <span class="c-op">+</span> path <span class="c-op">+</span> <span class="c-str">&quot;: &quot;</span> <span class="c-op">+</span> fs<span class="c-op">::</span><span class="c-fn">result_error</span>(outcome)
+    }
+    fs<span class="c-op">::</span><span class="c-fn">result_release</span>(outcome)
+    <span class="c-kw">give back</span> saved
+}
+
+<span class="c-kw">task</span> <span class="c-fn">load</span>(path<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">pilot</span> ticket <span class="c-op">=</span> fs<span class="c-op">::</span><span class="c-fn">read_ticket</span>(path)
+    <span class="c-kw">pilot</span> text <span class="c-op">=</span> <span class="c-str">&quot;&quot;</span>
+    <span class="c-kw">if</span> fs<span class="c-op">::</span><span class="c-fn">result_ok</span>(ticket) {
+        text <span class="c-op">=</span> fs<span class="c-op">::</span><span class="c-fn">result_word</span>(ticket)
+    } <span class="c-kw">else</span> <span class="c-kw">if</span> fs<span class="c-op">::</span><span class="c-fn">result_missing</span>(ticket) {
+        <span class="c-kw">say</span> <span class="c-str">&quot;no such file: &quot;</span> <span class="c-op">+</span> path
+    } <span class="c-kw">else</span> {
+        <span class="c-kw">say</span> <span class="c-str">&quot;could not read &quot;</span> <span class="c-op">+</span> path <span class="c-op">+</span> <span class="c-str">&quot;: &quot;</span> <span class="c-op">+</span> fs<span class="c-op">::</span><span class="c-fn">result_error</span>(ticket)
+    }
+    fs<span class="c-op">::</span><span class="c-fn">result_release</span>(ticket)
+    <span class="c-kw">give back</span> text
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">if</span> <span class="c-fn">save</span>(<span class="c-str">&quot;orders.txt&quot;</span>, <span class="c-str">&quot;sortie at dawn&quot;</span>) {
+        <span class="c-kw">say</span> <span class="c-fn">load</span>(<span class="c-str">&quot;orders.txt&quot;</span>)
+    }
+    <span class="c-kw">pilot</span> nothing <span class="c-op">=</span> <span class="c-fn">load</span>(<span class="c-str">&quot;no-orders.txt&quot;</span>)
+    <span class="c-kw">say</span> nothing.<span class="c-fn">length</span>()
+    fs<span class="c-op">::</span><span class="c-fn">delete</span>(<span class="c-str">&quot;orders.txt&quot;</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>sortie at dawn
+no such file: no-orders.txt
+0</code></pre>
   </div>
 </figure>
 <figure class="example">
@@ -2152,9 +2253,9 @@ NEGOTIATE</code></pre>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      90/90 examples match their reviewed expected output. Illustrative snippets
+      129/129 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#basics">Basics</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#control-flow">Control flow</a></li><li><a href="#operators">Operators</a></li><li><a href="#words">Words</a></li><li><a href="#shapes">Shapes</a></li><li><a href="#lists-arrays">Lists &amp; arrays</a></li><li><a href="#standard-library">Standard library</a></li><li><a href="#console">Console</a></li><li><a href="#system">System</a></li><li><a href="#anime-layer">Anime layer</a></li><li><a href="#tutorials">Tutorials</a></li><li><a href="#project-structure">Project structure</a></li><li><a href="#complete-programs">Complete programs</a></li></ul></aside>

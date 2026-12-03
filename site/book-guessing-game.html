@@ -29,6 +29,12 @@
 <li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
 <li><a href="book-tasks.html">4 · Tasks</a></li>
 <li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -368,11 +374,11 @@ Your guess: You got it in 4 guesses!</code></pre>
 ./src/main 42</code></pre></div>
 <p>Try the edges. Type a word instead of a number. Type a number with spaces around it. Press Enter on an empty line. The program has an answer for each.</p>
 <h2 id="in-v4">In V4<a class="anchor" href="#in-v4" aria-label="Link to this section">#</a></h2>
-<p>At the commit this book is pinned to, V4 cannot build this game, for two reasons. It does not know <code>ask</code>, and reports it the way it reports any name it cannot place:</p>
+<p>V4 cannot build this game yet, because it cannot read what you type. It does not know <code>ask</code>, and reports it the way it reports any task it cannot place:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/ask.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> text <span class="c-op">=</span> <span class="c-fn">ask</span>(<span class="c-str">&quot;Your guess: &quot;</span>)
@@ -380,30 +386,30 @@ Your guess: You got it in 4 guesses!</code></pre>
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>v4-native-contract-error=native type not yet supported: unknown</code></pre>
+    <pre class="stdout err"><code>2|0@38:41|unknown task: ask|no task called ask is declared or imported; check the spelling, or declare it with task</code></pre>
   </div>
 </figure>
-<p>And it cannot yet hold a word in a pilot, so there would be nowhere to keep a guess:</p>
+<p>Reading input, like the rest of the standard library, arrives in V4 with the work that lets it replace V3. Everything else the game needs is already there. A pilot can hold a word, and <code>say</code> fills it in:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/word_pilot.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> callsign <span class="c-op">=</span> <span class="c-str">&quot;Valkyrie-1&quot;</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;<span class="c-interp">{callsign}</span>, guess a number between 1 and 100.&quot;</span>
     <span class="c-kw">give back</span> <span class="c-num">0</span>
 }</code></pre>
   <div class="ex-out">
-    <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>v4-native-contract-error=native words currently support only literal say operands</code></pre>
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>Valkyrie-1, guess a number between 1 and 100.</code></pre>
   </div>
 </figure>
-<p>What V4 does have is everything the game <em>decides</em> with: ints, comparison, tasks, and loops.</p>
-<p>So here is the game&#x27;s logic with the conversation removed. The program plays against itself. It guesses the middle of the range, uses the verdict to halve the range, and counts its guesses. With nothing to print the count with, it gives the count back from <code>main</code>, where it becomes the exit code.</p>
+<p>V4 also has everything the game <em>decides</em> with: ints, comparison, tasks, and loops. So here is the game&#x27;s logic with the conversation removed. The program plays against itself. It guesses the middle of the range, uses the verdict to halve the range, and counts its guesses. It gives the count back from <code>main</code>, where it becomes the exit code.</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/guess_logic.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- The heart of the guessing game, without the talking: find a secret by</span>
 <span class="c-com">-- halving the range, and report the number of guesses as the exit code.</span>
@@ -441,11 +447,11 @@ Your guess: You got it in 4 guesses!</code></pre>
   </div>
 </figure>
 <p>Seven guesses to find 42: it tries 50, 25, 37, 43, 40, 41 and then 42.</p>
-<p>Two details differ from the V3 listing. <code>main</code> declares <code>-&gt; int</code>, as Chapter 1 explained. And the pilots that change are declared without <code>mut</code>. At this commit V4 does not accept <code>pilot mut</code>, and lets every pilot be reassigned:</p>
+<p>The pilots that change are declared without <code>mut</code>, and V4 accepts them. In V4, as in V3&#x27;s default mode and in the specification&#x27;s section on pilots, a pilot can be reassigned unless it is declared <code>fixed</code>. <code>pilot mut</code> is accepted too, as another way of saying the same thing:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/pilot_mut.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> <span class="c-kw">mut</span> fuel <span class="c-op">=</span> <span class="c-num">50</span>
@@ -453,11 +459,10 @@ Your guess: You got it in 4 guesses!</code></pre>
     <span class="c-kw">give back</span> fuel
 }</code></pre>
   <div class="ex-out">
-    <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@25:44|unsupported local pattern|use a single name, (a, b, ...), or [a, b, ...]</code></pre>
+    <div class="ex-out-head">Exit code 75</div>
   </div>
 </figure>
-<p>V3 builds this V4 listing as it stands, in its strict mode too, and it gives the same exit code. Both follow the specification&#x27;s section on pilots: a pilot can be reassigned unless it is declared <code>fixed</code>. The difference left is <code>mut</code> itself, which V3 accepts as an optional word and this V4 commit rejects.</p>
+<p>V3 builds both V4 listings as they stand and gives the same exit codes. The book keeps writing <code>pilot mut</code> for every pilot that changes. Neither compiler needs it, but it tells the reader which values are going to move.</p>
 <h2 id="summary">Summary<a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
 <p>You built a complete interactive program. Along the way you used:</p>
 <ul><li><code>pilot</code> to name a value, and <code>pilot mut</code> to say that it will change</li><li><code>ask</code> to read a line, and <code>say</code> with <code>{name}</code> interpolation to print</li><li>methods on words: <code>trim()</code> and <code>parse_int()</code>, with <code>parse_status()</code> to learn whether the parse worked</li><li>the types <code>word</code>, <code>int</code> and <code>bool</code>, which you wrote down only once, as a task&#x27;s return type</li><li><code>if</code>, <code>else if</code> and <code>else</code> to choose</li><li><code>repeat until</code> to loop, with <code>continue</code> and <code>break</code> to steer</li><li>a task that gives back a value, built-in operations in the <code>time::</code> and <code>process::</code> namespaces, and command-line arguments to make the program testable</li></ul>
@@ -465,9 +470,9 @@ Your guess: You got it in 4 guesses!</code></pre>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      90/90 examples match their reviewed expected output. Illustrative snippets
+      129/129 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#setting-up">Setting up</a></li><li><a href="#step-1-asking-for-a-guess">Step 1: asking for a guess</a></li><li><a href="#step-2-from-a-word-to-a-number">Step 2: from a word to a number</a></li><li><a href="#step-3-a-secret-number">Step 3: a secret number</a></li><li><a href="#step-4-comparing-the-guess">Step 4: comparing the guess</a></li><li><a href="#step-5-guessing-until-it-is-right">Step 5: guessing until it is right</a></li><li><a href="#playing-it">Playing it</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#summary">Summary</a></li></ul></aside>

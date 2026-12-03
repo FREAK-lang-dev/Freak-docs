@@ -29,6 +29,12 @@
 <li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
 <li><a href="book-tasks.html">4 · Tasks</a></li>
 <li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -74,8 +80,8 @@
 <h2 id="one-language-two-compilers-one-specification">One language, two compilers, one specification<a class="anchor" href="#one-language-two-compilers-one-specification" aria-label="Link to this section">#</a></h2>
 <p>Three things carry the name FREAK, and it matters which one you are talking to.</p>
 <p><strong>V3</strong> is the compiler you can install. It is written in FREAK and compiles itself. Every release so far, including the current one, is V3. When this book says something works, it means it works in V3.</p>
-<p><strong>V4</strong> is the next compiler, being built beside V3 in the same repository. Its project name is Maverick. It is a new design. V3 compiles a program from start to finish in one go. V4 is built from separate stages that each record what they learned, so that an editor can ask questions about your code while you type. V4 has no release yet. It already compiles and runs small programs, and it already differs from V3 in ways you will meet in the first chapter.</p>
-<p><strong>The specification</strong> is a document in the compiler repository, <code>freak-full-bible.md</code>, which everyone calls the bible. It describes the whole language as it is meant to be. Neither compiler implements all of it. V3 implements a small core. V4 understands much more of it than it can run yet.</p>
+<p><strong>V4</strong> is the next compiler, being built beside V3 in the same repository. Its project name is Maverick. It is a new design. V3 compiles a program from start to finish in one go. V4 is built from separate stages that each record what they learned, so that an editor can ask questions about your code while you type. V4 has no release of its own yet, but since 0.16.0 every V3 release carries a preview of it, which you run as <code>freak v4</code>. V4 already compiles itself and runs real programs, and it already differs from V3 in ways you will meet in the first chapter.</p>
+<p><strong>The specification</strong> is a document in the compiler repository, <code>freak-full-bible.md</code>, which everyone calls the bible. It describes the whole language as it is meant to be. Neither compiler implements all of it. V3 implements a core. V4 implements much more, and cannot yet load packages or do most of what V3&#x27;s standard library does.</p>
 <div class="callout note"><div class="callout-title">Note</div><p>Releases 0.13 to 0.15 of the V3 compiler printed the name Maverick too. Since 0.16.0 <code>freak --version</code> answers <code>freak 0.16.0 (Afterburner)</code>. In this book &quot;V3&quot; always means the compiler you install, and &quot;V4&quot; always means the new one under development.</p></div>
 <h2 id="how-the-book-marks-what-is-real">How the book marks what is real<a class="anchor" href="#how-the-book-marks-what-is-real" aria-label="Link to this section">#</a></h2>
 <p>A book about a language that is still being built could easily describe three different languages at once without telling you. This one separates them, in the same way on every page.</p>
@@ -114,14 +120,14 @@
   </div>
 </figure>
 <p>Now and then you will see a short fragment of code with a line above it saying <em>Illustrative snippet; not independently verified.</em> Those are there to show a shape or name a piece of syntax. They are not claims that a complete program runs.</p>
-<h3 id="in-v4-sections-are-one-commit-of-v4">&quot;In V4&quot; sections are one commit of V4<a class="anchor" href="#in-v4-sections-are-one-commit-of-v4" aria-label="Link to this section">#</a></h3>
-<p>V4 changes quickly. A sentence about it is only true of the commit it was checked against, so the book pins exactly one and says which. Each chapter keeps what it has to say about V4 together, under a heading <em>In V4</em> near its end. A V4 listing carries the pinned commit in its badge:</p>
+<h3 id="in-v4-sections-are-one-build-of-v4">&quot;In V4&quot; sections are one build of V4<a class="anchor" href="#in-v4-sections-are-one-build-of-v4" aria-label="Link to this section">#</a></h3>
+<p>V4 changes quickly. A sentence about it is only true of the build it was checked against, so the book pins exactly one: the V4 preview that ships inside the V3 release this book is checked with, which you run as <code>freak v4</code>. Each chapter keeps what it has to say about V4 together, under a heading <em>In V4</em> near its end. A V4 listing carries the commit that preview was built from in its badge:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/hello.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- The V4 snapshot wants an explicit return type on `main`.</span>
+  <pre class="code"><code><span class="c-com">-- `-&gt; int` on `main` is optional in V4; this listing uses it.</span>
 <span class="c-com">-- An int given back from `main` becomes the exit code.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">say</span> <span class="c-str">&quot;Hello, FREAK!&quot;</span>
@@ -132,7 +138,7 @@
     <pre class="stdout"><code>Hello, FREAK!</code></pre>
   </div>
 </figure>
-<p>When V4 rejects a program, the listing shows the diagnostic V4 printed. When V4 has not caught up with V3 yet, the section says so plainly. Read every V4 statement as &quot;at this commit&quot;, never as &quot;in the finished V4&quot;.</p>
+<p>When V4 rejects a program, the listing shows the diagnostic V4 printed. When V4 has not caught up with V3 yet, the section says so plainly. Read every V4 statement as &quot;in this preview&quot;, never as &quot;in the finished V4&quot;.</p>
 <div class="callout v4"><div class="callout-title">In V4</div><p>Now and then a V4 difference is worth a mention in the middle of a chapter. It appears in a box like this one, and is backed by a V4 listing in the same chapter.</p></div>
 <h3 id="planned-boxes-are-the-specification">&quot;Planned&quot; boxes are the specification<a class="anchor" href="#planned-boxes-are-the-specification" aria-label="Link to this section">#</a></h3>
 <div class="callout planned"><div class="callout-title">Planned</div><p>A box like this one describes something the bible specifies and no compiler runs today. It tells you where the language is heading. Nothing in a Planned box has been executed, and details can change before it is built.</p></div>
@@ -152,9 +158,9 @@
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      90/90 examples match their reviewed expected output. Illustrative snippets
+      129/129 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#who-this-book-is-for">Who this book is for</a></li><li><a href="#one-language-two-compilers-one-specification">One language, two compilers, one specification</a></li><li><a href="#how-the-book-marks-what-is-real">How the book marks what is real</a></li><li><a href="#what-you-can-rely-on">What you can rely on</a></li><li><a href="#how-to-read-it">How to read it</a></li><li><a href="#the-vocabulary">The vocabulary</a></li><li><a href="#a-word-on-how-freak-is-made">A word on how FREAK is made</a></li></ul></aside>

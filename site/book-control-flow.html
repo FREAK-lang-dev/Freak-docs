@@ -29,6 +29,12 @@
 <li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
 <li><a href="book-tasks.html">4 · Tasks</a></li>
 <li><a href="book-control-flow.html" class="active">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -797,11 +803,11 @@ FizzBuzz</code></pre>
 <p><code>label</code> tests the most specific case first. A multiple of 15 is also a multiple of 3 and of 5, so if those tests came first, <code>FizzBuzz</code> would never be given back. Order matters in a chain of tests, as it did at the start of this chapter.</p>
 <p>The task gives back a word in every case, so the number has to be converted with <code>to_word()</code>. All four <code>give back</code> statements must agree on the type.</p>
 <h2 id="in-v4">In V4<a class="anchor" href="#in-v4" aria-label="Link to this section">#</a></h2>
-<p>At the pinned commit V4 runs <code>if</code>, <code>when</code> on ints, <code>repeat ... times</code>, <code>repeat until</code>, <code>break</code> and <code>continue</code>. These two listings give the same results on both compilers:</p>
+<p>V4 runs <code>if</code>, <code>when</code> on ints, <code>repeat ... times</code>, <code>repeat until</code>, <code>break</code> and <code>continue</code>. These two listings give the same results on both compilers:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/loops.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Three of V3&#x27;s loops, with break and continue, on V4.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -829,7 +835,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/when_int.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">order_code</span>(code<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> answer <span class="c-op">=</span> <span class="c-num">0</span>
@@ -852,7 +858,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/if_needs_bool.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> <span class="c-num">40</span>
@@ -864,12 +870,11 @@ FizzBuzz</code></pre>
     <pre class="stdout err"><code>2|0@45:68|if condition must be bool|got int</code></pre>
   </div>
 </figure>
-<p>The rest of this section is what does not match.</p>
-<p><strong>A chain in which every branch gives back does not build.</strong> This is the shape of <code>status</code> in this chapter&#x27;s first listing: an <code>if</code>, its <code>else if</code> branches and an <code>else</code>, each ending in <code>give back</code>.</p>
+<p>A chain in which every branch gives back builds, like <code>status</code> in this chapter&#x27;s first listing:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/else_if_give_back.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Every branch gives back, so nothing follows the chain.</span>
 <span class="c-kw">task</span> <span class="c-fn">sign</span>(n<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -886,15 +891,14 @@ FizzBuzz</code></pre>
     <span class="c-kw">give back</span> <span class="c-fn">sign</span>(<span class="c-num">5</span>)
 }</code></pre>
   <div class="ex-out">
-    <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@58:202|mir cfg unreachable live block|sign block 5 has no predecessors but still carries live statements or control flow</code></pre>
+    <div class="ex-out-head">Exit code 1</div>
   </div>
 </figure>
-<p>The message comes from inside the compiler, and it is a defect in this commit, not a rule of the language. Until it is fixed, let the last case follow the chain instead of sitting in an <code>else</code>:</p>
+<p>Letting the last case follow the chain works too:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/else_if_trailing.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- The same decision, with the last case after the chain.</span>
 <span class="c-kw">task</span> <span class="c-fn">sign</span>(n<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -913,11 +917,47 @@ FizzBuzz</code></pre>
     <div class="ex-out-head">Exit code 123</div>
   </div>
 </figure>
-<p>**An arm after <code>_</code> is an error.** V3 refuses it, as shown earlier in this chapter. V4 refuses the program too, with its own message:</p>
+<p><code>for each</code> runs over a list:</p>
+<figure class="example v4">
+  <figcaption>
+    <span class="ex-name">examples-v4/for_each.fk</span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">pilot</span> total <span class="c-op">=</span> <span class="c-num">0</span>
+    <span class="c-kw">for each</span> reading <span class="c-kw">in</span> [<span class="c-num">12</span>, <span class="c-num">7</span>, <span class="c-num">30</span>] {
+        total <span class="c-op">+=</span> reading
+    }
+    <span class="c-kw">give back</span> total
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Exit code 49</div>
+  </div>
+</figure>
+<p>And the session limit of a <code>training arc</code> is enforced. The condition below needs eleven passes, the limit allows three, and the loop stops at three, as it does in V3:</p>
+<figure class="example v4">
+  <figcaption>
+    <span class="ex-name">examples-v4/training_arc_cap.fk</span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- The condition here needs eleven passes; the cap allows three.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">pilot</span> drills <span class="c-op">=</span> <span class="c-num">0</span>
+    <span class="c-kw">training arc</span> <span class="c-kw">until</span> drills <span class="c-op">&gt;</span> <span class="c-num">10</span> <span class="c-kw">max</span> <span class="c-num">3</span> <span class="c-kw">sessions</span> {
+        drills <span class="c-op">+=</span> <span class="c-num">1</span>
+    }
+    <span class="c-kw">give back</span> drills
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Exit code 3</div>
+  </div>
+</figure>
+<p>The rest of this section is what differs.</p>
+<p><strong>An arm after <code>_</code> is an error.</strong> V3 refuses it, as shown earlier in this chapter. V4 refuses the program too, with its own message:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/when_default_first.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> code <span class="c-op">=</span> <span class="c-num">0</span>
@@ -935,50 +975,11 @@ FizzBuzz</code></pre>
   </div>
 </figure>
 <p>The first line is the useful one. The second is the compiler tripping over the same arm again.</p>
-<p>**<code>for each</code> is understood and cannot be built yet.** V4 reads the loop and checks it. The stage that generates code has no lists yet:</p>
-<figure class="example v4">
-  <figcaption>
-    <span class="ex-name">examples-v4/for_each.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge bad">rejected</span></span>
-  </figcaption>
-  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
-    <span class="c-kw">pilot</span> total <span class="c-op">=</span> <span class="c-num">0</span>
-    <span class="c-kw">for each</span> reading <span class="c-kw">in</span> [<span class="c-num">12</span>, <span class="c-num">7</span>, <span class="c-num">30</span>] {
-        total <span class="c-op">+=</span> reading
-    }
-    <span class="c-kw">give back</span> total
-}</code></pre>
-  <div class="ex-out">
-    <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>v4-native-contract-error=native rvalue not yet supported: List</code></pre>
-  </div>
-</figure>
-<p>**The session limit of a <code>training arc</code> is not enforced.**</p>
-<figure class="example v4">
-  <figcaption>
-    <span class="ex-name">examples-v4/training_arc_cap.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge ok">runs</span></span>
-  </figcaption>
-  <pre class="code"><code><span class="c-com">-- The condition here needs eleven passes; the cap allows three.</span>
-<span class="c-com">-- V3 stops at 3. This V4 snapshot checks the cap&#x27;s type but does not</span>
-<span class="c-com">-- enforce it, so the loop runs until the condition is true.</span>
-<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
-    <span class="c-kw">pilot</span> drills <span class="c-op">=</span> <span class="c-num">0</span>
-    <span class="c-kw">training arc</span> <span class="c-kw">until</span> drills <span class="c-op">&gt;</span> <span class="c-num">10</span> <span class="c-kw">max</span> <span class="c-num">3</span> <span class="c-kw">sessions</span> {
-        drills <span class="c-op">+=</span> <span class="c-num">1</span>
-    }
-    <span class="c-kw">give back</span> drills
-}</code></pre>
-  <div class="ex-out">
-    <div class="ex-out-head">Exit code 11</div>
-  </div>
-</figure>
-<div class="callout warn"><div class="callout-title">Careful</div><p>This is the serious one, because nothing reports it. V3 stops this loop after three sessions and gives 3. At the pinned commit V4 checks that the limit is a number and then builds an ordinary condition loop, which runs until <code>drills</code> exceeds 10. A <code>training arc</code> whose condition can never become true does not end in this V4 commit. That is the one situation the loop exists to prevent.</p></div>
-<p>**V4 has <code>with growth</code>.** The specification lets a <code>training arc</code> heading end with <code>with growth</code>, which asks the compiler to verify that the body really does change the pilot named in the condition. V3 does not accept it. This V4 commit does:</p>
+<p><strong>V4 has <code>with growth</code>.</strong> The specification lets a <code>training arc</code> heading end with <code>with growth</code>, which asks the compiler to verify that the body really does change the pilot named in the condition. V3 does not accept it. V4 does:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/with_growth.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- `with growth`: the body must change the pilot the condition tests.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -996,7 +997,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/with_growth_stalled.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> power <span class="c-op">=</span> <span class="c-num">0</span>
@@ -1023,9 +1024,9 @@ FizzBuzz</code></pre>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      90/90 examples match their reviewed expected output. Illustrative snippets
+      129/129 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#if"><code>if</code></a></li><li><a href="#when"><code>when</code></a></li><li><a href="#repeat-times"><code>repeat ... times</code></a></li><li><a href="#repeat-until"><code>repeat until</code></a></li><li><a href="#training-arc"><code>training arc</code></a></li><li><a href="#for-each"><code>for each</code></a></li><li><a href="#counting-loops">Counting loops</a></li><li><a href="#while"><code>while</code></a></li><li><a href="#break-and-continue"><code>break</code> and <code>continue</code></a></li><li><a href="#putting-it-together">Putting it together</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>

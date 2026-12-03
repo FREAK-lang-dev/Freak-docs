@@ -29,6 +29,12 @@
 <li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
 <li><a href="book-tasks.html">4 · Tasks</a></li>
 <li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -207,7 +213,7 @@ literal {1 + 2} braces</code></pre>
 </figure>
 <p>The rules are exact:</p>
 <ul><li>A <strong>path</strong> is an identifier followed by zero or more <code>.field</code> hops: <code>name</code>, <code>p.score</code>, <code>self.engine.thrust</code>.</li><li>The path must resolve to <code>word</code>, <code>int</code>, <code>num</code> or <code>bool</code>. Any other type is a type error.</li><li>Every segment must be a valid identifier — so it cannot be a keyword, in any casing.</li><li>A <code>{...}</code> whose body is an expression rather than a path is a compile error: <em>&quot;unsupported interpolation expression&quot;</em>. That covers <code>{1 + 2}</code>, <code>{f()}</code>, <code>{p.sum()}</code> and <code>{ n }</code> with spaces inside the braces.</li><li>A <code>{</code> with no closing <code>}</code> is a compile error: <em>&quot;unterminated interpolation expression&quot;</em>.</li><li>To print a brace, escape it: <code>&quot;\{1 + 2\}&quot;</code> prints <code>{1 + 2}</code>. A <code>}</code> on its own, and an empty <code>{}</code>, are printed as they are.</li><li>Unknown bindings are a compile error: <em>&quot;unknown interpolation binding &#x27;x&#x27;&quot;</em>.</li></ul>
-<div class="callout warn"><div class="callout-title">Careful</div><p>Interpolation substitutes <strong>paths only</strong> — never calls, never expressions. Compute into a binding first: ``<code>fk pilot total: int = p.sum() say &quot;sum={total}&quot; </code><code></code></p></div>
+<div class="callout warn"><div class="callout-title">Careful</div><p>Interpolation substitutes <strong>paths only</strong> — never calls, never expressions. Compute into a binding first: ``<code>fk pilot total: int = p.sum() say &quot;sum={total}&quot; </code>``</p></div>
 <p>Dotted shape interpolation, including <code>{self.field}</code> inside a method, is verified working on the LLVM backend. It is <strong>not</strong> a claimed executable path on the C backend.</p>
 <h2 id="printing-without-a-newline">Printing without a newline<a class="anchor" href="#printing-without-a-newline" aria-label="Link to this section">#</a></h2>
 <p><code>say</code> always appends a newline. To put several pieces on one line, build the word first and say it once — or use carriage-return and cursor-movement escapes to redraw. All three techniques are in <a href="console.html#printing-on-the-same-line">Printing on the same line</a>.</p>
@@ -365,9 +371,9 @@ NEGOTIATE</code></pre>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      90/90 examples match their reviewed expected output. Illustrative snippets
+      129/129 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#literals-and-escapes">Literals and escapes</a></li><li><a href="#methods">Methods</a></li><li><a href="#checked-parsing">Checked parsing</a></li><li><a href="#concatenation-and-conversion">Concatenation and conversion</a></li><li><a href="#indexing">Indexing</a></li><li><a href="#interpolation">Interpolation</a></li><li><a href="#printing-without-a-newline">Printing without a newline</a></li><li><a href="#building-words-incrementally">Building words incrementally</a></li><li><a href="#standard-library-word-tasks">Standard-library word tasks</a></li><li><a href="#splitting-into-an-array">Splitting into an array</a></li></ul></aside>

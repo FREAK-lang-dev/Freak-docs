@@ -29,6 +29,12 @@
 <li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
 <li><a href="book-tasks.html">4 · Tasks</a></li>
 <li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -95,7 +101,7 @@
     <span class="c-kw">pilot</span> text<span class="c-op">:</span> <span class="c-type">word</span> <span class="c-op">=</span> fs<span class="c-op">::</span><span class="c-fn">read</span>(path)
     <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(text.<span class="c-fn">length</span>())
 }</code></pre></div>
-<p><code>process::exit(code)</code> ends the program immediately. Check <code>fs::exists</code> before reading — an unreadable file and an empty file both come back as <code>&quot;&quot;</code>.</p>
+<p><code>process::exit(code)</code> ends the program immediately. Check <code>fs::exists</code> before reading: <code>fs::read</code> on a file it cannot open stops the program with exit code 1. <code>fs::read_checked</code> with <code>check result</code> handles the failure instead, as <a href="book-handling-failure.html">Chapter 14 of the book</a> shows.</p>
 <div class="callout note"><div class="callout-title">Note</div><p><code>fs::delete</code> returns <code>true</code> when the file is gone, whether this call removed it or it was already absent. It only returns <code>false</code> when the path could not be unlinked.</p></div>
 <h2 id="step-3-making-the-tool-self-contained">Step 3 — Making the tool self-contained<a class="anchor" href="#step-3-making-the-tool-self-contained" aria-label="Link to this section">#</a></h2>
 <p>So it always has something to work on, write a sample when no argument is given:</p>
@@ -297,9 +303,9 @@ NO_COLOR=1 freak run wordcount.fk -- README.md</code></pre></div>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      90/90 examples match their reviewed expected output. Illustrative snippets
+      129/129 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#step-1-arguments">Step 1 — Arguments</a></li><li><a href="#step-2-reading-a-file">Step 2 — Reading a file</a></li><li><a href="#step-3-making-the-tool-self-contained">Step 3 — Making the tool self-contained</a></li><li><a href="#step-4-counting">Step 4 — Counting</a></li><li><a href="#step-5-colour">Step 5 — Colour</a></li><li><a href="#step-6-respecting-no-color">Step 6 — Respecting NO_COLOR</a></li><li><a href="#the-finished-tool">The finished tool</a></li><li><a href="#what-you-would-reach-for-next-and-cannot">What you would reach for next, and cannot</a></li></ul></aside>
