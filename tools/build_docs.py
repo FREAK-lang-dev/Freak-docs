@@ -41,6 +41,9 @@ NAV = [
         ("book-words", "6 · Words"),
         ("book-shapes", "7 · Shapes"),
         ("book-methods", "8 · Methods and impl"),
+        ("book-lists", "9 · Lists"),
+        ("book-handling-failure", "14 · Handling failure"),
+        ("book-program-structure", "15 · Program structure"),
     ]),
     ("Start here", [
         ("index", "Overview"),
@@ -240,18 +243,20 @@ def split_row(row: str) -> list[str]:
 def inline(text: str) -> str:
     """`code`, **bold**, *italic*, [label](href) -- escaping everything else."""
     text = text.replace("\\|", "|")
-    parts = re.split(r"(`[^`]+`)", text)
-    rendered = []
-    for part in parts:
-        if part.startswith("`") and part.endswith("`") and len(part) > 1:
-            rendered.append(f"<code>{html.escape(part[1:-1])}</code>")
-            continue
-        seg = html.escape(part)
-        seg = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', seg)
-        seg = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", seg)
-        seg = re.sub(r"(?<![\w*])\*([^*\n]+)\*(?![\w*])", r"<em>\1</em>", seg)
-        rendered.append(seg)
-    return expand_status_pills("".join(rendered))
+    # Code spans are set aside first, so that **bold** and *italic* may
+    # contain them, as in **`-> int` is optional.**
+    codes: list[str] = []
+
+    def stash(match: re.Match) -> str:
+        codes.append(f"<code>{html.escape(match.group(0)[1:-1])}</code>")
+        return f"\x00{len(codes) - 1}\x00"
+
+    seg = html.escape(re.sub(r"`[^`]+`", stash, text))
+    seg = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', seg)
+    seg = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", seg)
+    seg = re.sub(r"(?<![\w*])\*([^*\n]+)\*(?![\w*])", r"<em>\1</em>", seg)
+    seg = re.sub(r"\x00(\d+)\x00", lambda match: codes[int(match.group(1))], seg)
+    return expand_status_pills(seg)
 
 
 def slugify(text: str) -> str:
@@ -262,6 +267,19 @@ def slugify(text: str) -> str:
 # --------------------------------------------------------------------------
 # Example cards
 # --------------------------------------------------------------------------
+
+def listing_html(row: dict, folder: str) -> list[str]:
+    """The program's code: one block, or one block per file of a project."""
+    files = row.get("files")
+    if not files:
+        return [f'  <pre class="code"><code>{highlight_fk(row["source"].rstrip())}</code></pre>']
+    out = []
+    for path, text in files.items():
+        code = highlight_fk(text.rstrip()) if path.endswith(".fk") else html.escape(text.rstrip())
+        out.append(f'  <div class="ex-file">{html.escape(folder + row["file"] + path)}</div>')
+        out.append(f'  <pre class="code"><code>{code}</code></pre>')
+    return out
+
 
 def example_card(name: str, data: dict, mode: str = "full") -> str:
     ex = data["examples"].get(name)
@@ -274,6 +292,8 @@ def example_card(name: str, data: dict, mode: str = "full") -> str:
     ran = ex.get("ran")
     if ok and ran:
         badge += '<span class="badge ok">runs</span>'
+    if ex.get("strict_borrow") is False:
+        badge += '<span class="badge flag">default mode only</span>'
 
     body = [
         '<figure class="example">',
@@ -281,7 +301,7 @@ def example_card(name: str, data: dict, mode: str = "full") -> str:
         f'    <span class="ex-name">examples/{html.escape(ex["file"])}</span>',
         f'    <span class="ex-badges">{badge}</span>',
         '  </figcaption>',
-        f'  <pre class="code"><code>{highlight_fk(ex["source"].rstrip())}</code></pre>',
+        *listing_html(ex, "examples/"),
     ]
 
     if mode == "full" and (ex.get("args") or ex.get("stdin")):
@@ -336,7 +356,7 @@ def diagnostic_card(name: str, data: dict) -> str:
         f'    <span class="ex-name">diagnostics/v3/{html.escape(row["file"])}</span>',
         f'    <span class="ex-badges">{badge}</span>',
         '  </figcaption>',
-        f'  <pre class="code"><code>{highlight_fk(row["source"].rstrip())}</code></pre>',
+        *listing_html(row, "diagnostics/v3/"),
         '  <div class="ex-out">',
         '    <div class="ex-out-head">Compiler diagnostic</div>',
         f'    <pre class="stdout err"><code>{html.escape(row["message"])}</code></pre>',

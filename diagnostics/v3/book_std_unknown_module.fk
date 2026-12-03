@@ -1,0 +1,5 @@
+use std::radar
+
+task main() {
+    say "scanning"
+}

@@ -32,6 +32,9 @@
 <li><a href="book-words.html">6 · Words</a></li>
 <li><a href="book-shapes.html">7 · Shapes</a></li>
 <li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -950,7 +953,7 @@ FizzBuzz</code></pre>
   </div>
 </figure>
 <p>The rest of this section is what differs.</p>
-<p>**An arm after <code>_</code> is an error.** V3 refuses it, as shown earlier in this chapter. V4 refuses the program too, with its own message:</p>
+<p><strong>An arm after <code>_</code> is an error.</strong> V3 refuses it, as shown earlier in this chapter. V4 refuses the program too, with its own message:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/when_default_first.fk</span>
@@ -972,7 +975,7 @@ FizzBuzz</code></pre>
   </div>
 </figure>
 <p>The first line is the useful one. The second is the compiler tripping over the same arm again.</p>
-<p>**V4 has <code>with growth</code>.** The specification lets a <code>training arc</code> heading end with <code>with growth</code>, which asks the compiler to verify that the body really does change the pilot named in the condition. V3 does not accept it. V4 does:</p>
+<p><strong>V4 has <code>with growth</code>.</strong> The specification lets a <code>training arc</code> heading end with <code>with growth</code>, which asks the compiler to verify that the body really does change the pilot named in the condition. V3 does not accept it. V4 does:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/with_growth.fk</span>
@@ -1021,9 +1024,9 @@ FizzBuzz</code></pre>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      106/106 examples match their reviewed expected output. Illustrative snippets
+      126/126 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 54/54 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 60/60 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#if"><code>if</code></a></li><li><a href="#when"><code>when</code></a></li><li><a href="#repeat-times"><code>repeat ... times</code></a></li><li><a href="#repeat-until"><code>repeat until</code></a></li><li><a href="#training-arc"><code>training arc</code></a></li><li><a href="#for-each"><code>for each</code></a></li><li><a href="#counting-loops">Counting loops</a></li><li><a href="#while"><code>while</code></a></li><li><a href="#break-and-continue"><code>break</code> and <code>continue</code></a></li><li><a href="#putting-it-together">Putting it together</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>

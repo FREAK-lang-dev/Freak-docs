@@ -1,0 +1,14 @@
+-- The older array handle: an int that stands for a list of words.
+shape Squadron {
+    name: word
+    roster: int
+}
+
+task main() {
+    pilot squad = Squadron { name: "Valkyries", roster: array_new() }
+    array_push(squad.roster, "Hayase")
+    array_push(squad.roster, "Kagami")
+    say array_len(squad.roster)
+    say array_get(squad.roster, 1)
+    array_release(squad.roster)
+}

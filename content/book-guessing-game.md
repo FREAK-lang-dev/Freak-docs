@@ -365,8 +365,8 @@ as another way of saying the same thing:
 {{v4:pilot_mut}}
 
 V3 builds both V4 listings as they stand and gives the same exit codes. The
-book keeps writing `pilot mut` for every pilot that changes, because V3's
-strict mode, which Chapter 3 describes, requires it.
+book keeps writing `pilot mut` for every pilot that changes. Neither compiler
+needs it, but it tells the reader which values are going to move.
 
 ## Summary
 

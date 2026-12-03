@@ -66,8 +66,11 @@ exclamation marks outside program output.
   use `-> int` and report a result in the exit code; since the 0.16 preview
   V4 prints values too, so new V4 listings can use `say`.
 - `pilot mut` for every pilot that is reassigned. Every V3 listing in Part I
-  also builds under `--strict-borrow`, checked by `strict_borrow` in its
-  expectation.
+  also builds under `--strict-borrow`, checked by `strict_borrow: true` in its
+  expectation. From Part II on, a listing that shows handle sharing may build
+  in the default mode only: its text says so, and `strict_borrow: false`
+  makes the verifier check that the strict build really refuses it. Every
+  `book_` expectation states one or the other.
 - Interactive programs are verified with reviewed `stdin`, and take any
   non-deterministic input (a secret, a time) from an argument when one is
   given, so that their output can be checked.
@@ -227,8 +230,8 @@ Settled:
 6. **Is a pilot mutable by default?** Yes. V4 checklist decision 14 follows
    bible §1.1: ordinary `pilot` is mutable in both compilers' default modes,
    `pilot mut` is a synonym, `fixed pilot` is immutable. The book still writes
-   `pilot mut` for every pilot it reassigns, because V3's `--strict-borrow`
-   mode requires it.
+   `pilot mut` for every pilot it reassigns, as a signal to the reader. Since
+   0.16.0, V3's `--strict-borrow` no longer requires it (checked 2026-12-03).
 7. **The V4 flip.** The body keeps teaching V3.5 until the V4 release, then one
    pass swaps the roles.
 

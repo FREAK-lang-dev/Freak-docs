@@ -1,0 +1,8 @@
+use std::math3d
+
+-- math3d is only linked in because of the line above.
+task main() {
+    pilot up = math3d_cross(math3d_vec3(1.0, 0.0, 0.0), math3d_vec3(0.0, 1.0, 0.0))
+    say up.z
+    say math3d_dot3(math3d_vec3(1.0, 0.0, 0.0), math3d_vec3(0.0, 1.0, 0.0))
+}

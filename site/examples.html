@@ -32,6 +32,9 @@
 <li><a href="book-words.html">6 · Words</a></li>
 <li><a href="book-shapes.html">7 · Shapes</a></li>
 <li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -68,7 +71,7 @@
     <article class="prose">
 <h1 id="verified-examples">Verified examples<a class="anchor" href="#verified-examples" aria-label="Link to this section">#</a></h1>
 <p class="lede">Every program on this site, compiled and executed by a real V3 binary.</p>
-<div class="summary-card"><div class="sc-num">106/106</div><div class="sc-body"><strong>executable examples compile and pass</strong><span>Verified with freak 0.16.0 (Afterburner) on 2026-12-03T17:00:32Z. Every code block on this site marked <em>compiles</em> was built, executed, and checked against its reviewed expected output.</span></div></div>
+<div class="summary-card"><div class="sc-num">126/126</div><div class="sc-body"><strong>executable examples compile and pass</strong><span>Verified with freak 0.16.0 (Afterburner) on 2026-12-03T17:29:50Z. Every code block on this site marked <em>compiles</em> was built, executed, and checked against its reviewed expected output.</span></div></div>
 <p>Each card below shows the exact source file under <code>examples/</code>, a badge for whether it compiled and ran, and the program&#x27;s captured output. Reproduce the whole set with:</p>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>python tools/refresh.py --jobs 6</code></pre></div>
 <p>The harness copies each example into a clean temporary directory, runs <code>freak build</code> with the default LLVM backend, executes the resulting binary, and checks stdout against reviewed expectations. It normalizes CRLF and omits at most one final newline; extra blank lines and standalone carriage returns remain significant. A failure is recorded with its diagnostics and blocks publication.</p>
@@ -2155,9 +2158,9 @@ NEGOTIATE</code></pre>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      106/106 examples match their reviewed expected output. Illustrative snippets
+      126/126 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 54/54 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 60/60 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#basics">Basics</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#control-flow">Control flow</a></li><li><a href="#operators">Operators</a></li><li><a href="#words">Words</a></li><li><a href="#shapes">Shapes</a></li><li><a href="#lists-arrays">Lists &amp; arrays</a></li><li><a href="#standard-library">Standard library</a></li><li><a href="#console">Console</a></li><li><a href="#system">System</a></li><li><a href="#anime-layer">Anime layer</a></li><li><a href="#tutorials">Tutorials</a></li><li><a href="#project-structure">Project structure</a></li><li><a href="#complete-programs">Complete programs</a></li></ul></aside>

@@ -52,7 +52,9 @@ task main() -> void {
 ```
 
 `process::exit(code)` ends the program immediately. Check `fs::exists` before
-reading — an unreadable file and an empty file both come back as `""`.
+reading: `fs::read` on a file it cannot open stops the program with exit code 1.
+`fs::read_checked` with `check result` handles the failure instead, as
+[Chapter 14 of the book](book-handling-failure.html) shows.
 
 > [!note]
 > `fs::delete` returns `true` when the file is gone, whether this call removed

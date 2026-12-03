@@ -1,0 +1,20 @@
+-- `check result` tells a missing file from an empty one.
+task report(path: word) {
+    check result fs::read_checked(path) {
+        ok(text) -> {
+            pilot size = text.length()
+            say "{path}: {size} bytes"
+        }
+        err(reason) -> {
+            say "{path}: {reason}"
+        }
+    }
+}
+
+task main() {
+    fs::write("empty.log", "")
+    fs::write("sortie.log", "launch\n")
+    report("sortie.log")
+    report("empty.log")
+    report("missing.log")
+}

@@ -68,7 +68,8 @@ Mutating methods work on any list that is not `fixed` or `grounded`.
 
 Still missing: `insert`, `remove` and any iterator. Sorting a list goes
 through `list_sort_int` / `list_sort_word` from
-[std/algorithm.fk](#stdalgorithmfk-helpers), which return a sorted copy.
+[std/algorithm.fk](#stdalgorithmfk-helpers). In 0.16.0 they sort the list you
+pass **in place** and give back that same list, not a copy.
 
 ### Searching, joining and comparing
 
@@ -175,7 +176,7 @@ helpers take a `List`.
 |---|---|---|
 | `array_sort_int(h)` | `int -> void` | In place, numeric order. A stable merge sort since 0.16.0 |
 | `array_sort_word(h)` | `int -> void` | In place, byte order. Works since 0.16.0 |
-| `list_sort_int(xs)` / `list_sort_word(xs)` | `List<T> -> List<T>` | Sorted copy. Since 0.16.0 |
+| `list_sort_int(xs)` / `list_sort_word(xs)` | `List<T> -> List<T>` | Sorts in place and gives back the same list. Since 0.16.0 |
 | `array_binary_search_int(h, target)` | `int, int -> int` | Index or `-1`; needs a sorted array |
 | `array_reverse(h)` | `int -> void` | In place |
 | `array_find(h, target)` | `int, word -> int` | Index or `-1` |

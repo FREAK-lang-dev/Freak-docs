@@ -1,0 +1,13 @@
+task main() -> int {
+    pilot fuel = [40, 75, 20]
+    fuel.push(90)
+    say fuel.length()
+    say fuel[1]
+    fuel[2] = 25
+    pilot mut total = 0
+    for each f in fuel {
+        total += f
+    }
+    say total
+    give back 0
+}

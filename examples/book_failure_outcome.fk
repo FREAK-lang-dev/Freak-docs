@@ -1,0 +1,29 @@
+-- A shape that carries a value and whether it worked.
+shape Reading {
+    good: bool
+    value: int
+    reason: word
+}
+
+task fuel_reading(text: word) -> Reading {
+    pilot amount = text.trim().parse_int()
+    if parse_status() != 0 {
+        parse_clear_status()
+        give back Reading { good: false, value: 0, reason: "'{text}' is not a number" }
+    }
+    if amount < 0 or amount > 100 {
+        give back Reading { good: false, value: 0, reason: "{amount} is outside 0 to 100" }
+    }
+    give back Reading { good: true, value: amount, reason: "" }
+}
+
+task main() {
+    for each text in ["75", "lots", "140", " 20 "] {
+        pilot reading = fuel_reading(text)
+        if reading.good {
+            say "fuel at {reading.value}"
+        } else {
+            say "rejected: {reading.reason}"
+        }
+    }
+}

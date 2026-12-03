@@ -1,0 +1,17 @@
+-- Read numbers a person typed, and say which lines were not numbers.
+task main() {
+    pilot mut total = 0
+    pilot mut bad = 0
+    repeat 4 times {
+        pilot line = ask("")
+        pilot amount = line.trim().parse_int()
+        if parse_status() != 0 {
+            parse_clear_status()
+            say "skipping '{line}'"
+            bad += 1
+        } else {
+            total += amount
+        }
+    }
+    say "total fuel {total}, {bad} bad lines"
+}

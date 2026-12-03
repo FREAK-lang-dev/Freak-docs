@@ -1,0 +1,9 @@
+use self::roster::{callsign_for}
+
+task callsign_for(slot: int) -> word {
+    give back "Black-6"
+}
+
+task main() {
+    say callsign_for(0)
+}

@@ -144,7 +144,8 @@ python tools/verify_v4.py --freak .work/compiler/<release>/freak/bin/freak   # V
 `freak v4 build`, runs the ones that must run, and requires the reviewed
 diagnostic from the ones that must be rejected. For a pin between releases,
 `--checkout <Freak-lang at the pinned commit>` builds with that commit's own
-`src/compiler/v4/build_v4.py` instead. `build_docs.py`
+`src/compiler/v4/build_v4.py` instead; `refresh.py --v4-checkout <path>` passes
+it on. `build_docs.py`
 refuses to render a `{{v4:name}}` card without matching evidence. To move the
 notes to a newer V4, change `v4-snapshot.txt`, re-run, and correct every note
 the new commit contradicts. Expect some: that is the point of pinning.

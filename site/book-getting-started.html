@@ -32,6 +32,9 @@
 <li><a href="book-words.html">6 · Words</a></li>
 <li><a href="book-shapes.html">7 · Shapes</a></li>
 <li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -369,7 +372,7 @@ Hello, Ada!</code></pre></div>
     <span class="ex-name">examples-v4/hello.fk</span>
     <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- The V4 snapshot wants an explicit return type on `main`.</span>
+  <pre class="code"><code><span class="c-com">-- `-&gt; int` on `main` is optional in V4; this listing uses it.</span>
 <span class="c-com">-- An int given back from `main` becomes the exit code.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">say</span> <span class="c-str">&quot;Hello, FREAK!&quot;</span>
@@ -381,7 +384,7 @@ Hello, Ada!</code></pre></div>
   </div>
 </figure>
 <p>It is not quite the program you wrote for V3. The differences are the first concrete things to know about V4.</p>
-<p>**<code>-&gt; int</code> on <code>main</code> is optional.** The arrow after the parentheses says that <code>main</code> gives back a whole number, and <code>give back 0</code> does it. That number becomes the program&#x27;s exit code, the value the operating system receives when the program ends. Zero means success. Many V4 listings in this book use it to report a result. A task with no arrow gives nothing back, as in V3, so the program you wrote for V3 builds unchanged:</p>
+<p><strong><code>-&gt; int</code> on <code>main</code> is optional.</strong> The arrow after the parentheses says that <code>main</code> gives back a whole number, and <code>give back 0</code> does it. That number becomes the program&#x27;s exit code, the value the operating system receives when the program ends. Zero means success. Many V4 listings in this book use it to report a result. A task with no arrow gives nothing back, as in V3, so the program you wrote for V3 builds unchanged:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/main_without_type.fk</span>
@@ -409,7 +412,7 @@ Hello, Ada!</code></pre></div>
   </div>
 </figure>
 <p>V4&#x27;s diagnostics look different from V3&#x27;s. The fields are separated by bars: <code>2</code> is the severity, <code>0@68:88</code> is file 0 from position 68 to position 88, then come the message and a detail or hint. V4 is built to hand these to an editor, which turns the positions into underlines. A readable command-line presentation is still to come.</p>
-<p>**<code>say</code> prints values.** Like V3, V4 prints a word, a whole number, a decimal number or a truth value, and fills in <code>{name}</code> inside a word. The listing creates a named value with <code>pilot</code>, which Chapter 2 introduces, and prints it:</p>
+<p><strong><code>say</code> prints values.</strong> Like V3, V4 prints a word, a whole number, a decimal number or a truth value, and fills in <code>{name}</code> inside a word. The listing creates a named value with <code>pilot</code>, which Chapter 2 introduces, and prints it:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/say_value.fk</span>
@@ -447,9 +450,9 @@ Hello, Ada!</code></pre></div>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      106/106 examples match their reviewed expected output. Illustrative snippets
+      126/126 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 54/54 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 60/60 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#installing-freak">Installing FREAK</a></li><li><a href="#checking-the-installation">Checking the installation</a></li><li><a href="#hello-freak">Hello, FREAK</a></li><li><a href="#building-running-and-checking">Building, running and checking</a></li><li><a href="#comments">Comments</a></li><li><a href="#a-first-project">A first project</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#summary">Summary</a></li></ul></aside>

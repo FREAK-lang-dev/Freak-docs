@@ -1,0 +1,16 @@
+task main() {
+    pilot fuel = [40, 75, 20]
+    say fuel.length()
+    say fuel[0]
+
+    fuel[2] = 25
+    fuel.push(90)
+    say fuel.length()
+    say fuel.pop()
+
+    pilot mut total = 0
+    for each amount in fuel {
+        total += amount
+    }
+    say "total fuel: {total}"
+}

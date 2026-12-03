@@ -248,5 +248,80 @@
     "contains": [
       "callable 'Fighter_describe' conflicts with another task or extern declaration"
     ]
+  },
+  "book_list_mixed": {
+    "contains": [
+      "list element expects int, got word"
+    ]
+  },
+  "book_list_nested": {
+    "contains": [
+      "list element expects List<int>, got List<int>"
+    ]
+  },
+  "book_list_in_shape": {
+    "contains": [
+      "V3 owned shape fields do not yet support List values"
+    ]
+  },
+  "book_check_result_other": {
+    "contains": [
+      "check result target must be a checked read result"
+    ]
+  },
+  "book_checked_read_given_back": {
+    "contains": [
+      "got CheckedReadResult"
+    ]
+  },
+  "book_question_mark": {
+    "contains": [
+      "unexpected '?'"
+    ]
+  },
+  "book_ok_field": {
+    "contains": [
+      "expected an identifier for shape field name, found 'ok'"
+    ]
+  },
+  "book_std_without_use": {
+    "contains": [
+      "unknown callable 'math3d_vec3'"
+    ]
+  },
+  "book_task_name_twice": {
+    "contains": [
+      "callable 'describe' conflicts with another task"
+    ]
+  },
+  "book_builtin_name_clash": {
+    "contains": [
+      "callable 'word_from_int' conflicts with a compiler builtin"
+    ]
+  },
+  "book_std_unknown_module": {
+    "contains": [
+      "unsupported standard module 'radar'"
+    ]
+  },
+  "book_self_outside_project": {
+    "contains": [
+      "self import requires a project module"
+    ]
+  },
+  "book_module_not_imported": {
+    "contains": [
+      "unknown callable 'callsign_for'"
+    ]
+  },
+  "book_import_glob": {
+    "contains": [
+      "import requires {symbol, symbol as alias}"
+    ]
+  },
+  "book_import_name_clash": {
+    "contains": [
+      "import alias conflicts with module declaration 'callsign_for'"
+    ]
   }
 }

@@ -122,8 +122,9 @@ To compare two shapes by their contents, compare the fields you care about:
 
 ## Shapes under `--strict-borrow`
 
-V3's strict mode, which Chapter 3 introduced for `pilot mut`, has a second
-rule. Shapes, like words and lists, have a single owner. Passing one to a task
+V3 has a stricter build mode, switched on with `freak build --strict-borrow`.
+It is a first version of a borrow checker, which Part III covers, and it adds
+one rule: shapes, like words and lists, have a single owner. Passing one to a task
 *moves* it into the task, and the caller may not use it afterwards. So the
 program above, which reads `lead.fuel` after passing `lead` to `refuel`, does
 not build in strict mode:

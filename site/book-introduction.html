@@ -32,6 +32,9 @@
 <li><a href="book-words.html">6 · Words</a></li>
 <li><a href="book-shapes.html">7 · Shapes</a></li>
 <li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -124,7 +127,7 @@
     <span class="ex-name">examples-v4/hello.fk</span>
     <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- The V4 snapshot wants an explicit return type on `main`.</span>
+  <pre class="code"><code><span class="c-com">-- `-&gt; int` on `main` is optional in V4; this listing uses it.</span>
 <span class="c-com">-- An int given back from `main` becomes the exit code.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">say</span> <span class="c-str">&quot;Hello, FREAK!&quot;</span>
@@ -155,9 +158,9 @@
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      106/106 examples match their reviewed expected output. Illustrative snippets
+      126/126 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 54/54 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 60/60 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#who-this-book-is-for">Who this book is for</a></li><li><a href="#one-language-two-compilers-one-specification">One language, two compilers, one specification</a></li><li><a href="#how-the-book-marks-what-is-real">How the book marks what is real</a></li><li><a href="#what-you-can-rely-on">What you can rely on</a></li><li><a href="#how-to-read-it">How to read it</a></li><li><a href="#the-vocabulary">The vocabulary</a></li><li><a href="#a-word-on-how-freak-is-made">A word on how FREAK is made</a></li></ul></aside>

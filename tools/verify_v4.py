@@ -36,7 +36,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from evidence import pinned_release, pinned_snapshot, v4_expectations, v4_input_hash
+from evidence import file_hash, pinned_release, pinned_snapshot, v4_expectations, v4_input_hash
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "examples-v4"
@@ -140,6 +140,10 @@ def release_lane(freak: Path, provenance: Path, pin: str) -> tuple[dict, dict] |
         print(f"provenance names {meta.get('release')}, but v3-release.txt pins {pinned_release(ROOT)}",
               file=sys.stderr)
         return None
+    if file_hash(freak) != meta.get("compiler_sha256"):
+        print(f"{freak} is not the compiler this provenance describes; refusing to attribute its results",
+              file=sys.stderr)
+        return None
     if meta.get("compiler_commit") != pin:
         print(f"release {meta.get('release')} was built from {meta.get('compiler_commit')}, "
               f"but v4-snapshot.txt pins {pin}; refusing to mix snapshots", file=sys.stderr)
@@ -191,6 +195,16 @@ def checkout_lane(checkout: Path, pin: str, compiler_opt: int) -> tuple[dict, di
         return None
     lane = {"kind": "checkout", "checkout": checkout, "compiler_opt": compiler_opt}
     return lane, {"repository": REPOSITORY, "commit": pin, "commit_date": commit_date}
+
+
+def substance(report: dict) -> dict:
+    """A report without its timestamp and timings, which change on every run."""
+    kept = {k: v for k, v in report.items() if k != "generated_utc"}
+    examples = kept.get("examples")
+    if isinstance(examples, dict):
+        kept["examples"] = {name: {k: v for k, v in row.items() if k != "elapsed_ms"}
+                            if isinstance(row, dict) else row for name, row in examples.items()}
+    return kept
 
 
 def main() -> int:
@@ -254,9 +268,19 @@ def main() -> int:
     if v4_input_hash(ROOT) != initial:
         print("inputs changed during verification; refusing to save evidence", file=sys.stderr)
         return 2
+    failed = payload["total"] - payload["passed"]
+    # Rechecking the same inputs should not open timestamp-only update PRs:
+    # keep the previous report when a full passing run says the same thing.
+    if not failed and args.output.exists():
+        try:
+            previous = json.loads(args.output.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            previous = None
+        if isinstance(previous, dict) and substance(previous) == substance(payload):
+            print("Fresh V4 verification passed; existing evidence is unchanged")
+            return 0
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    failed = payload["total"] - payload["passed"]
     print(f"\n{payload['passed']}/{payload['total']} V4 examples matched their reviewed expectation "
           f"at snapshot {pin[:10]} ({commit_date})")
     print(f"wrote {args.output}")

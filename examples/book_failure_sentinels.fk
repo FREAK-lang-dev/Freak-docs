@@ -1,0 +1,36 @@
+-- A sentinel: a value the caller can test for, that a real answer never is.
+task roster() -> List<word> {
+    give back ["Valkyrie-1", "Valkyrie-2", "Black-6"]
+}
+
+task find_slot(wanted: word) -> int {
+    pilot mut i = 0
+    for each callsign in roster() {
+        if callsign == wanted { give back i }
+        i += 1
+    }
+    give back -1
+}
+
+task wingman_of(callsign: word) -> word {
+    if callsign == "Valkyrie-1" { give back "Valkyrie-2" }
+    give back ""
+}
+
+task main() {
+    pilot slot = find_slot("Black-6")
+    say "Black-6 is in slot {slot}"
+
+    pilot missing = find_slot("Storm-3")
+    if missing == -1 {
+        say "Storm-3 is not on the roster"
+    }
+
+    pilot partner = wingman_of("Black-6")
+    if partner == "" {
+        say "Black-6 flies alone"
+    }
+
+    say string_index_of("Valkyrie-1", "-")
+    say string_index_of("Valkyrie-1", "#")
+}

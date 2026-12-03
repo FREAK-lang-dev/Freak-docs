@@ -1,0 +1,8 @@
+shape Squadron {
+    name: word
+    roster: List<word>
+}
+
+task main() {
+    say "unreachable"
+}

@@ -1,0 +1,11 @@
+task describe(fuel: int) -> word {
+    give back "fuel {fuel}"
+}
+
+task describe(callsign: word) -> word {
+    give back "callsign {callsign}"
+}
+
+task main() {
+    say describe(40)
+}

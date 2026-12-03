@@ -1,0 +1,10 @@
+-- list_sort_int and list_sort_word sort the list you give them.
+task main() {
+    pilot ranges = [40, 12, 75, 3]
+    pilot sorted = list_sort_int(ranges)
+    say sorted.join(" ")
+    say ranges.join(" ")
+
+    pilot names = list_sort_word(["kagami", "Hayase", "mitsurugi"])
+    say names.join(" ")
+}

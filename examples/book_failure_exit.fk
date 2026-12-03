@@ -1,0 +1,10 @@
+-- Stop the whole program with an exit code the shell can see.
+task main() {
+    pilot fuel = 12
+    say "checking fuel"
+    if fuel < 20 {
+        say "fuel too low to launch"
+        process::exit(3)
+    }
+    say "launching"
+}

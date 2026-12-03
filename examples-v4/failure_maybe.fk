@@ -1,0 +1,14 @@
+-- V4 preview: maybe<T> for a value that may be missing.
+task find_slot(wanted: word) -> maybe<int> {
+    if wanted == "Black-6" { give back some(2) }
+    give back nobody
+}
+
+task main() {
+    pilot slot = find_slot("Storm-3") or else -1
+    say slot
+    check find_slot("Black-6") {
+        got s -> say "slot {s}"
+        nobody -> say "not found"
+    }
+}

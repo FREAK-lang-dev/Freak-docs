@@ -32,6 +32,9 @@
 <li><a href="book-words.html">6 · Words</a></li>
 <li><a href="book-shapes.html" class="active">7 · Shapes</a></li>
 <li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -272,7 +275,7 @@ type error: shape constructor &#x27;Fighter&#x27; field 2 must be &#x27;fuel&#x2
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/book_shapes_handles.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">default mode only</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- A shape value is a handle. Passing it or assigning it does not copy it.</span>
 <span class="c-kw">shape</span> <span class="c-type">Fighter</span> {
@@ -313,7 +316,7 @@ false</code></pre>
 <div class="callout warn"><div class="callout-title">Careful</div><p>Sharing is easy to forget. If two names refer to one shape and you change it through one of them, the other sees the change. When you want an independent copy, build a new value field by field. Chapter 8 turns that into a method.</p></div>
 <p>To compare two shapes by their contents, compare the fields you care about: <code>lead.callsign == twin.callsign and lead.fuel == twin.fuel</code>.</p>
 <h2 id="shapes-under---strict-borrow">Shapes under <code>--strict-borrow</code><a class="anchor" href="#shapes-under---strict-borrow" aria-label="Link to this section">#</a></h2>
-<p>V3&#x27;s strict mode, which Chapter 3 introduced for <code>pilot mut</code>, has a second rule. Shapes, like words and lists, have a single owner. Passing one to a task <em>moves</em> it into the task, and the caller may not use it afterwards. So the program above, which reads <code>lead.fuel</code> after passing <code>lead</code> to <code>refuel</code>, does not build in strict mode:</p>
+<p>V3 has a stricter build mode, switched on with <code>freak build --strict-borrow</code>. It is a first version of a borrow checker, which Part III covers, and it adds one rule: shapes, like words and lists, have a single owner. Passing one to a task <em>moves</em> it into the task, and the caller may not use it afterwards. So the program above, which reads <code>lead.fuel</code> after passing <code>lead</code> to <code>refuel</code>, does not build in strict mode:</p>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_shape_moved.fk</span>
@@ -438,9 +441,9 @@ false</code></pre>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      106/106 examples match their reviewed expected output. Illustrative snippets
+      126/126 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 54/54 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 60/60 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#declaring-a-shape">Declaring a shape</a></li><li><a href="#fields">Fields</a></li><li><a href="#a-shape-value-is-a-handle">A shape value is a handle</a></li><li><a href="#shapes-under---strict-borrow">Shapes under <code>--strict-borrow</code></a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>

@@ -1,4 +1,4 @@
--- V3 rejects this literal. This V4 commit reads it as 0 and carries on.
+-- V3 rejects this literal, and V4 rejects it too, with a named diagnostic.
 task main() -> int {
     pilot mask = 0xFF
     give back mask + 7

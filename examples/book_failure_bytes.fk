@@ -1,0 +1,17 @@
+-- A ByteBuffer read past the end gives 0 and sets status().
+task main() {
+    pilot buf = ByteBuffer::new()
+    buf.write_byte(7)
+
+    pilot first = buf.read_byte()
+    pilot status = buf.status()
+    say "first byte {first}, status {status}"
+
+    pilot second = buf.read_byte()
+    pilot after = buf.status()
+    say "second byte {second}, status {after}"
+
+    buf.clear_status()
+    pilot cleared = buf.status()
+    say "status after clear_status {cleared}"
+}

@@ -32,6 +32,9 @@
 <li><a href="book-words.html">6 · Words</a></li>
 <li><a href="book-shapes.html">7 · Shapes</a></li>
 <li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -514,7 +517,7 @@ true</code></pre>
 </figure>
 <p>Four things in that listing are worth stating as rules.</p>
 <p><strong>Dividing two ints gives an int.</strong> The fractional part is dropped, so <code>7 / 2</code> is <code>3</code>. The result is rounded toward zero, which matters for negative numbers: <code>-7 / 2</code> is <code>-3</code>, where rounding downward would give <code>-4</code>.</p>
-<p>**<code>%</code> gives the remainder** of that division, and takes the sign of the left side: <code>-7 % 2</code> is <code>-1</code>.</p>
+<p><strong><code>%</code> gives the remainder</strong> of that division, and takes the sign of the left side: <code>-7 % 2</code> is <code>-1</code>.</p>
 <p><strong>Multiplication, division and remainder are done before addition and subtraction.</strong> Parentheses change the order.</p>
 <p><strong>Arithmetic that goes past the largest or smallest int stops the program.</strong> The last line of the listing never runs. The program prints <code>FREAK: integer overflow in addition</code> to the error stream and ends with exit code 1. A number literal too large to fit is refused when you build.</p>
 <p><strong>Dividing an int by zero stops the program too</strong>, with <code>FREAK: integer division by zero</code>, and so does taking a remainder by zero. If a divisor could be zero, test it before you divide.</p>
@@ -881,7 +884,7 @@ ready: true
     <span class="ex-name">examples-v4/reassign.fk</span>
     <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- At this snapshot every pilot can be reassigned; `mut` is not accepted yet.</span>
+  <pre class="code"><code><span class="c-com">-- A plain pilot can be reassigned in V4, as in V3; `fixed pilot` cannot.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> <span class="c-num">50</span>
     fuel <span class="c-op">=</span> <span class="c-num">75</span>
@@ -1046,14 +1049,14 @@ ready: true
     <span class="ex-name">examples-v4/hex_literal.fk</span>
     <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- V3 rejects this literal. This V4 commit reads it as 0 and carries on.</span>
+  <pre class="code"><code><span class="c-com">-- V3 rejects this literal, and V4 rejects it too, with a named diagnostic.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> mask <span class="c-op">=</span> <span class="c-num">0</span>xFF
     <span class="c-kw">give back</span> mask <span class="c-op">+</span> <span class="c-num">7</span>
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@111:115|hexadecimal literals are not part of FREAK: 0xFF|write the value in decimal; FREAK numbers are decimal only</code></pre>
+    <pre class="stdout err"><code>2|0@114:118|hexadecimal literals are not part of FREAK: 0xFF|write the value in decimal; FREAK numbers are decimal only</code></pre>
   </div>
 </figure>
 <p><strong>A misspelled name is reported by name.</strong> V4 says which name it could not find and how to fix it:</p>
@@ -1144,9 +1147,9 @@ ready: true
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      106/106 examples match their reviewed expected output. Illustrative snippets
+      126/126 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 54/54 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 60/60 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#pilots">Pilots</a></li><li><a href="#changing-a-pilot">Changing a pilot</a></li><li><a href="#scope">Scope</a></li><li><a href="#pilots-outside-tasks">Pilots outside tasks</a></li><li><a href="#reserved-words">Reserved words</a></li><li><a href="#the-basic-types">The basic types</a></li><li><a href="#types-do-not-mix-by-themselves">Types do not mix by themselves</a></li><li><a href="#converting-between-types">Converting between types</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>

@@ -1,0 +1,12 @@
+-- The roster module: who flies in which slot.
+task squadron_size() -> int {
+    give back 3
+}
+
+task callsign_for(slot: int) -> word {
+    when slot {
+        0 -> give back "Valkyrie-1"
+        1 -> give back "Valkyrie-2"
+        _ -> give back "Valkyrie-3"
+    }
+}

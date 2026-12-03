@@ -35,6 +35,16 @@
     ],
     "exit_code": 123
   },
+  "failure_maybe": {
+    "stdout_any_of": [
+      "-1\nslot 2"
+    ]
+  },
+  "failure_result": {
+    "stdout_any_of": [
+      "doubled 150\nfailed: not a number"
+    ]
+  },
   "fixed_reassigned": {
     "rejected_with": "fixed pilot cannot be modified|fuel belongs to an immutable binding"
   },
@@ -73,6 +83,14 @@
     ],
     "exit_code": 7
   },
+  "list_pop": {
+    "rejected_with": "receiver has no matching method|List<int> offers no method pop"
+  },
+  "lists": {
+    "stdout_any_of": [
+      "4\n75\n230"
+    ]
+  },
   "loops": {
     "stdout_any_of": [
       ""
@@ -100,6 +118,11 @@
       ""
     ],
     "exit_code": 11
+  },
+  "nested_lists": {
+    "stdout_any_of": [
+      "2\n3\n5"
+    ]
   },
   "num_into_int": {
     "rejected_with": "local declaration type mismatch|sorties expects int but got num; FREAK never drops a fraction silently; convert explicitly with .to_int()"
@@ -175,6 +198,9 @@
     "stdout_any_of": [
       "Valkyrie-1: fuel 55, FE-108 at 10"
     ]
+  },
+  "structure_launch": {
+    "rejected_with": "launch visibility is not supported by V4 yet"
   },
   "task_void": {
     "stdout_any_of": [
