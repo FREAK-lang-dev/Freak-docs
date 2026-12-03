@@ -336,39 +336,37 @@ around it. Press Enter on an empty line. The program has an answer for each.
 
 ## In V4
 
-At the commit this book is pinned to, V4 cannot build this game, for two
-reasons. It does not know `ask`, and reports it the way it reports any name it
-cannot place:
+V4 cannot build this game yet, because it cannot read what you type. It does
+not know `ask`, and reports it the way it reports any task it cannot place:
 
 {{v4:ask}}
 
-And it cannot yet hold a word in a pilot, so there would be nowhere to keep a
-guess:
+Reading input, like the rest of the standard library, arrives in V4 with the
+work that lets it replace V3. Everything else the game needs is already there.
+A pilot can hold a word, and `say` fills it in:
 
 {{v4:word_pilot}}
 
-What V4 does have is everything the game *decides* with: ints, comparison,
-tasks, and loops.
-
-So here is the game's logic with the conversation removed. The program plays
-against itself. It guesses the middle of the range, uses the verdict to halve
-the range, and counts its guesses. With nothing to print the count with, it
-gives the count back from `main`, where it becomes the exit code.
+V4 also has everything the game *decides* with: ints, comparison, tasks, and
+loops. So here is the game's logic with the conversation removed. The program
+plays against itself. It guesses the middle of the range, uses the verdict to
+halve the range, and counts its guesses. It gives the count back from `main`,
+where it becomes the exit code.
 
 {{v4:guess_logic}}
 
 Seven guesses to find 42: it tries 50, 25, 37, 43, 40, 41 and then 42.
 
-Two details differ from the V3 listing. `main` declares `-> int`, as Chapter 1
-explained. And the pilots that change are declared without `mut`. At this
-commit V4 does not accept `pilot mut`, and lets every pilot be reassigned:
+The pilots that change are declared without `mut`, and V4 accepts them. In V4,
+as in V3's default mode and in the specification's section on pilots, a pilot
+can be reassigned unless it is declared `fixed`. `pilot mut` is accepted too,
+as another way of saying the same thing:
 
 {{v4:pilot_mut}}
 
-V3 builds this V4 listing as it stands, in its strict mode too, and it gives
-the same exit code. Both follow the specification's section on pilots: a pilot
-can be reassigned unless it is declared `fixed`. The difference left is `mut`
-itself, which V3 accepts as an optional word and this V4 commit rejects.
+V3 builds both V4 listings as they stand and gives the same exit codes. The
+book keeps writing `pilot mut` for every pilot that changes, because V3's
+strict mode, which Chapter 3 describes, requires it.
 
 ## Summary
 

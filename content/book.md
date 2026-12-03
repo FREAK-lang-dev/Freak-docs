@@ -23,7 +23,7 @@ book never blurs them.
 | Mark | Means | Checked against |
 |---|---|---|
 | Ordinary text and listings | It works in **V3**, the compiler you can install | The released V3 compiler: each listing was built, run, and its output compared |
-| **In V4** sections and boxes | The next compiler, **V4**, behaves this way | One pinned development commit of V4, named on every page |
+| **In V4** sections and boxes | The next compiler, **V4**, behaves this way | The V4 preview bundled in that same release (`freak v4`), named on every page |
 | **Planned** boxes | The specification describes it; no compiler runs it yet | The specification only. Treat it as a plan, not a promise |
 
 [The introduction](book-introduction.html) explains each of these, and how the
@@ -47,11 +47,11 @@ is going. Their chapters appear in the sidebar as they are finished.
 
 | Part | Chapters |
 |---|---|
-| II. Working with data | Words · Shapes · Methods and `impl` · Lists · Legacy arrays · Bytes |
+| II. Working with data | Words · Shapes · Methods and `impl` · Lists · Bytes and bits |
 | III. Ownership | What ownership is · The strict borrow checker in V3 · Meiya, the V4 borrow checker |
-| IV. Building programs | Failure without `result` · Program structure · A tour of the standard library · Input, output and the terminal · Networking · Hangar · Calling C |
-| V. Projects | A command-line tool · A squadron roster · A line server |
+| IV. Building programs | Handling failure · Program structure · A tour of the standard library · Input, output and the terminal · Network clients · Serving HTTP · TLS, crypto and randomness · Green tasks with oni · Calling C · Hangar · Testing · Tools around the compiler |
+| V. Projects | A command-line tool · A squadron roster · A web service · A chat server · Using community packages |
 | VI. The anime layer | Narrative syntax you can run · The audit suite |
-| VII. The language ahead | Optional and fallible values · Variants and patterns · Doctrines and generics · Closures and iterators · Collections · Borrowing in full · Concurrency · The advanced types · Modules and visibility · Build modes, voices and tests |
-| VIII. Inside the compilers | How V3 works · How V4 works · Reading diagnostics · Contributing |
-| Appendices | Reserved words · Operators · Command line · Types and conversions · Grammar · Glossary · V3 to V4 differences · Feature status · How this book is checked |
+| VII. The V4 language | Optional and fallible values · Routes and patterns · Doctrines, generics and `dyn` · Closures · Collections · Modules and packages · Concurrency · The advanced types · Build modes, voices and tests · Moving from V3.5 to V4 |
+| VIII. Inside the compilers | How V3.5 works · How V4 works · Reading diagnostics · Contributing |
+| Appendices | Reserved words · Operators · Command line · Types and conversions · Grammar · Glossary · Feature status · How this book is checked |

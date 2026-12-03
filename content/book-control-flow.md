@@ -313,9 +313,8 @@ with `to_word()`. All four `give back` statements must agree on the type.
 
 ## In V4
 
-At the pinned commit V4 runs `if`, `when` on ints, `repeat ... times`, `repeat
-until`, `break` and `continue`. These two listings give the same results on
-both compilers:
+V4 runs `if`, `when` on ints, `repeat ... times`, `repeat until`, `break` and
+`continue`. These two listings give the same results on both compilers:
 
 {{v4:loops}}
 
@@ -325,19 +324,26 @@ It checks conditions as strictly as V3:
 
 {{v4:if_needs_bool}}
 
-The rest of this section is what does not match.
-
-**A chain in which every branch gives back does not build.** This is the shape
-of `status` in this chapter's first listing: an `if`, its `else if` branches
-and an `else`, each ending in `give back`.
+A chain in which every branch gives back builds, like `status` in this
+chapter's first listing:
 
 {{v4:else_if_give_back}}
 
-The message comes from inside the compiler, and it is a defect in this commit,
-not a rule of the language. Until it is fixed, let the last case follow the
-chain instead of sitting in an `else`:
+Letting the last case follow the chain works too:
 
 {{v4:else_if_trailing}}
+
+`for each` runs over a list:
+
+{{v4:for_each}}
+
+And the session limit of a `training arc` is enforced. The condition below
+needs eleven passes, the limit allows three, and the loop stops at three, as it
+does in V3:
+
+{{v4:training_arc_cap}}
+
+The rest of this section is what differs.
 
 **An arm after `_` is an error.** V3 refuses it, as shown earlier in this
 chapter. V4 refuses the program too, with its own message:
@@ -347,27 +353,9 @@ chapter. V4 refuses the program too, with its own message:
 The first line is the useful one. The second is the compiler tripping over the
 same arm again.
 
-**`for each` is understood and cannot be built yet.** V4 reads the loop and
-checks it. The stage that generates code has no lists yet:
-
-{{v4:for_each}}
-
-**The session limit of a `training arc` is not enforced.**
-
-{{v4:training_arc_cap}}
-
-> [!warn]
-> This is the serious one, because nothing reports it. V3 stops
-> this loop after three sessions and gives 3. At the pinned commit V4 checks
-> that the limit is a number and then builds an ordinary condition loop, which
-> runs until `drills` exceeds 10. A `training arc` whose condition can never
-> become true does not end in this V4 commit. That is the one situation the
-> loop exists to prevent.
-
 **V4 has `with growth`.** The specification lets a `training arc` heading end
 with `with growth`, which asks the compiler to verify that the body really does
-change the pilot named in the condition. V3 does not accept it. This V4 commit
-does:
+change the pilot named in the condition. V3 does not accept it. V4 does:
 
 {{v4:with_growth}}
 

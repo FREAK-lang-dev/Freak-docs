@@ -427,6 +427,23 @@ class BookEvidenceTests(unittest.TestCase):
         evidence.validate_v4(self.v4, self.root)
         self.assertTrue(evidence.uses_v4(self.root))
 
+    def test_v4_preview_evidence_must_come_from_the_pinned_release(self):
+        preview = copy.deepcopy(self.v4)
+        preview['snapshot'].update({'release': 'v0.14.2', 'v4_source_input_sha256': 'd' * 64})
+        evidence.validate_v4(preview, self.root)
+        other = copy.deepcopy(preview)
+        other['snapshot']['release'] = 'v0.14.1'
+        with self.assertRaisesRegex(ValueError, 'release other than v3-release.txt'):
+            evidence.validate_v4(other, self.root)
+        unhashed = copy.deepcopy(preview)
+        unhashed['snapshot']['v4_source_input_sha256'] = ''
+        with self.assertRaisesRegex(ValueError, 'v4_source_input_sha256'):
+            evidence.validate_v4(unhashed, self.root)
+        # Moving the release pin makes old V4 evidence stale too.
+        (self.root / 'v3-release.txt').write_text('v0.14.3\n')
+        with self.assertRaisesRegex(ValueError, 'release other than|stale'):
+            evidence.validate_v4(preview, self.root)
+
     def test_shared_evidence_tooling_is_part_of_the_v4_input_hash(self):
         (self.root / 'tools/evidence.py').write_text('# changed\n')
         with self.assertRaisesRegex(ValueError, 'stale'):
@@ -559,16 +576,28 @@ class BookEvidenceTests(unittest.TestCase):
 
     def test_v4_rejection_must_not_leave_an_executable(self):
         import verify_v4
-        failure = b'V4 compilation failed:\n2|0@0:16|unexpected token at top level|say\n'
-        for leaves_binary, code, passes in [(False, 1, True), (True, 1, False), (False, 0, False)]:
-            with self.subTest(leaves_binary=leaves_binary, code=code), tempfile.TemporaryDirectory() as tmp:
-                source = Path(tmp) / 'broken.fk'
-                source.write_text('say "top level"\n')
-                def build(command, **kwargs):
-                    if leaves_binary:
-                        Path(command[command.index('-o') + 1]).touch()
-                    return subprocess.CompletedProcess(command, code, failure, b'')
-                with patch.object(verify_v4.subprocess, 'run', side_effect=build):
-                    result = verify_v4.verify_one(Path(tmp), source,
-                                                  {'rejected_with': 'unexpected token at top level'}, 2)
-                self.assertIs(result['passed'], passes)
+        failures = {
+            'checkout': b'V4 compilation failed:\n2|0@0:16|unexpected token at top level|say\n',
+            'release': b'2|0@0:16|unexpected token at top level|say\n\n'
+                       b'FREAK V4 preview: V4 compiler did not produce one successful LLVM module\n',
+        }
+        cases = [(False, 1, True), (True, 1, False), (False, 0, False)]
+        for kind, failure in failures.items():
+            for leaves_binary, code, passes in cases:
+                with self.subTest(lane=kind, leaves_binary=leaves_binary, code=code), \
+                        tempfile.TemporaryDirectory() as tmp:
+                    source = Path(tmp) / 'broken.fk'
+                    source.write_text('say "top level"\n')
+                    lane = ({'kind': 'checkout', 'checkout': Path(tmp), 'compiler_opt': 2} if kind == 'checkout'
+                            else {'kind': 'release', 'freak': '/opt/freak/bin/freak'})
+                    def build(command, **kwargs):
+                        if leaves_binary:
+                            if '-o' in command:
+                                Path(command[command.index('-o') + 1]).touch()
+                            else:
+                                output = next(a for a in command if a.startswith('--output='))
+                                Path(output.split('=', 1)[1]).touch()
+                        return subprocess.CompletedProcess(command, code, failure, b'')
+                    with patch.object(verify_v4.subprocess, 'run', side_effect=build):
+                        result = verify_v4.verify_one(lane, source, {'rejected_with': 'unexpected token at top level'})
+                    self.assertIs(result['passed'], passes)

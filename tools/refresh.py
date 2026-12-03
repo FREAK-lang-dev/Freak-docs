@@ -24,6 +24,10 @@ def main() -> int:
     provenance.write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
     subprocess.run([sys.executable, str(ROOT / 'tools/verify.py'), '--freak', metadata['binary'],
                     '--provenance', str(provenance), '--jobs', str(args.jobs)], cwd=ROOT, check=True)
+    if (ROOT / 'examples-v4').is_dir():
+        # The V4 notes are checked with the V4 preview bundled in the same release.
+        subprocess.run([sys.executable, str(ROOT / 'tools/verify_v4.py'), '--freak', metadata['binary'],
+                        '--provenance', str(provenance), '--jobs', str(args.jobs)], cwd=ROOT, check=True)
     fragments = args.fragments.resolve()
     subprocess.run([sys.executable, str(ROOT / 'tools/build_docs.py'), '--fragments', str(fragments)], cwd=ROOT, check=True)
     subprocess.run(['node', str(ROOT / 'tools/search_smoke.js')], cwd=ROOT, check=True)

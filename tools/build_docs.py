@@ -347,8 +347,12 @@ def v4_card(name: str, v4: dict | None) -> str:
     row = (v4 or {}).get("examples", {}).get(name)
     if row is None:
         return f'<div class="callout warn"><p>Missing V4 example: {html.escape(name)}</p></div>'
-    short = v4["snapshot"]["commit"][:10]
-    badge = f'<span class="badge v4">V4 snapshot {html.escape(short)}</span>'
+    snap = v4["snapshot"]
+    if snap.get("release"):
+        label = f'V4 preview {snap["release"]} · {snap["commit"][:10]}'
+    else:
+        label = f'V4 snapshot {snap["commit"][:10]}'
+    badge = f'<span class="badge v4">{html.escape(label)}</span>'
     if row["built"]:
         badge += '<span class="badge ok">runs</span>'
     else:
@@ -481,13 +485,22 @@ def render_blocks(lines: list[str], data: dict, headings: list, search_rows: lis
         if stripped == "{{v4-snapshot}}":
             if v4:
                 snap = v4["snapshot"]
+                if snap.get("release"):
+                    title_text = f'V4 notes match the V4 preview in FREAK {snap["release"]}'
+                    detail = (f'Checked with <code>freak v4</code> from the {html.escape(snap["release"])} release, '
+                              f'built from Freak-lang commit <code>{html.escape(snap["commit"][:10])}</code> '
+                              f'({html.escape(snap["commit_date"][:10])}), on {html.escape(v4["generated_utc"])}. '
+                              'V4 has no release of its own; these notes describe that preview and nothing newer.')
+                else:
+                    title_text = 'V4 notes match the pinned development snapshot'
+                    detail = (f'Checked against Freak-lang commit <code>{html.escape(snap["commit"][:10])}</code> '
+                              f'({html.escape(snap["commit_date"][:10])}) on {html.escape(v4["generated_utc"])}. '
+                              'V4 has no release; these notes describe that one commit and nothing newer.')
                 out.append(
                     '<div class="summary-card v4">'
                     f'<div class="sc-num">{v4["passed"]}/{v4["total"]}</div>'
-                    '<div class="sc-body"><strong>V4 notes match the pinned development snapshot</strong>'
-                    f'<span>Checked against Freak-lang commit <code>{html.escape(snap["commit"][:10])}</code> '
-                    f'({html.escape(snap["commit_date"][:10])}) on {html.escape(v4["generated_utc"])}. '
-                    'V4 has no release; these notes describe that one commit and nothing newer.</span></div></div>'
+                    f'<div class="sc-body"><strong>{html.escape(title_text)}</strong>'
+                    f'<span>{detail}</span></div></div>'
                 )
             i += 1
             continue
@@ -764,12 +777,15 @@ def main() -> int:
         body = render_blocks(lines, data, headings, search_rows, slug, title, v4)
         v4_foot = ""
         if v4:
+            snap = v4["snapshot"]
+            where = (f'the V4 preview in {html.escape(snap["release"])}, built from '
+                     if snap.get("release") else "the development snapshot ")
             v4_foot = (
-                "\n      <p>V4 boxes were checked against the development snapshot "
-                f'<strong>{html.escape(v4["snapshot"]["commit"][:10])}</strong> '
-                f'({html.escape(v4["snapshot"]["commit_date"][:10])}); {v4["passed"]}/{v4["total"]} V4 examples '
+                f"\n      <p>V4 boxes were checked against {where}"
+                f'<strong>{html.escape(snap["commit"][:10])}</strong> '
+                f'({html.escape(snap["commit_date"][:10])}); {v4["passed"]}/{v4["total"]} V4 examples '
                 "match their reviewed expectation. Regenerate with "
-                "<code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>")
+                "<code>python tools/refresh.py</code>.</p>")
 
         page = PAGE.format(
             title=html.escape(title),

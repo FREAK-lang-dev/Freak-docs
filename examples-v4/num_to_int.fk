@@ -1,0 +1,7 @@
+task main() -> int {
+    pilot average = 7.9
+    pilot whole: int = average.to_int()
+    pilot label = "whole part: " + whole.to_word()
+    say label
+    give back whole
+}

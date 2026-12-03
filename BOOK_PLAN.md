@@ -2,8 +2,10 @@
 
 The outline, the rules the book is written to, and what is done.
 
-Status on 2026-10-05: Part I is written (introduction and five chapters).
-Everything else below is outline.
+Status on 2026-12-03: Part I is written (introduction and five chapters) and
+its V4 notes are pinned to the V4 preview in v0.16.0. Everything else below is
+outline. The outline was refreshed for 0.16 on 2026-12-03: nine chapters are
+new, legacy arrays fold into Lists, and Part VII became "The V4 language".
 
 ## What the book is
 
@@ -15,8 +17,8 @@ by topic; the book is organised by what a learner needs next.
 One book covers both compilers:
 
 - The body of every chapter teaches **V3**, the compiler people can install.
-- **In V4** boxes and sections state where V4 differs, checked against one
-  pinned V4 commit.
+- **In V4** boxes and sections state where V4 differs, checked with the V4
+  preview bundled in the pinned V3 release (`freak v4`).
 - **Planned** boxes describe what the specification promises and no compiler
   runs.
 
@@ -60,8 +62,9 @@ exclamation marks outside program output.
 
 - Example files are prefixed `book_`; V4 examples are unprefixed in their own
   directory.
-- `task main() { ... }` with no return type in V3 listings; `-> int` in V4
-  listings, with the result in the exit code while V4 cannot print values.
+- `task main() { ... }` with no return type in V3 listings. V4 listings may
+  use `-> int` and report a result in the exit code; since the 0.16 preview
+  V4 prints values too, so new V4 listings can use `say`.
 - `pilot mut` for every pilot that is reassigned. Every V3 listing in Part I
   also builds under `--strict-borrow`, checked by `strict_borrow` in its
   expectation.
@@ -72,7 +75,7 @@ exclamation marks outside program output.
 ## Outline
 
 Legend: **V3** runs on the release and will be verified. **V4** is to be
-checked on the snapshot when the chapter is written. **Planned** is
+checked with the release's V4 preview when the chapter is written. **Planned** is
 specification only. Bible sections are from `freak-full-bible.md`.
 
 ### Front matter
@@ -86,88 +89,99 @@ specification only. Bible sections are from `freak-full-bible.md`.
 
 | # | Chapter | Covers |
 |---|---|---|
-| 1 | Getting started | Installer and what it installs; Clang; `freak doctor`; `freak upgrade`; hello; anatomy; the build report; first diagnostics; `run` / `build` / `check`; comments; `freak init`. **V4:** building from a checkout, every task needs a return type, no top-level statements, literal-only `say`, semicolons accepted |
-| 2 | A guessing game | `ask`, `pilot`, interpolation, `trim` / `parse_int` / `parse_status`, a secret from the clock, `if` chain, `repeat until`, `mut`, `break` / `continue`, arguments, making a program testable. **V4:** the game's logic as scalars; `pilot mut` rejected. **Planned:** `maybe<int>`, `std::random` |
-| 3 | Pilots, values and types | Declaring, inference, annotations; `mut` and `fixed` and how far each mode enforces them; scope and shadowing; top-level pilots; the 54 reserved words, letter case, and the words that are used but not reserved; `int`, `num`, `bool`, `word`; no implicit conversion; the conversion table. **V4:** case-sensitive keywords, capitalised truth literals that mean true, no `mut`, `fixed` not enforced, num accepted for int, no conversion methods, no top-level pilots, hex literal misread, no inner shadowing, weak unknown-name diagnostic, `uint` / `tiny` / `float` / `float32` / `char`. **Planned:** `big`, `num` as the default numeric type, tuples, fixed arrays |
-| 4 | Tasks | Declaring and calling; parameters; `give back`; every path must give back; `void`; argument checking; copies; order and recursion; `main` and exit codes; the top level with a `main`; one namespace; `\|>`. **V4:** every task needs a return type; named arguments; arrow bodies with a written type; `\|>` silently ignored. **Planned:** arrow bodies with an inferred type, `done`, generics, closures, visibility |
-| 5 | Control flow | `if` (bool only, statement only); `when` (literal arms, first match, no exhaustiveness); `repeat N times`; `repeat until`; `training arc`; `for each` over lists; `break` / `continue`; FizzBuzz and Collatz. **V4:** loops and `when` on ints; an all-give-back `else if` chain does not build; an arm after `_` is an error; `for each` not buildable; `training arc` limit not enforced; `with growth` accepted and checked. **Planned:** patterns, `enumerate` |
+| 1 | Getting started | Installer and what it installs; Clang; `freak doctor`; `freak upgrade`; hello; anatomy; the build report; first diagnostics; `run` / `build` / `check`; comments; `freak init`. **V4:** `freak v4`; `-> int` optional; no top-level statements; `say` prints values; semicolons accepted |
+| 2 | A guessing game | `ask`, `pilot`, interpolation, `trim` / `parse_int` / `parse_status`, a secret from the clock, `if` chain, `repeat until`, `mut`, `break` / `continue`, arguments, making a program testable. **V4:** no `ask`; word pilots; the game's logic as scalars; `pilot mut` accepted |
+| 3 | Pilots, values and types | Declaring, inference, annotations; `mut` and `fixed` and how far each mode enforces them; scope and shadowing; top-level pilots; the 54 reserved words, letter case, and the words that are used but not reserved; `int`, `num`, `bool`, `word`; no implicit conversion; the conversion table. **V4:** `fixed` enforced, num never stored in an int, `.to_int()`, no `to_num()`, case-sensitive keywords, no top-level pilots, no hex literals, named unknown names, inner shadowing, `uint` / `tiny` / `float` / `float32` / `char`. **Planned:** `big`, `num` as the default numeric type, tuples, fixed arrays |
+| 4 | Tasks | Declaring and calling; parameters; `give back`; every path must give back; `void`; argument checking; copies; order and recursion; `main` and exit codes; the top level with a `main`; one namespace; `\|>`. **V4:** no arrow means `void`; named arguments; arrow bodies with a written type; `\|>` works. **Planned:** arrow bodies with an inferred type, `done`, generics, closures, visibility |
+| 5 | Control flow | `if` (bool only, statement only); `when` (literal arms, first match, no exhaustiveness); `repeat N times`; `repeat until`; `training arc`; `for each` over lists; `break` / `continue`; FizzBuzz and Collatz. **V4:** all of it runs, `training arc` limit enforced; an arm after `_` is an error; `with growth` accepted and checked. **Planned:** patterns, `enumerate` |
+
+Status marks below: **now** (writable on the pinned 0.16.0 release), **0.16.1**
+(waits for that release, or has a section that does), **preview** (written
+against the V4 preview), **V4** (waits for the V4 release). P1 to P3 is the
+writing priority.
 
 ### Part II: Working with data
 
-| # | Chapter | Covers | Sources |
-|---|---|---|---|
-| 6 | Words | Literals and escapes; length in bytes, and what that means for text outside ASCII; methods (`trim`, case, `contains`, `starts_with`, `replace`, `substring` by length, `char_at`, `repeated`); indexing; the exact interpolation rules including `.field` paths; `+` and `+=`; checked and unchecked parsing in full; `word_builder::*`; `std/string.fk`; no embedded NUL. **V4:** owned words, once the words work is on the snapshot. **Planned:** `slice`, `split`, `chars`, `char` | `words.md`; bible §1.2, §7.2 |
-| 7 | Shapes | Declaring; constructing with every field named; reading and assigning fields; nesting; shapes are handles (what a task can change); `say` cannot print a shape; LLVM backend only. **V4:** shape layout status. **Planned:** generic shapes | `shapes.md`, `tutorial-data.md`; bible §1.5 |
-| 8 | Methods and `impl` | Instance methods with `self`; associated methods with `Shape::name`; constructors by convention; methods that change `self`; `impl Doctrine for Shape` parses but dispatches by name only. **V4:** doctrine-bound calls and UFCS on the snapshot. **Planned:** doctrines proper, operator dispatch, `dyn` | `shapes.md`, `operators.md`; bible §1.5, §1.6 |
-| 9 | Lists | `List<T>`; literals; `List::new`, `with_capacity`, `filled`; `push`, `pop`, `length`, `capacity`, `reserve`, `clear`; indexing and assignment; `pilot mut` is always required; `for each`; lists of shapes; what a list cannot hold (no nesting). **V4:** fixed arrays and list status. **Planned:** `sort`, `insert`, iterators | `arrays.md`; bible §1.4, §1.15, §7.4 |
-| 10 | Legacy arrays and lookups | The `array_*` handle API; when it still matters; `std/algorithm.fk`, including the two defective helpers; parallel collections in place of a map; `word_join` | `arrays.md`, `not-in-v3.md` |
-| 11 | Bytes | `ByteBuffer`: writing, the read cursor, endianness, `slice`, `status()`, `release()`; reading a binary file | `stdlib.md`; bible §7.14 |
+| # | Chapter | Covers | When | P |
+|---|---|---|---|---|
+| 6 | Words | Literals and escapes; length in bytes; methods incl. `split` and the 0.16 `std::string` helpers; indexing; the exact interpolation rules; `+` and `+=`; checked and unchecked parsing; `word_builder`. `{expr}` interpolation when 0.16.1 ships | now | P1 |
+| 7 | Shapes | Declaring; constructing with every field named; fields; nesting; shapes are handles; `say` cannot print a shape | now | P1 |
+| 8 | Methods and `impl` | `self` methods; `Shape::name`; constructors by convention; methods that change `self`; `impl Doctrine for` dispatches by name only | now | P1 |
+| 9 | Lists | `List<T>`; literals and constructors; `push` / `pop` / `length` / indexing; `for each`; 0.16's `contains` / `join` / `==`; `list_sort_*`; lists of shapes; what a list cannot hold; the `array_*` handles as a closing section (was ch. 10) | now | P1 |
+| 10 | Bytes and bits | `ByteBuffer`: writing, the read cursor, endianness, `slice`, `status()`, `release()`, binary files. Bitwise operators when 0.16.1 ships | now / 0.16.1 | P2 |
 
 ### Part III: Ownership
 
-| # | Chapter | Covers | Sources |
-|---|---|---|---|
-| 12 | What ownership is | Values that are copied and values that are shared; what "handle" means for shapes, lists and words; V3's default mode keeps everything alive; why a language would want more | `cli.md`, `tasks.md`; bible §4 preamble |
-| 13 | The strict borrow checker | `--strict-borrow`: immutable by default, single-owner moves for words, lists and shapes, copy for scalars; both diagnostics with their text; patterns that satisfy it; what it does not check; where it is wrong (an int initialised from an expression is treated as moved by a call) | `cli.md`, `conformance.md`; bible §4 "what ships" |
-| 14 | Meiya | V4's borrow checker: moves, `lend` and `lend mut`, drops and where they are placed, returned loans, lifetimes, the diagnostics. Everything here is **V4**, verified on the snapshot. **Planned:** `Shared<T>` / `Weak<T>`, `trust me` and honor ranks | bible §4.1 to §4.5; V4 README |
+| # | Chapter | Covers | When | P |
+|---|---|---|---|---|
+| 11 | What ownership is | Copied and shared values; handles; V3's default mode keeps everything alive; why a language wants more | now | P2 |
+| 12 | The strict borrow checker | `--strict-borrow`: moves, copy for scalars, both diagnostics, patterns that pass, known false positives | now | P2 |
+| 13 | Meiya | V4's borrow checker: moves, `lend` / `lend mut`, drops, lifetimes, `Shared` / `Weak` (absorbs old ch. 32) | preview | P2 |
 
 ### Part IV: Building programs
 
-| # | Chapter | Covers | Sources |
-|---|---|---|---|
-| 15 | Failure without `result` | Sentinel values; status shapes; `parse_status()`; `ByteBuffer.status()`; `process::exit`; `panic` and its state on the LLVM backend. **Planned:** `maybe`, `result`, `?`, `or else`, `check` (forward reference to chapter 27) | `not-in-v3.md`; bible §1.10 |
-| 16 | Program structure | One flat namespace; what `use` really does; which standard modules are always loaded and which need a `use` line as a trigger; name prefixes; the concatenation pattern for several files; the top level | `stdlib.md`, `hangar.md`, `not-in-v3.md` |
-| 17 | A tour of the standard library | `math::`, `std_*` integer maths, `std/convert.fk`, `std/string.fk`, `std/json.fk`, `std/version.fk`, `time::` | `stdlib.md` |
-| 18 | Input, output and the terminal | `say`, `ask`, arguments, environment, exit codes, `fs::` reading and writing, ANSI colour, printing on one line, respecting `NO_COLOR` | `console.md`, `tutorial-cli-tool.md`, `stdlib.md` |
-| 19 | Networking | `tcp::connect` clients; the `tcp::socket_*` family: listen, accept, timeouts, `ByteBuffer` transfer; `std/http.fk` | `stdlib.md`; bible §7.8 |
-| 20 | Hangar | `hangar.toml`; `init`, `add`, `install`, `update`, `outdated`, `version`, `audit`; signing in and publishing; what the compiler does not link, and the working substitute | `hangar.md`, `cli.md`; bible §6 |
-| 21 | Calling C | `extern task`; type mapping; the reserved symbol namespace; backend differences. **V4:** `extern [C]` blocks, calling conventions, callbacks, layout attributes, the C-width fence. **Planned:** the rest of §16 | `ffi.md`; bible §16 |
+| # | Chapter | Covers | When | P |
+|---|---|---|---|---|
+| 14 | Handling failure | Sentinels; status values; `parse_status()`; `ByteBuffer.status()`; `process::exit`; `panic`; one recommended convention until `result` | now | P1 |
+| 15 | Program structure | One namespace; what `use` does; std loading through `std/std.toml`; name prefixes; several files | now | P1 |
+| 16 | A tour of the standard library | The 18 std modules: math, string, convert, algorithm, json, version, time, random, crypto | now | P1 |
+| 17 | Input, output and the terminal | `say`, `ask`, args, env, exit codes, `fs::`, ANSI colour, `NO_COLOR`. `say_err` / `write` when 0.16.1 ships | now / 0.16.1 | P1 |
+| 18 | Network clients | `tcp::connect`, the `socket_*` family, `std::http` | now | P2 |
+| 19 | Serving HTTP | `std::http_server`: event loop, keep-alive, workers, per-worker state | now | P2 |
+| 20 | TLS, crypto and randomness | `std::tls` client and server, certificate checks, `std::crypto`, `std::random` | now | P2 |
+| 21 | Green tasks with oni | `oni::summon`, parking sockets and sleep, limits; hyakki | now | P3 |
+| 22 | Calling C | `extern [C, link= / load=]`, `std::ffi` types, `@link_name`, target-gated blocks, shipping a native library | now | P1 |
+| 23 | Hangar | `hangar.toml`; init / add / install / update; locks; publishing with a changelog; wikis; std bundles. `search` / `tree` when 0.16.1 ships | now | P1 |
+| 24 | Testing | Test programs and expectations; `freak test`; both backends; what `std::test` does today | now | P2 |
+| 25 | Tools around the compiler | `freak doctor`, `--timings`, the run cache, editor setup, `freak lsp` | 0.16.1 | P3 |
 
 ### Part V: Projects
 
 Each project is one chapter that builds a complete program in steps, like
 Chapter 2, with a final listing verified end to end.
 
-| # | Chapter | Program |
-|---|---|---|
-| 22 | A command-line tool | A text report: arguments, reading a file, counting, coloured output, exit codes |
-| 23 | A squadron roster | Shapes, methods and lists together: build a roster, total it, find and sort |
-| 24 | A line server | A TCP server with the `tcp::socket_*` family that answers line commands, and a client for it |
+| # | Chapter | Program | When | P |
+|---|---|---|---|---|
+| 26 | A command-line tool | A text report: arguments, reading a file, counting, coloured output, exit codes | now | P1 |
+| 27 | A squadron roster | Shapes, methods and lists together: build a roster, total it, find and sort | now | P2 |
+| 28 | A web service | A small JSON API on `std::http_server`, `std::json` and `fs::`, then served over TLS | now | P2 |
+| 29 | A chat server | TCP sockets with one oni per client (replaces the line server) | now | P3 |
+| 30 | Using community packages | `hangar add` akuma, emaki and michi at pinned versions; package wikis; vendored for verification | now | P3 |
 
 ### Part VI: The anime layer
 
-| # | Chapter | Covers | Sources |
-|---|---|---|---|
-| 25 | Narrative syntax you can run | `training arc` again; `eventually` and why it is not a deferred block in V3; single bare annotations; the four operators as V3 implements them; the truth-value aliases; the build quotations | `anime-layer.md`, `operators.md`; bible §5 |
-| 26 | The audit suite | `foreshadow` / `payoff`, `for science,`, `trust me`, `deus_ex_machina`: what the Python auditor checks from a source checkout, and that the native compiler rejects the same files | `anime-layer.md`, `cli.md`; bible §5.2, §5.5 |
+| # | Chapter | Covers | When | P |
+|---|---|---|---|---|
+| 31 | Narrative syntax you can run | `training arc`, `eventually`, annotations, the anime operators, the truth-value aliases, the build quotations | now | P3 |
+| 32 | The audit suite | `foreshadow` / `payoff`, `for science,`, `trust me`, `deus_ex_machina` | now | P3 |
 
-### Part VII: The language ahead
+### Part VII: The V4 language
 
-Every chapter in this part is **Planned** from end to end, with **V4** cards
-wherever the snapshot already accepts or runs something. Each one states what
-V3 users write instead today.
+The V4 preview runs most of what this part was planned to describe. Chapters
+33 to 37 are written against it, with V3.5 workarounds named. The rest waits
+for tier 4 (modules, packages) or tier 5 (bible-only features).
 
-| # | Chapter | Bible |
-|---|---|---|
-| 27 | Optional and fallible values: `maybe`, `result`, `?`, `or else`, `check` | §1.4, §1.10 |
-| 28 | Variants, routes and patterns: `variant`, `alias`, destructuring `when`, exhaustiveness | §1.14, §1.7, §5.3 |
-| 29 | Doctrines and generics: `doctrine`, bounds, `dyn Doctrine` | §1.6, §1.11 |
-| 30 | Closures and iterators: capture modes, `std::iter`, `for each` in full | §1.8, §7.5 |
-| 31 | Collections: `Map`, `Set`, `Lineup`, tuples, fixed arrays | §1.3, §1.4, §7.4 |
-| 32 | Borrowing in full: `lend`, lifetimes, `Shared` / `Weak`, `trust me` | §4 |
-| 33 | Concurrency: `xm3`, `sortie` / `debrief`, `formation`, `Comms`, `BriefingRoom`, `wingman` | §3 |
-| 34 | The advanced types: `power<N>`, `prob[lo..hi]`, `causality<T>`, `mood` | §2 |
-| 35 | Modules, visibility and packages: `use`, `launch`, the full `hangar.toml` | §1.13, §6, §17.4, §17.5 |
-| 36 | Build modes, voices and tests: the build modes, the error voice cast, `std::test` | §12, §14, §7.17 |
+| # | Chapter | Bible | When | P |
+|---|---|---|---|---|
+| 33 | Optional and fallible values: `maybe`, `result`, `?`, `or else`, `check` | §1.4, §1.10 | preview | P2 |
+| 34 | Routes and patterns: payloads, `@repr`, `when` over tuple / array / payload patterns, exhaustiveness, `check route` | §1.14, §1.7, §5.3 | preview | P2 |
+| 35 | Doctrines, generics and `dyn` | §1.6, §1.11 | preview | P2 |
+| 36 | Closures (and iterators where they land) | §1.8, §7.5 | preview | P2 |
+| 37 | Collections: `Map`, `Set`, tuples, fixed arrays, list destructuring | §1.3, §1.4, §7.4 | preview | P2 |
+| 38 | Modules, visibility and packages | §1.13, §6, §17.4, §17.5 | V4 | P3 |
+| 39 | Concurrency: squadrons, `sortie` / `debrief`, `formation`, `Comms`, `wingman` | §3 | V4 | P3 |
+| 40 | The advanced types: `power<N>`, `prob[lo..hi]`, `causality<T>`, `mood` | §2 | V4 | P3 |
+| 41 | Build modes, voices and tests | §12, §14, §7.17 | V4 | P3 |
+| 42 | Moving from V3.5 to V4: every difference and its rewrite, porting a package (replaces appendix G) | | V4 | P1 then |
 
 ### Part VIII: Inside the compilers
 
-| # | Chapter | Covers | Sources |
-|---|---|---|---|
-| 37 | How V3 works | Eight files concatenated into one program; lexer, parser, checker, two emitters; the runtime; building it from the C seed and the fixed-point check; the two backends | `getting-started.md`; V3 README |
-| 38 | How V4 works | The crates; lex, parse, expand, HIR, resolve, TY, MIR, Meiya, LLVM; the four boundaries; queries and snapshots; `build_v4.py` and `check_v4.py` | V4 README, `freakc-v4-00-unit-architecture.md` |
-| 39 | Reading diagnostics | V3's two formats; V4's coded diagnostics; the borrow-checker voices; what an editor does with them | bible §14, §17 |
-| 40 | Contributing | The repository's gates, the conformance audit, how this book and the docs are verified | `CONTRIBUTING.md`, `MAINTENANCE.md` |
+| # | Chapter | Covers | When | P |
+|---|---|---|---|---|
+| 43 | How V3.5 works | One concatenated program; lexer, parser, checker, emitters; the IRBuilder backend; the C seed and the fixed point | now | P3 |
+| 44 | How V4 works | The crates; lex to Meiya to LLVM; queries; self-hosting stages; the V3.5 seed path | now | P3 |
+| 45 | Reading diagnostics | V3.5's formats and error codes; V4's coded diagnostics; the borrow-checker voices; targeted hints | now | P3 |
+| 46 | Contributing | The repository's gates, the conformance audit, changelog fragments, how this book is verified | now | P3 |
 
 ### Appendices
 
@@ -179,36 +193,44 @@ V3 users write instead today.
 | D | Types and conversions | Every type in V3 and every conversion |
 | E | Grammar | The V3 grammar |
 | F | Glossary | FREAK's vocabulary and the usual term for each |
-| G | From V3 to V4 | Every difference recorded in an In V4 box, in one table |
-| H | Feature status | Each language feature: V3, V4 snapshot, or planned |
+| G | From V3 to V4 | Folded into chapter 42 |
+| H | Feature status | Each language feature: V3, V4 preview, or planned |
 | I | How this book is checked | The three lanes, the pins, how to re-run them |
 
-## Decisions still open
+## Writing order
 
-1. **Where the book appears on freaklang.dev.** The site's `/book` route is
-   driven by `chapters.ts` (eleven short chapters, separate from this
-   repository). The fragments this repository emits would put the book under
-   `/docs/v3`. Either the site's `/book` route should read these fragments, or
-   the old chapters should be retired when Part II lands.
-2. **The V4 pin.** Part I is pinned to `main` at `7c9a1f3c`. The words work
-   (Freak-lang PR #143) is not on that commit. Moving the pin after it merges
-   will change several Part I notes: `say` of values, `pilot mut`, checked
-   arithmetic.
-3. **`task main()` or `task main() -> void`.** The book uses the short form,
-   which V3 accepts and the V4 snapshot does not. If V4 is going to keep
-   requiring the type, the book should switch.
-4. **Translations.** The site translates the reference pages. The book is
-   English only until its text settles.
-5. **How much of Part VII to write before V4 can run it.** The chapters can be
-   written from the bible now and gain V4 cards later, or wait.
-6. **Is a pilot mutable by default?** The bible says both. Section 1.1 says
-   "Mutable by default" with `fixed pilot` as the immutable form. The
-   borrow-checker note in section 4 describes V3's strict rule, where only
-   `pilot mut` may be reassigned. V3 follows section 1.1 by default and
-   section 4 under `--strict-borrow`. V4 `main` follows section 1.1 and
-   rejects `mut`; PR #143 accepts `mut`. The book tells readers to write
-   `pilot mut` for anything they reassign. If the answer is section 1.1, that
-   advice and every listing change.
+0. Housekeeping: V4 pin moved to the 0.16.0 preview, Part I's V4 notes
+   rewritten (done 2026-12-03).
+1. Data (P1): 6, 7, 8, 9, 14, 15.
+2. Real programs (P1): 16, 17, 22, 23, 26.
+3. The rest of today's language (P2): 10, 11, 12, 18, 19, 20, 24, 27, 28.
+4. V4 preview (P2): 13, 33 to 37.
+5. P3 chapters, plus 25 and the 0.16.1 sections once 0.16.1 ships.
+6. At the V4 release: 38 to 42, and one pass that makes V4 the body of the
+   book and V3.5 the boxes.
+
+## Decisions
+
+Settled:
+
+1. **Where the book appears.** freaklang.dev `/book` redirects to
+   `/docs/v3/book`, which reads this repository's fragments. The site's old
+   `chapters.ts` is no longer routed and can be deleted.
+2. **The V4 pin.** V4 notes are checked with the V4 preview inside the pinned
+   V3 release (`freak v4`), so `v4-snapshot.txt` is that release's commit and
+   readers can rerun every V4 listing. Moving the V3 pin moves the V4 pin.
+3. **`task main()` or `task main() -> void`.** V4 checklist decision 13: no
+   return type means `-> void`, in V4 as in V3. The book keeps the short form.
+4. **Translations.** The book stays English only until its text settles.
+5. **Part VII.** Chapters whose features run on the V4 preview are written
+   against it now; the rest wait for V4.
+6. **Is a pilot mutable by default?** Yes. V4 checklist decision 14 follows
+   bible §1.1: ordinary `pilot` is mutable in both compilers' default modes,
+   `pilot mut` is a synonym, `fixed pilot` is immutable. The book still writes
+   `pilot mut` for every pilot it reassigns, because V3's `--strict-borrow`
+   mode requires it.
+7. **The V4 flip.** The body keeps teaching V3.5 until the V4 release, then one
+   pass swaps the roles.
 
 ## Found while writing Part I
 
@@ -245,7 +267,7 @@ Chapter 1 come from reading the installer scripts, not from running them there.
 | `install.sh` | Adds the `PATH` block only to startup files that already exist. With no `.zshrc`, `.bashrc` or `.bash_profile` (a new macOS account), nothing is added and a new terminal does not find `freak` |
 | The bible's own status lines | Say `launch` ships (section 6) and `maybe<T>` is implemented (section 1.4). The release rejects `launch task f()` and `pilot m: maybe<int>` |
 
-### V4 at `7c9a1f3c`
+### V4 at `7c9a1f3c` (historical: most of these were fixed by the 0.16.0 preview)
 
 | What | Detail |
 |---|---|

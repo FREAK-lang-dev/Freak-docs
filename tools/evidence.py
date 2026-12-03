@@ -66,6 +66,8 @@ def input_hash(root: Path) -> str:
 def v4_input_hash(root: Path) -> str:
     paths = [*root.glob('examples-v4/*.fk'), root / 'examples-v4/expectations.json',
              root / 'v4-snapshot.txt', root / 'tools/verify_v4.py',
+             # The release lane builds with the V4 preview in this release.
+             root / 'v3-release.txt',
              # verify_v4 takes its pin and expectation parsing from here, and
              # publication validates the report with it.
              root / 'tools/evidence.py']
@@ -225,6 +227,12 @@ def validate_v4(data: dict, root: Path) -> None:
     for field in ['commit_date', 'repository']:
         if not isinstance(snapshot.get(field), str) or not snapshot[field].strip():
             raise ValueError(f'missing or invalid snapshot {field}')
+    if 'release' in snapshot:
+        # Checked with the V4 preview bundled in a V3 release: it must be the pinned one.
+        if snapshot['release'] != pinned_release(root):
+            raise ValueError('V4 evidence comes from the preview in a release other than v3-release.txt')
+        if not isinstance(snapshot.get('v4_source_input_sha256'), str) or not snapshot['v4_source_input_sha256']:
+            raise ValueError('missing or invalid snapshot v4_source_input_sha256')
     if not isinstance(data.get('generated_utc'), str) or not data['generated_utc'].strip():
         raise ValueError('missing or invalid generated_utc')
     if data.get('input_sha256') != v4_input_hash(root):
