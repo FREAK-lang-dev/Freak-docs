@@ -323,5 +323,13 @@
     "contains": [
       "import alias conflicts with module declaration 'callsign_for'"
     ]
+  },
+  "book_word_argument_moved": {
+    "contains": [
+      "Shirogane. You gave this away. It no longer belongs to you. 'a'"
+    ],
+    "flags": [
+      "--strict-borrow"
+    ]
   }
 }

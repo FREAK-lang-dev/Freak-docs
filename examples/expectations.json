@@ -722,5 +722,11 @@
       "fuel 100\nfuel 15\nValkyrie-1 on channel 4\nValkyrie-1: bingo fuel\nslot 2"
     ],
     "strict_borrow": true
+  },
+  "book_word_argument_default": {
+    "stdout_any_of": [
+      "cat\ncat"
+    ],
+    "strict_borrow": false
   }
 }

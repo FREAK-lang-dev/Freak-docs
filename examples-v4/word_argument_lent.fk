@@ -1,0 +1,8 @@
+task show(lend x: word) {
+    say x
+}
+task main() {
+    pilot a = "cat"
+    show(lend a)
+    say a
+}

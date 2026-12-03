@@ -184,8 +184,8 @@ type error: unknown binding &#x27;alias&#x27;</code></pre></div>
 <h2 id="borrowing-lifetimes-and-shared-ownership">Borrowing, lifetimes and shared ownership<a class="anchor" href="#borrowing-lifetimes-and-shared-ownership" aria-label="Link to this section">#</a></h2>
 <div class="codeblock"><pre class="code"><code>error: expected an identifier for parameter name, found &#x27;lend&#x27;</code></pre></div>
 <p>No <code>lend</code> / <code>lend mut</code> parameters, no <code>&#x27;a</code> lifetimes, no outlives bounds, no <code>Shared&lt;T&gt;</code> / <code>Weak&lt;T&gt;</code>, no <code>.clone()</code>, no <code>trust me</code>.</p>
-<p>Every parameter is by value, and shapes are handles into runtime storage — so a task that mutates a shape parameter&#x27;s field affects the caller. Return a fresh shape when you want isolation.</p>
-<p><code>--strict-borrow</code> enables a Phase-1 checker for single-owner moves, and <code>fixed</code> pilots are always immutable; that is the whole of V3&#x27;s ownership story.</p>
+<p>Every parameter is by value. In default V3, shapes are handles into runtime storage, so a mutation made by a task can be visible through the caller&#x27;s handle. Construct a separate shape when you want isolation.</p>
+<p><a href="cli.html#--strict-borrow"><code>--strict-borrow</code></a> enables Phase-1 move checking at bindings and ordinary task calls. Direct mutation through a <code>fixed pilot</code> is rejected with or without the flag. Neither rule specifies when storage is reclaimed.</p>
 <h2 id="concurrency">Concurrency<a class="anchor" href="#concurrency" aria-label="Link to this section">#</a></h2>
 <p>Nothing at all. No <code>xm3</code>, <code>sortie</code>, <code>debrief</code>, <code>formation</code>, <code>BriefingRoom</code>, <code>wingman</code>, <code>Comms</code>, <code>std::thread</code>, atomics or channels. None of those words are keywords. <code>||</code> lexes as one token and has no grammar rule.</p>
 <p>Shell out if you must:</p>
@@ -217,9 +217,9 @@ type error: unknown binding &#x27;alias&#x27;</code></pre></div>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      126/126 examples match their reviewed expected output. Illustrative snippets
+      127/127 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 60/60 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#optional-and-fallible-values">Optional and fallible values</a></li><li><a href="#collections">Collections</a></li><li><a href="#iteration">Iteration</a></li><li><a href="#closures">Closures</a></li><li><a href="#generics">Generics</a></li><li><a href="#doctrines-and-dynamic-dispatch">Doctrines and dynamic dispatch</a></li><li><a href="#variants-and-aliases">Variants and aliases</a></li><li><a href="#borrowing-lifetimes-and-shared-ownership">Borrowing, lifetimes and shared ownership</a></li><li><a href="#concurrency">Concurrency</a></li><li><a href="#modules-and-visibility">Modules and visibility</a></li><li><a href="#advanced-types">Advanced types</a></li><li><a href="#anime-layer">Anime layer</a></li><li><a href="#ffi">FFI</a></li><li><a href="#syntax-shorthands">Syntax shorthands</a></li><li><a href="#build-modes-voices-output-paths">Build modes, voices, output paths</a></li><li><a href="#tooling">Tooling</a></li></ul></aside>

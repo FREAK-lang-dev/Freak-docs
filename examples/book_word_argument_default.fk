@@ -1,0 +1,7 @@
+task show(x: word) { say x }
+
+task main() {
+    pilot a = "cat"
+    show(a)
+    say a
+}

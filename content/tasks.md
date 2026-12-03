@@ -87,9 +87,18 @@ not parse in a parameter list. Every parameter is passed by value.
 task show(p: Point) -> void { say word_from_int(p.x) }
 ```
 
-For shapes this matters: a shape parameter is a handle into runtime storage, so
-mutating a field inside a task is visible to the caller. Treat shape arguments
-as shared, and return a new value when you want isolation.
+By value does not mean deep copy. A shape parameter is a handle into runtime
+storage, so in default V3.5 a field mutation inside a task is visible through
+the caller's handle. For isolation, construct a separate shape. Under
+[`--strict-borrow`](cli.html#--strict-borrow), an ordinary by-value task consumes
+a caller binding for a shape, list or word; it is not legal to keep using
+that binding unless it is reinitialized. The word may still be passed
+without copying its bytes.
+
+This program builds in the default mode only. In strict mode, the second
+`say` (after the call) reads the moved binding:
+
+{{example:book_word_argument_default}}
 
 ## Instance and associated methods
 
