@@ -1,0 +1,15 @@
+-- panic stops the program at once, for a mistake that should never happen.
+task slot_name(slot: int) -> word {
+    when slot {
+        0 -> give back "lead"
+        1 -> give back "wing"
+        _ -> panic("no formation slot {slot}")
+    }
+}
+
+task main() {
+    say slot_name(0)
+    say slot_name(1)
+    say slot_name(5)
+    say "never printed"
+}

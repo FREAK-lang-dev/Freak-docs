@@ -1,0 +1,16 @@
+-- The pattern that also passes --strict-borrow: give the shape back.
+shape Fighter {
+    callsign: word
+    fuel: int
+}
+
+task refueled(jet: Fighter, amount: int) -> Fighter {
+    jet.fuel += amount
+    give back jet
+}
+
+task main() {
+    pilot mut lead = Fighter { callsign: "Valkyrie-1", fuel: 40 }
+    lead = refueled(lead, 20)
+    say lead.fuel
+}

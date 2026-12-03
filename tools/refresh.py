@@ -18,12 +18,21 @@ def main() -> int:
     parser.add_argument('--release', default='', help='override v3-release.txt (manual runs only)')
     parser.add_argument('--jobs', type=int, default=4)
     parser.add_argument('--fragments', type=Path, default=ROOT / '.work/fragments')
+    parser.add_argument('--v4-checkout', type=Path, default=None,
+                        help='Freak-lang checkout at v4-snapshot.txt, for a V4 pin between releases')
     args = parser.parse_args()
     metadata = fetch(args.release or pinned_release(ROOT), ROOT / '.work/compiler')
     provenance = ROOT / '.work/compiler.json'
     provenance.write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
     subprocess.run([sys.executable, str(ROOT / 'tools/verify.py'), '--freak', metadata['binary'],
                     '--provenance', str(provenance), '--jobs', str(args.jobs)], cwd=ROOT, check=True)
+    if (ROOT / 'examples-v4').is_dir():
+        # The V4 notes are checked with the V4 preview bundled in the same
+        # release, or, for a pin between releases, with the pinned checkout.
+        lane = (['--checkout', str(args.v4_checkout.resolve())] if args.v4_checkout
+                else ['--freak', metadata['binary'], '--provenance', str(provenance)])
+        subprocess.run([sys.executable, str(ROOT / 'tools/verify_v4.py'), *lane,
+                        '--jobs', str(args.jobs)], cwd=ROOT, check=True)
     fragments = args.fragments.resolve()
     subprocess.run([sys.executable, str(ROOT / 'tools/build_docs.py'), '--fragments', str(fragments)], cwd=ROOT, check=True)
     subprocess.run(['node', str(ROOT / 'tools/search_smoke.js')], cwd=ROOT, check=True)

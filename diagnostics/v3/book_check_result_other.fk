@@ -1,0 +1,8 @@
+-- Only the value of fs::read_checked can be checked.
+task main() {
+    pilot n = "42".parse_int()
+    check result n {
+        ok(v) -> { say v }
+        err(e) -> { say e }
+    }
+}

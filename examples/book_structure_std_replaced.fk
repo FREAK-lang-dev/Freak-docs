@@ -1,0 +1,8 @@
+-- A task with the name of a standard library task takes its place.
+task string_reverse(text: word) -> word {
+    give back "not reversed: {text}"
+}
+
+task main() {
+    say string_reverse("Black-6")
+}

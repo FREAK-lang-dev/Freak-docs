@@ -491,5 +491,236 @@
     "stdout_any_of": [
       "ChizuruMeiyaSumika\nKasumi, Marimo, Yuuko\n1 2 3"
     ]
+  },
+  "book_words_literals": {
+    "stdout_any_of": [
+      "Squadron:\tValkyries\nLine one\nLine two\nShe said \"launch\" and meant it.\nA backslash: \\\nHex escapes: FREAK"
+    ],
+    "strict_borrow": true
+  },
+  "book_words_length": {
+    "stdout_any_of": [
+      "8\n5\n4\nV\ny"
+    ],
+    "strict_borrow": true
+  },
+  "book_words_methods": {
+    "stdout_any_of": [
+      "[Valkyrie-1]\nVALKYRIE-1\nvalkyrie-1\ntrue\ntrue\nfalse\nValkyrie 1\nkyri\n============"
+    ],
+    "strict_borrow": true
+  },
+  "book_words_split": {
+    "stdout_any_of": [
+      "3\n- Hayase\n- Kagami\n- Mitsurugi\nHayase / Kagami / Mitsurugi"
+    ],
+    "strict_borrow": true
+  },
+  "book_words_compare": {
+    "stdout_any_of": [
+      "true\ntrue\nfalse\ntrue"
+    ],
+    "strict_borrow": true
+  },
+  "book_words_interpolation": {
+    "stdout_any_of": [
+      "Valkyrie-1: 12 sorties, rating 4.5, ready: true\nHayase leads with 31\nBraces: {callsign}, {} and } print as they are."
+    ],
+    "strict_borrow": true
+  },
+  "book_words_concat": {
+    "stdout_any_of": [
+      "takeoff, climb, cruise\nsorties: 12\nrating: 4"
+    ],
+    "strict_borrow": true
+  },
+  "book_words_parse": {
+    "stdout_any_of": [
+      "42\n0\n0\n1\n7\n1\n0\n12\n0"
+    ],
+    "strict_borrow": true
+  },
+  "book_words_builder": {
+    "stdout_any_of": [
+      "12\nXM1 XM2 XM3"
+    ],
+    "strict_borrow": true
+  },
+  "book_words_stdlib": {
+    "stdout_any_of": [
+      "\u00e9faC\n***TSF***\n007\nValkyrie\n3\n-1\n2"
+    ],
+    "strict_borrow": true
+  },
+  "book_shapes_declare": {
+    "stdout_any_of": [
+      "Valkyrie-1\n80\nValkyrie-1 flies a F-4J. Ready: true"
+    ],
+    "strict_borrow": true
+  },
+  "book_shapes_fields": {
+    "stdout_any_of": [
+      "Valkyrie-1: fuel 55, FE-108 at 10"
+    ],
+    "strict_borrow": true
+  },
+  "book_shapes_handles": {
+    "stdout_any_of": [
+      "60\n5\ntrue\nfalse"
+    ],
+    "strict_borrow": false
+  },
+  "book_shapes_give_back": {
+    "stdout_any_of": [
+      "60"
+    ],
+    "strict_borrow": true
+  },
+  "book_methods": {
+    "stdout_any_of": [
+      "Valkyrie-1 (100 fuel)\nfalse"
+    ],
+    "strict_borrow": true
+  },
+  "book_methods_change": {
+    "stdout_any_of": [
+      "Valkyrie-1 (70 fuel)\nValkyrie-1 (70 fuel)\nValkyrie-1 (0 fuel)"
+    ],
+    "strict_borrow": true
+  },
+  "book_methods_same_name": {
+    "stdout_any_of": [
+      "fighter Valkyrie-1\ncarrier Shinano, 24 on deck"
+    ],
+    "strict_borrow": true
+  },
+  "book_methods_doctrine": {
+    "stdout_any_of": [
+      "11, 22"
+    ],
+    "strict_borrow": true
+  },
+  "book_lists_basics": {
+    "stdout_any_of": [
+      "3\n40\n4\n90\ntotal fuel: 140"
+    ],
+    "strict_borrow": true
+  },
+  "book_lists_build": {
+    "stdout_any_of": [
+      "2\n0 0 0 0\n100\n0\n0"
+    ],
+    "strict_borrow": true
+  },
+  "book_lists_search": {
+    "stdout_any_of": [
+      "true\nfalse\nHayase, Kagami, Mitsurugi\ntrue\nfalse"
+    ],
+    "strict_borrow": true
+  },
+  "book_lists_sort": {
+    "stdout_any_of": [
+      "3 12 40 75\n3 12 40 75\nHayase kagami mitsurugi"
+    ],
+    "strict_borrow": false
+  },
+  "book_lists_shapes": {
+    "stdout_any_of": [
+      "BETA-1\nclosest: BETA-2 at 10"
+    ],
+    "strict_borrow": true
+  },
+  "book_lists_handles": {
+    "stdout_any_of": [
+      "3\n40 12 27 5"
+    ],
+    "strict_borrow": false
+  },
+  "book_lists_legacy": {
+    "stdout_any_of": [
+      "2\nKagami"
+    ],
+    "strict_borrow": true
+  },
+  "book_failure_sentinels": {
+    "stdout_any_of": [
+      "Black-6 is in slot 2\nStorm-3 is not on the roster\nBlack-6 flies alone\n8\n-1"
+    ],
+    "strict_borrow": true
+  },
+  "book_failure_outcome": {
+    "stdout_any_of": [
+      "fuel at 75\nrejected: 'lots' is not a number\nrejected: 140 is outside 0 to 100\nfuel at 20"
+    ],
+    "strict_borrow": true
+  },
+  "book_failure_files": {
+    "stdout_any_of": [
+      "sortie.log: 7 bytes\nempty.log: 0 bytes\nmissing.log: cannot open file for reading"
+    ],
+    "strict_borrow": true
+  },
+  "book_failure_json": {
+    "stdout_any_of": [
+      "bad JSON at byte 11: expected '}' but the input ended"
+    ],
+    "strict_borrow": true
+  },
+  "book_failure_bytes": {
+    "stdout_any_of": [
+      "first byte 7, status 0\nsecond byte 0, status 1\nstatus after clear_status 0"
+    ],
+    "strict_borrow": true
+  },
+  "book_failure_exit": {
+    "stdout_any_of": [
+      "checking fuel\nfuel too low to launch"
+    ],
+    "exit_code": 3,
+    "strict_borrow": true
+  },
+  "book_failure_panic": {
+    "stdout_any_of": [
+      "lead\nwing"
+    ],
+    "exit_code": 1,
+    "strict_borrow": true
+  },
+  "book_failure_parse": {
+    "stdout_any_of": [
+      "skipping 'lots'\nskipping ''\ntotal fuel 75, 2 bad lines"
+    ],
+    "stdin": "40\nlots\n 35 \n\n",
+    "strict_borrow": true
+  },
+  "book_structure_namespace": {
+    "stdout_any_of": [
+      "Valkyrie-1.. 75\nBlack-6..... 40\n115\n6-kcalB"
+    ],
+    "strict_borrow": true
+  },
+  "book_structure_std_replaced": {
+    "stdout_any_of": [
+      "not reversed: Black-6"
+    ],
+    "strict_borrow": true
+  },
+  "book_structure_use_std": {
+    "stdout_any_of": [
+      "1\n0"
+    ],
+    "strict_borrow": true
+  },
+  "book_structure_project": {
+    "stdout_any_of": [
+      "slot 0: Valkyrie-1\nslot 1: Valkyrie-2\nslot 2: Valkyrie-3"
+    ],
+    "strict_borrow": true
+  },
+  "book_structure_modules": {
+    "stdout_any_of": [
+      "fuel 100\nfuel 15\nValkyrie-1 on channel 4\nValkyrie-1: bingo fuel\nslot 2"
+    ],
+    "strict_borrow": true
   }
 }

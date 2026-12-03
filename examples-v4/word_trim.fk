@@ -1,0 +1,5 @@
+task main() -> int {
+    pilot callsign = "  Valkyrie-1  "
+    say callsign.trim()
+    give back 0
+}

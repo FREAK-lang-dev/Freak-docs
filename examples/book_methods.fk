@@ -1,0 +1,26 @@
+shape Fighter {
+    callsign: word
+    fuel: int
+}
+
+impl Fighter {
+    -- An associated task: no self, called as Fighter::new(...).
+    task new(callsign: word) -> Fighter {
+        give back Fighter { callsign: callsign, fuel: 100 }
+    }
+
+    -- Methods: self is the value the method was called on.
+    task describe(self) -> word {
+        give back "{self.callsign} ({self.fuel} fuel)"
+    }
+
+    task can_fly(self, distance: int) -> bool {
+        give back self.fuel >= distance
+    }
+}
+
+task main() {
+    pilot jet = Fighter::new("Valkyrie-1")
+    say jet.describe()
+    say jet.can_fly(150)
+}

@@ -29,6 +29,12 @@
 <li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
 <li><a href="book-tasks.html">4 · Tasks</a></li>
 <li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -66,7 +72,7 @@
 <h1 id="not-in-v3">Not in V3<a class="anchor" href="#not-in-v3" aria-label="Link to this section">#</a></h1>
 <p class="lede">Every major bible feature the shipping compiler rejects, with the diagnostic you will see and what to write instead.</p>
 <p>Use this page when something from <code>freak-full-bible.md</code> will not compile. Each entry gives the exact error and a working V3 substitute.</p>
-<div class="callout note"><div class="callout-title">Note</div><p>Some things on the bible&#x27;s missing list have quietly arrived. V3 now has a typed [<code>List&lt;T&gt;</code>](arrays.html), a builtin [<code>ByteBuffer</code>](stdlib.html#bytebuffer), a [<code>word_builder::*</code>](words.html#building-words-incrementally) accumulator, and a <code>tcp::socket_*</code> family that can listen and accept. Check <a href="conformance.html">Bible vs V3</a> before assuming something is absent.</p></div>
+<div class="callout note"><div class="callout-title">Note</div><p>Some things on the bible&#x27;s missing list have quietly arrived. V3 now has a typed <a href="arrays.html"><code>List&lt;T&gt;</code></a>, a builtin <a href="stdlib.html#bytebuffer"><code>ByteBuffer</code></a>, a <a href="words.html#building-words-incrementally"><code>word_builder::*</code></a> accumulator, and a <code>tcp::socket_*</code> family that can listen and accept. Check <a href="conformance.html">Bible vs V3</a> before assuming something is absent.</p></div>
 <h2 id="optional-and-fallible-values">Optional and fallible values<a class="anchor" href="#optional-and-fallible-values" aria-label="Link to this section">#</a></h2>
 <div class="codeblock"><pre class="code"><code>error: expected &#x27;{&#x27;, found &#x27;&lt;&#x27;          -- maybe&lt;T&gt;, result&lt;T,E&gt;
 error: expected keyword &#x27;result&#x27;, found &#x27;x&#x27;   -- check over a maybe
@@ -211,9 +217,9 @@ type error: unknown binding &#x27;alias&#x27;</code></pre></div>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      88/88 examples match their reviewed expected output. Illustrative snippets
+      126/126 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 60/60 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#optional-and-fallible-values">Optional and fallible values</a></li><li><a href="#collections">Collections</a></li><li><a href="#iteration">Iteration</a></li><li><a href="#closures">Closures</a></li><li><a href="#generics">Generics</a></li><li><a href="#doctrines-and-dynamic-dispatch">Doctrines and dynamic dispatch</a></li><li><a href="#variants-and-aliases">Variants and aliases</a></li><li><a href="#borrowing-lifetimes-and-shared-ownership">Borrowing, lifetimes and shared ownership</a></li><li><a href="#concurrency">Concurrency</a></li><li><a href="#modules-and-visibility">Modules and visibility</a></li><li><a href="#advanced-types">Advanced types</a></li><li><a href="#anime-layer">Anime layer</a></li><li><a href="#ffi">FFI</a></li><li><a href="#syntax-shorthands">Syntax shorthands</a></li><li><a href="#build-modes-voices-output-paths">Build modes, voices, output paths</a></li><li><a href="#tooling">Tooling</a></li></ul></aside>

@@ -1,0 +1,21 @@
+-- V4 preview: a task can give back a result, and `?` passes an err up.
+task fuel_reading(text: word) -> result<int, word> {
+    if text == "75" { give back ok(75) }
+    give back err("not a number")
+}
+
+task doubled(text: word) -> result<int, word> {
+    pilot amount = fuel_reading(text)?
+    give back ok(amount * 2)
+}
+
+task main() {
+    check result doubled("75") {
+        ok(v) -> say "doubled {v}"
+        err(e) -> say "failed: {e}"
+    }
+    check result doubled("lots") {
+        ok(v) -> say "doubled {v}"
+        err(e) -> say "failed: {e}"
+    }
+}

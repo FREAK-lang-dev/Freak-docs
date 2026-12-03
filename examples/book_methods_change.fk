@@ -1,0 +1,35 @@
+shape Fighter {
+    callsign: word
+    fuel: int
+}
+
+impl Fighter {
+    task new(callsign: word) -> Fighter {
+        give back Fighter { callsign: callsign, fuel: 100 }
+    }
+
+    task describe(self) -> word {
+        give back "{self.callsign} ({self.fuel} fuel)"
+    }
+
+    -- A method can change the fields of self.
+    task burn(self, amount: int) {
+        self.fuel -= amount
+    }
+
+    -- A new fighter with the same field values: an independent copy.
+    task copy_of(self) -> Fighter {
+        give back Fighter { callsign: self.callsign, fuel: self.fuel }
+    }
+}
+
+task main() {
+    pilot lead = Fighter::new("Valkyrie-1")
+    lead.burn(30)
+    say lead.describe()
+
+    pilot spare = lead.copy_of()
+    spare.burn(70)
+    say lead.describe()
+    say spare.describe()
+}

@@ -1,0 +1,19 @@
+shape Fighter {
+    callsign: word
+    fuel: int
+}
+
+impl Fighter {
+    task new(callsign: word) -> Fighter {
+        give back Fighter { callsign: callsign, fuel: 100 }
+    }
+
+    task describe(self) -> word {
+        give back self.callsign
+    }
+}
+
+task main() {
+    pilot jet = Fighter::new("Valkyrie-1")
+    say jet.land()
+}

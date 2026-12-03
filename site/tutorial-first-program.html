@@ -29,6 +29,12 @@
 <li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
 <li><a href="book-tasks.html">4 · Tasks</a></li>
 <li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -90,7 +96,7 @@
 }</code></pre></div>
 <p>The annotation is optional — <code>pilot sorties = 12</code> infers <code>int</code>. Note <code>word_from_int</code>: <code>say</code> accepts <code>int</code> directly, but the moment you want to glue a number onto a word you must convert it, because <code>+</code> will not mix types.</p>
 <p>There are five types worth knowing at this stage: <code>int</code>, <code>num</code> (float), <code>word</code> (string), <code>bool</code>, and <code>void</code>. Full list in <a href="language-basics.html">Bindings &amp; types</a>.</p>
-<div class="callout warn"><div class="callout-title">Careful</div><p>**Do not name anything <code>Pilot</code>.** V3 matches keywords case-insensitively, so <code>Pilot</code>, <code>PILOT</code> and <code>pilot</code> are the same token, and none can be an identifier. The same trap catches <code>Result</code>, <code>Max</code>, <code>Check</code>, <code>Route</code>, <code>Move</code>, <code>Copy</code>, <code>Some</code>, <code>Ok</code>, <code>Err</code> and <code>Done</code>. Pick a synonym — this tutorial uses <code>Aviator</code>.</p></div>
+<div class="callout warn"><div class="callout-title">Careful</div><p><strong>Do not name anything <code>Pilot</code>.</strong> V3 matches keywords case-insensitively, so <code>Pilot</code>, <code>PILOT</code> and <code>pilot</code> are the same token, and none can be an identifier. The same trap catches <code>Result</code>, <code>Max</code>, <code>Check</code>, <code>Route</code>, <code>Move</code>, <code>Copy</code>, <code>Some</code>, <code>Ok</code>, <code>Err</code> and <code>Done</code>. Pick a synonym — this tutorial uses <code>Aviator</code>.</p></div>
 <h2 id="step-3-interpolation">Step 3 — Interpolation<a class="anchor" href="#step-3-interpolation" aria-label="Link to this section">#</a></h2>
 <p>Instead of converting and concatenating, put the value in the string:</p>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
@@ -224,9 +230,9 @@ cleared for the next operation</code></pre>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      88/88 examples match their reviewed expected output. Illustrative snippets
+      126/126 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 60/60 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#step-1-say-something">Step 1 — Say something</a></li><li><a href="#step-2-bindings">Step 2 — Bindings</a></li><li><a href="#step-3-interpolation">Step 3 — Interpolation</a></li><li><a href="#step-4-a-task-of-your-own">Step 4 — A task of your own</a></li><li><a href="#step-5-a-shape">Step 5 — A shape</a></li><li><a href="#step-6-methods">Step 6 — Methods</a></li><li><a href="#step-7-loops">Step 7 — Loops</a></li><li><a href="#the-finished-program">The finished program</a></li><li><a href="#where-to-go-next">Where to go next</a></li></ul></aside>

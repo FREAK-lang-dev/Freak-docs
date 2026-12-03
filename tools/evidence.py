@@ -24,6 +24,44 @@ DIAGNOSTIC_REF = re.compile(r'\{\{diagnostic:([\w-]+)\}\}')
 V4_REF = re.compile(r'\{\{v4:([\w-]+)\}\}')
 
 
+def project_dirs(folder: Path) -> list[Path]:
+    """Multi-file examples: each is a folder holding a hangar.toml project."""
+    return sorted(path.parent for path in folder.glob('*/hangar.toml'))
+
+
+def program_names(folder: Path) -> set[str]:
+    """Every program in a lane: single .fk files and project folders."""
+    return {p.stem for p in folder.glob('*.fk')} | {p.name for p in project_dirs(folder)}
+
+
+def program_path(folder: Path, name: str) -> Path:
+    project = folder / name
+    return project if (project / 'hangar.toml').is_file() else folder / f'{name}.fk'
+
+
+def project_files(project: Path) -> dict[str, str]:
+    """A project's manifest and sources, by path inside the project."""
+    paths = [project / 'hangar.toml', *project.rglob('*.fk')]
+    return {path.relative_to(project).as_posix(): path.read_text(encoding='utf-8')
+            for path in sorted(set(paths))}
+
+
+def program_record(path: Path) -> dict:
+    """The file name and source text a verified row must carry."""
+    if path.is_dir():
+        files = project_files(path)
+        source = ''.join(f'-- {name}\n{text.rstrip()}\n\n' for name, text in files.items())
+        return {'file': f'{path.name}/', 'source': source, 'files': files}
+    return {'file': path.name, 'source': path.read_text(encoding='utf-8')}
+
+
+def _project_inputs(folder: Path) -> list[Path]:
+    found = []
+    for project in project_dirs(folder):
+        found += [project / 'hangar.toml', *project.rglob('*.fk')]
+    return found
+
+
 def file_hash(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -57,6 +95,8 @@ def input_hash(root: Path) -> str:
     # Rejected programs are V3 release evidence too; a repository without the
     # directory hashes exactly as it did before the lane existed.
     paths += [*root.glob('diagnostics/v3/*.fk')]
+    # Multi-file examples are folders holding a hangar.toml project.
+    paths += _project_inputs(root / 'examples') + _project_inputs(root / 'diagnostics/v3')
     extra = root / 'diagnostics/v3/expectations.json'
     if extra.exists():
         paths.append(extra)
@@ -66,6 +106,8 @@ def input_hash(root: Path) -> str:
 def v4_input_hash(root: Path) -> str:
     paths = [*root.glob('examples-v4/*.fk'), root / 'examples-v4/expectations.json',
              root / 'v4-snapshot.txt', root / 'tools/verify_v4.py',
+             # The release lane builds with the V4 preview in this release.
+             root / 'v3-release.txt',
              # verify_v4 takes its pin and expectation parsing from here, and
              # publication validates the report with it.
              root / 'tools/evidence.py']
@@ -80,7 +122,7 @@ def _text_list(value, name: str, field: str, *, allow_empty: bool = False) -> No
 
 def expectations(root: Path) -> dict:
     data = json.loads((root / 'examples/expectations.json').read_text(encoding='utf-8'))
-    names = {p.stem for p in (root / 'examples').glob('*.fk')}
+    names = program_names(root / 'examples')
     if set(data) != names:
         raise ValueError('expectations must cover exactly the current example files')
     for name, expectation in data.items():
@@ -104,7 +146,7 @@ def expectations(root: Path) -> dict:
 def diagnostic_expectations(root: Path) -> dict:
     """Reviewed diagnostics for programs the V3 release must reject."""
     folder = root / 'diagnostics/v3'
-    names = {p.stem for p in folder.glob('*.fk')}
+    names = program_names(folder)
     listing = folder / 'expectations.json'
     if not listing.exists():
         if names:
@@ -173,8 +215,8 @@ def validate(data: dict, root: Path) -> None:
     if not expected or set(rows) != set(expected) or data.get('total') != len(expected):
         raise ValueError('verification must cover every example; partial runs cannot be published')
     for name, row in rows.items():
-        source = (root / 'examples' / f'{name}.fk').read_text(encoding='utf-8')
-        if row.get('source') != source or row.get('file') != f'{name}.fk':
+        record = program_record(program_path(root / 'examples', name))
+        if any(row.get(key) != value for key, value in record.items()):
             raise ValueError(f'{name}: source does not match the verified program')
         wanted_exit = expected[name].get('exit_code', 0)
         if row.get('compiled') is not True or row.get('ran') is not True \
@@ -187,7 +229,7 @@ def validate(data: dict, root: Path) -> None:
             raise ValueError(f'{name}: the program was not run with the reviewed input')
         if row.get('args', []) != expected[name].get('args', []):
             raise ValueError(f'{name}: the program was not run with the reviewed arguments')
-        if row.get('strict_borrow', False) is not expected[name].get('strict_borrow', False):
+        if row.get('strict_borrow') is not expected[name].get('strict_borrow'):
             raise ValueError(f'{name}: the strict-borrow build was not recorded as reviewed')
     if data.get('compiled') != len(rows) or data.get('passed') != len(rows):
         raise ValueError('verification counts do not match successful results')
@@ -200,8 +242,8 @@ def validate(data: dict, root: Path) -> None:
     if set(rejected) != set(wanted):
         raise ValueError('verification must cover every rejected program')
     for name, row in rejected.items():
-        source = (root / 'diagnostics/v3' / f'{name}.fk').read_text(encoding='utf-8')
-        if row.get('source') != source or row.get('file') != f'{name}.fk':
+        record = program_record(program_path(root / 'diagnostics/v3', name))
+        if any(row.get(key) != value for key, value in record.items()):
             raise ValueError(f'{name}: source does not match the verified rejected program')
         if row.get('flags', []) != wanted[name].get('flags', []):
             raise ValueError(f'{name}: the program was not built with the reviewed flags')
@@ -225,6 +267,12 @@ def validate_v4(data: dict, root: Path) -> None:
     for field in ['commit_date', 'repository']:
         if not isinstance(snapshot.get(field), str) or not snapshot[field].strip():
             raise ValueError(f'missing or invalid snapshot {field}')
+    if 'release' in snapshot:
+        # Checked with the V4 preview bundled in a V3 release: it must be the pinned one.
+        if snapshot['release'] != pinned_release(root):
+            raise ValueError('V4 evidence comes from the preview in a release other than v3-release.txt')
+        if not isinstance(snapshot.get('v4_source_input_sha256'), str) or not snapshot['v4_source_input_sha256']:
+            raise ValueError('missing or invalid snapshot v4_source_input_sha256')
     if not isinstance(data.get('generated_utc'), str) or not data['generated_utc'].strip():
         raise ValueError('missing or invalid generated_utc')
     if data.get('input_sha256') != v4_input_hash(root):

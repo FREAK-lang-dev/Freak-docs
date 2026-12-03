@@ -1,0 +1,8 @@
+shape Fighter {
+    callsign: word
+    fuel: int
+}
+
+task main() {
+    pilot jet = Fighter { callsign: "Valkyrie-1" }
+}

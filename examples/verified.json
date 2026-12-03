@@ -10,12 +10,12 @@
     "archive_sha256": "5fc67e5c252efed700ecf1dd3ab83ca18b3fbbbb896b968b23528911d209d271",
     "compiler_sha256": "990ed51ef4dccace5c0e95a579302bae705cd68affd08e3ae3c4d7ea0adb4af5"
   },
-  "input_sha256": "fe6b054a443edc354082af6e523b902e7f331130371482623f34cd03ec239c36",
+  "input_sha256": "2dcc4ba6168549da456560a98d587d1dba045b1a10d0fb7ce2f837ef082faeb2",
   "compiler": "freak 0.16.0 (Afterburner)",
-  "generated_utc": "2026-12-01T23:45:35Z",
-  "total": 88,
-  "compiled": 88,
-  "passed": 88,
+  "generated_utc": "2026-12-03T17:29:50Z",
+  "total": 126,
+  "compiled": 126,
+  "passed": 126,
   "examples": {
     "algorithm_sorting": {
       "name": "algorithm_sorting",
@@ -28,7 +28,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 19808
+      "elapsed_ms": 28482
     },
     "anime_operators": {
       "name": "anime_operators",
@@ -41,7 +41,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 19742
+      "elapsed_ms": 26559
     },
     "annotations": {
       "name": "annotations",
@@ -54,7 +54,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 19524
+      "elapsed_ms": 27239
     },
     "ansi_codes": {
       "name": "ansi_codes",
@@ -67,7 +67,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 19143
+      "elapsed_ms": 28572
     },
     "array_literal": {
       "name": "array_literal",
@@ -80,7 +80,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 19860
+      "elapsed_ms": 27425
     },
     "arrays": {
       "name": "arrays",
@@ -93,7 +93,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 19789
+      "elapsed_ms": 26628
     },
     "book_bool": {
       "name": "book_bool",
@@ -107,7 +107,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 25496
+      "elapsed_ms": 36799
     },
     "book_break_continue": {
       "name": "book_break_continue",
@@ -121,7 +121,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 26005
+      "elapsed_ms": 36507
     },
     "book_by_value": {
       "name": "book_by_value",
@@ -135,7 +135,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13634
+      "elapsed_ms": 17949
     },
     "book_collatz": {
       "name": "book_collatz",
@@ -149,7 +149,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13245
+      "elapsed_ms": 17485
     },
     "book_comments": {
       "name": "book_comments",
@@ -163,7 +163,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 24193
+      "elapsed_ms": 19174
     },
     "book_constants": {
       "name": "book_constants",
@@ -177,7 +177,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13929
+      "elapsed_ms": 20213
     },
     "book_contextual_words": {
       "name": "book_contextual_words",
@@ -191,7 +191,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12929
+      "elapsed_ms": 35480
     },
     "book_conversions": {
       "name": "book_conversions",
@@ -205,7 +205,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 24928
+      "elapsed_ms": 17228
     },
     "book_exit_code": {
       "name": "book_exit_code",
@@ -220,7 +220,123 @@
       "exit_code": 3,
       "expected_exit_code": 3,
       "strict_borrow": true,
-      "elapsed_ms": 23606
+      "elapsed_ms": 17301
+    },
+    "book_failure_bytes": {
+      "name": "book_failure_bytes",
+      "file": "book_failure_bytes.fk",
+      "source": "-- A ByteBuffer read past the end gives 0 and sets status().\ntask main() {\n    pilot buf = ByteBuffer::new()\n    buf.write_byte(7)\n\n    pilot first = buf.read_byte()\n    pilot status = buf.status()\n    say \"first byte {first}, status {status}\"\n\n    pilot second = buf.read_byte()\n    pilot after = buf.status()\n    say \"second byte {second}, status {after}\"\n\n    buf.clear_status()\n    pilot cleared = buf.status()\n    say \"status after clear_status {cleared}\"\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "first byte 7, status 0\nsecond byte 0, status 1\nstatus after clear_status 0",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 19275
+    },
+    "book_failure_exit": {
+      "name": "book_failure_exit",
+      "file": "book_failure_exit.fk",
+      "source": "-- Stop the whole program with an exit code the shell can see.\ntask main() {\n    pilot fuel = 12\n    say \"checking fuel\"\n    if fuel < 20 {\n        say \"fuel too low to launch\"\n        process::exit(3)\n    }\n    say \"launching\"\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "checking fuel\nfuel too low to launch",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 3,
+      "expected_exit_code": 3,
+      "strict_borrow": true,
+      "elapsed_ms": 17937
+    },
+    "book_failure_files": {
+      "name": "book_failure_files",
+      "file": "book_failure_files.fk",
+      "source": "-- `check result` tells a missing file from an empty one.\ntask report(path: word) {\n    check result fs::read_checked(path) {\n        ok(text) -> {\n            pilot size = text.length()\n            say \"{path}: {size} bytes\"\n        }\n        err(reason) -> {\n            say \"{path}: {reason}\"\n        }\n    }\n}\n\ntask main() {\n    fs::write(\"empty.log\", \"\")\n    fs::write(\"sortie.log\", \"launch\\n\")\n    report(\"sortie.log\")\n    report(\"empty.log\")\n    report(\"missing.log\")\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "sortie.log: 7 bytes\nempty.log: 0 bytes\nmissing.log: cannot open file for reading",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 19326
+    },
+    "book_failure_json": {
+      "name": "book_failure_json",
+      "file": "book_failure_json.fk",
+      "source": "-- The JSON parser records what went wrong instead of stopping.\ntask main() {\n    pilot doc = json_parse(\"{\\\"fuel\\\": 75\")\n    if not json_ok() {\n        pilot reason = json_last_error()\n        pilot at = json_error_pos()\n        say \"bad JSON at byte {at}: {reason}\"\n    }\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "bad JSON at byte 11: expected '}' but the input ended",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 18837
+    },
+    "book_failure_outcome": {
+      "name": "book_failure_outcome",
+      "file": "book_failure_outcome.fk",
+      "source": "-- A shape that carries a value and whether it worked.\nshape Reading {\n    good: bool\n    value: int\n    reason: word\n}\n\ntask fuel_reading(text: word) -> Reading {\n    pilot amount = text.trim().parse_int()\n    if parse_status() != 0 {\n        parse_clear_status()\n        give back Reading { good: false, value: 0, reason: \"'{text}' is not a number\" }\n    }\n    if amount < 0 or amount > 100 {\n        give back Reading { good: false, value: 0, reason: \"{amount} is outside 0 to 100\" }\n    }\n    give back Reading { good: true, value: amount, reason: \"\" }\n}\n\ntask main() {\n    for each text in [\"75\", \"lots\", \"140\", \" 20 \"] {\n        pilot reading = fuel_reading(text)\n        if reading.good {\n            say \"fuel at {reading.value}\"\n        } else {\n            say \"rejected: {reading.reason}\"\n        }\n    }\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "fuel at 75\nrejected: 'lots' is not a number\nrejected: 140 is outside 0 to 100\nfuel at 20",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 18875
+    },
+    "book_failure_panic": {
+      "name": "book_failure_panic",
+      "file": "book_failure_panic.fk",
+      "source": "-- panic stops the program at once, for a mistake that should never happen.\ntask slot_name(slot: int) -> word {\n    when slot {\n        0 -> give back \"lead\"\n        1 -> give back \"wing\"\n        _ -> panic(\"no formation slot {slot}\")\n    }\n}\n\ntask main() {\n    say slot_name(0)\n    say slot_name(1)\n    say slot_name(5)\n    say \"never printed\"\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "lead\nwing",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "stderr": "PANIC: no formation slot 5",
+      "strict_borrow": true,
+      "elapsed_ms": 18525
+    },
+    "book_failure_parse": {
+      "name": "book_failure_parse",
+      "file": "book_failure_parse.fk",
+      "source": "-- Read numbers a person typed, and say which lines were not numbers.\ntask main() {\n    pilot mut total = 0\n    pilot mut bad = 0\n    repeat 4 times {\n        pilot line = ask(\"\")\n        pilot amount = line.trim().parse_int()\n        if parse_status() != 0 {\n            parse_clear_status()\n            say \"skipping '{line}'\"\n            bad += 1\n        } else {\n            total += amount\n        }\n    }\n    say \"total fuel {total}, {bad} bad lines\"\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "skipping 'lots'\nskipping ''\ntotal fuel 75, 2 bad lines",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "stdin": "40\nlots\n 35 \n\n",
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 18738
+    },
+    "book_failure_sentinels": {
+      "name": "book_failure_sentinels",
+      "file": "book_failure_sentinels.fk",
+      "source": "-- A sentinel: a value the caller can test for, that a real answer never is.\ntask roster() -> List<word> {\n    give back [\"Valkyrie-1\", \"Valkyrie-2\", \"Black-6\"]\n}\n\ntask find_slot(wanted: word) -> int {\n    pilot mut i = 0\n    for each callsign in roster() {\n        if callsign == wanted { give back i }\n        i += 1\n    }\n    give back -1\n}\n\ntask wingman_of(callsign: word) -> word {\n    if callsign == \"Valkyrie-1\" { give back \"Valkyrie-2\" }\n    give back \"\"\n}\n\ntask main() {\n    pilot slot = find_slot(\"Black-6\")\n    say \"Black-6 is in slot {slot}\"\n\n    pilot missing = find_slot(\"Storm-3\")\n    if missing == -1 {\n        say \"Storm-3 is not on the roster\"\n    }\n\n    pilot partner = wingman_of(\"Black-6\")\n    if partner == \"\" {\n        say \"Black-6 flies alone\"\n    }\n\n    say string_index_of(\"Valkyrie-1\", \"-\")\n    say string_index_of(\"Valkyrie-1\", \"#\")\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "Black-6 is in slot 2\nStorm-3 is not on the roster\nBlack-6 flies alone\n8\n-1",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 19612
     },
     "book_fizzbuzz": {
       "name": "book_fizzbuzz",
@@ -234,7 +350,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12931
+      "elapsed_ms": 18934
     },
     "book_for_each": {
       "name": "book_for_each",
@@ -248,7 +364,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13034
+      "elapsed_ms": 18700
     },
     "book_for_ranges": {
       "name": "book_for_ranges",
@@ -262,7 +378,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13159
+      "elapsed_ms": 18951
     },
     "book_give_back": {
       "name": "book_give_back",
@@ -276,7 +392,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13011
+      "elapsed_ms": 18138
     },
     "book_guess": {
       "name": "book_guess",
@@ -294,7 +410,7 @@
       ],
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 11953
+      "elapsed_ms": 17911
     },
     "book_guess_compare": {
       "name": "book_guess_compare",
@@ -309,7 +425,7 @@
       "stdin": "50\n",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12616
+      "elapsed_ms": 36134
     },
     "book_guess_input": {
       "name": "book_guess_input",
@@ -324,7 +440,7 @@
       "stdin": "50\n",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13382
+      "elapsed_ms": 19378
     },
     "book_guess_parse": {
       "name": "book_guess_parse",
@@ -339,7 +455,7 @@
       "stdin": "fifty\n",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12874
+      "elapsed_ms": 18495
     },
     "book_guess_secret": {
       "name": "book_guess_secret",
@@ -353,7 +469,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12318
+      "elapsed_ms": 17650
     },
     "book_hello": {
       "name": "book_hello",
@@ -367,7 +483,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 23046
+      "elapsed_ms": 19535
     },
     "book_if": {
       "name": "book_if",
@@ -381,7 +497,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12348
+      "elapsed_ms": 18090
     },
     "book_int": {
       "name": "book_int",
@@ -397,7 +513,7 @@
       "expected_exit_code": 1,
       "stderr": "FREAK: integer overflow in addition",
       "strict_borrow": true,
-      "elapsed_ms": 12822
+      "elapsed_ms": 19654
     },
     "book_keyword_case": {
       "name": "book_keyword_case",
@@ -411,7 +527,105 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13193
+      "elapsed_ms": 34869
+    },
+    "book_lists_basics": {
+      "name": "book_lists_basics",
+      "file": "book_lists_basics.fk",
+      "source": "task main() {\n    pilot fuel = [40, 75, 20]\n    say fuel.length()\n    say fuel[0]\n\n    fuel[2] = 25\n    fuel.push(90)\n    say fuel.length()\n    say fuel.pop()\n\n    pilot mut total = 0\n    for each amount in fuel {\n        total += amount\n    }\n    say \"total fuel: {total}\"\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "3\n40\n4\n90\ntotal fuel: 140",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 19644
+    },
+    "book_lists_build": {
+      "name": "book_lists_build",
+      "file": "book_lists_build.fk",
+      "source": "task main() {\n    -- An empty list needs its element type written down.\n    pilot names: List<word> = List::new()\n    names.push(\"Hayase\")\n    names.push(\"Kagami\")\n    say names.length()\n\n    -- n copies of one value.\n    pilot scores = List::filled(0, 4)\n    say scores.join(\" \")\n\n    -- Room for 100 elements, and still no elements.\n    pilot readings: List<int> = List::with_capacity(100)\n    say readings.capacity()\n    say readings.length()\n\n    names.clear()\n    say names.length()\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "2\n0 0 0 0\n100\n0\n0",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 18553
+    },
+    "book_lists_handles": {
+      "name": "book_lists_handles",
+      "file": "book_lists_handles.fk",
+      "source": "-- Like a shape, a list is a handle. Default mode only.\ntask add_contact(ranges: List<int>, range: int) {\n    ranges.push(range)\n}\n\ntask main() {\n    pilot ranges = [40, 12]\n    add_contact(ranges, 27)\n    say ranges.length()\n\n    pilot same = ranges\n    same.push(5)\n    say ranges.join(\" \")\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "3\n40 12 27 5",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": false,
+      "elapsed_ms": 8456
+    },
+    "book_lists_legacy": {
+      "name": "book_lists_legacy",
+      "file": "book_lists_legacy.fk",
+      "source": "-- The older array handle: an int that stands for a list of words.\nshape Squadron {\n    name: word\n    roster: int\n}\n\ntask main() {\n    pilot squad = Squadron { name: \"Valkyries\", roster: array_new() }\n    array_push(squad.roster, \"Hayase\")\n    array_push(squad.roster, \"Kagami\")\n    say array_len(squad.roster)\n    say array_get(squad.roster, 1)\n    array_release(squad.roster)\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "2\nKagami",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 18303
+    },
+    "book_lists_search": {
+      "name": "book_lists_search",
+      "file": "book_lists_search.fk",
+      "source": "task main() {\n    pilot squad = [\"Hayase\", \"Kagami\", \"Mitsurugi\"]\n    say squad.contains(\"Kagami\")\n    say squad.contains(\"Shirogane\")\n    say squad.join(\", \")\n\n    pilot again = \"Hayase,Kagami,Mitsurugi\".split(\",\")\n    say squad == again\n    say [1, 2, 3] == [1, 2]\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "true\nfalse\nHayase, Kagami, Mitsurugi\ntrue\nfalse",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 17786
+    },
+    "book_lists_shapes": {
+      "name": "book_lists_shapes",
+      "file": "book_lists_shapes.fk",
+      "source": "shape Contact {\n    tag: word\n    range: int\n}\n\ntask main() {\n    pilot contacts = [\n        Contact { tag: \"BETA-1\", range: 40 },\n        Contact { tag: \"BETA-2\", range: 12 },\n        Contact { tag: \"BETA-3\", range: 27 }\n    ]\n    say contacts[0].tag\n    contacts[1].range -= 2\n\n    pilot mut closest = contacts[0]\n    for each c in contacts {\n        if c.range < closest.range {\n            closest = c\n        }\n    }\n    say \"closest: {closest.tag} at {closest.range}\"\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "BETA-1\nclosest: BETA-2 at 10",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 33447
+    },
+    "book_lists_sort": {
+      "name": "book_lists_sort",
+      "file": "book_lists_sort.fk",
+      "source": "-- list_sort_int and list_sort_word sort the list you give them.\ntask main() {\n    pilot ranges = [40, 12, 75, 3]\n    pilot sorted = list_sort_int(ranges)\n    say sorted.join(\" \")\n    say ranges.join(\" \")\n\n    pilot names = list_sort_word([\"kagami\", \"Hayase\", \"mitsurugi\"])\n    say names.join(\" \")\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "3 12 40 75\n3 12 40 75\nHayase kagami mitsurugi",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": false,
+      "elapsed_ms": 9524
     },
     "book_loop_forever": {
       "name": "book_loop_forever",
@@ -425,7 +639,63 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 23097
+      "elapsed_ms": 17871
+    },
+    "book_methods": {
+      "name": "book_methods",
+      "file": "book_methods.fk",
+      "source": "shape Fighter {\n    callsign: word\n    fuel: int\n}\n\nimpl Fighter {\n    -- An associated task: no self, called as Fighter::new(...).\n    task new(callsign: word) -> Fighter {\n        give back Fighter { callsign: callsign, fuel: 100 }\n    }\n\n    -- Methods: self is the value the method was called on.\n    task describe(self) -> word {\n        give back \"{self.callsign} ({self.fuel} fuel)\"\n    }\n\n    task can_fly(self, distance: int) -> bool {\n        give back self.fuel >= distance\n    }\n}\n\ntask main() {\n    pilot jet = Fighter::new(\"Valkyrie-1\")\n    say jet.describe()\n    say jet.can_fly(150)\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "Valkyrie-1 (100 fuel)\nfalse",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 17930
+    },
+    "book_methods_change": {
+      "name": "book_methods_change",
+      "file": "book_methods_change.fk",
+      "source": "shape Fighter {\n    callsign: word\n    fuel: int\n}\n\nimpl Fighter {\n    task new(callsign: word) -> Fighter {\n        give back Fighter { callsign: callsign, fuel: 100 }\n    }\n\n    task describe(self) -> word {\n        give back \"{self.callsign} ({self.fuel} fuel)\"\n    }\n\n    -- A method can change the fields of self.\n    task burn(self, amount: int) {\n        self.fuel -= amount\n    }\n\n    -- A new fighter with the same field values: an independent copy.\n    task copy_of(self) -> Fighter {\n        give back Fighter { callsign: self.callsign, fuel: self.fuel }\n    }\n}\n\ntask main() {\n    pilot lead = Fighter::new(\"Valkyrie-1\")\n    lead.burn(30)\n    say lead.describe()\n\n    pilot spare = lead.copy_of()\n    spare.burn(70)\n    say lead.describe()\n    say spare.describe()\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "Valkyrie-1 (70 fuel)\nValkyrie-1 (70 fuel)\nValkyrie-1 (0 fuel)",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 17628
+    },
+    "book_methods_doctrine": {
+      "name": "book_methods_doctrine",
+      "file": "book_methods_doctrine.fk",
+      "source": "-- impl Add for Vec2 compiles, and add is an ordinary method.\nshape Vec2 {\n    x: int\n    y: int\n}\n\nimpl Add for Vec2 {\n    task add(self, other: Vec2) -> Vec2 {\n        give back Vec2 { x: self.x + other.x, y: self.y + other.y }\n    }\n}\n\ntask main() {\n    pilot a = Vec2 { x: 1, y: 2 }\n    pilot b = Vec2 { x: 10, y: 20 }\n    pilot c = a.add(b)\n    say \"{c.x}, {c.y}\"\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "11, 22",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 17632
+    },
+    "book_methods_same_name": {
+      "name": "book_methods_same_name",
+      "file": "book_methods_same_name.fk",
+      "source": "-- Two shapes can each have a method with the same name.\nshape Fighter {\n    callsign: word\n}\n\nshape Carrier {\n    name: word\n    deck: int\n}\n\nimpl Fighter {\n    task describe(self) -> word {\n        give back \"fighter {self.callsign}\"\n    }\n}\n\nimpl Carrier {\n    task describe(self) -> word {\n        give back \"carrier {self.name}, {self.deck} on deck\"\n    }\n}\n\ntask main() {\n    pilot jet = Fighter { callsign: \"Valkyrie-1\" }\n    pilot ship = Carrier { name: \"Shinano\", deck: 24 }\n    say jet.describe()\n    say ship.describe()\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "fighter Valkyrie-1\ncarrier Shinano, 24 on deck",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 16861
     },
     "book_num": {
       "name": "book_num",
@@ -439,7 +709,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12822
+      "elapsed_ms": 16728
     },
     "book_order": {
       "name": "book_order",
@@ -453,7 +723,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12831
+      "elapsed_ms": 17552
     },
     "book_pilots": {
       "name": "book_pilots",
@@ -467,7 +737,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12725
+      "elapsed_ms": 16172
     },
     "book_pipe": {
       "name": "book_pipe",
@@ -481,7 +751,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 34184
+      "elapsed_ms": 32658
     },
     "book_repeat_times": {
       "name": "book_repeat_times",
@@ -495,7 +765,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12828
+      "elapsed_ms": 16807
     },
     "book_repeat_until": {
       "name": "book_repeat_until",
@@ -509,7 +779,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12706
+      "elapsed_ms": 17222
     },
     "book_scope": {
       "name": "book_scope",
@@ -523,7 +793,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13585
+      "elapsed_ms": 16546
     },
     "book_script": {
       "name": "book_script",
@@ -537,7 +807,63 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12665
+      "elapsed_ms": 17707
+    },
+    "book_shapes_declare": {
+      "name": "book_shapes_declare",
+      "file": "book_shapes_declare.fk",
+      "source": "-- A shape names a group of fields. Declare it at the top level.\nshape Fighter {\n    callsign: word\n    model: word\n    fuel: int\n    ready: bool\n}\n\ntask main() {\n    pilot jet = Fighter { callsign: \"Valkyrie-1\", model: \"F-4J\", fuel: 80, ready: true }\n    say jet.callsign\n    say jet.fuel\n    say \"{jet.callsign} flies a {jet.model}. Ready: {jet.ready}\"\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "Valkyrie-1\n80\nValkyrie-1 flies a F-4J. Ready: true",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 17654
+    },
+    "book_shapes_fields": {
+      "name": "book_shapes_fields",
+      "file": "book_shapes_fields.fk",
+      "source": "shape Engine {\n    model: word\n    thrust: int\n}\n\nshape Fighter {\n    callsign: word\n    fuel: int\n    engine: Engine\n}\n\ntask main() {\n    pilot mut jet = Fighter {\n        callsign: \"Valkyrie-1\",\n        fuel: 40,\n        engine: Engine { model: \"FE-108\", thrust: 9 }\n    }\n    jet.fuel = 50\n    jet.fuel += 5\n    jet.engine.thrust += 1\n    say \"{jet.callsign}: fuel {jet.fuel}, {jet.engine.model} at {jet.engine.thrust}\"\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "Valkyrie-1: fuel 55, FE-108 at 10",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 16095
+    },
+    "book_shapes_give_back": {
+      "name": "book_shapes_give_back",
+      "file": "book_shapes_give_back.fk",
+      "source": "-- The pattern that also passes --strict-borrow: give the shape back.\nshape Fighter {\n    callsign: word\n    fuel: int\n}\n\ntask refueled(jet: Fighter, amount: int) -> Fighter {\n    jet.fuel += amount\n    give back jet\n}\n\ntask main() {\n    pilot mut lead = Fighter { callsign: \"Valkyrie-1\", fuel: 40 }\n    lead = refueled(lead, 20)\n    say lead.fuel\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "60",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 16207
+    },
+    "book_shapes_handles": {
+      "name": "book_shapes_handles",
+      "file": "book_shapes_handles.fk",
+      "source": "-- A shape value is a handle. Passing it or assigning it does not copy it.\nshape Fighter {\n    callsign: word\n    fuel: int\n}\n\ntask refuel(jet: Fighter, amount: int) {\n    jet.fuel += amount\n}\n\ntask main() {\n    pilot lead = Fighter { callsign: \"Valkyrie-1\", fuel: 40 }\n    refuel(lead, 20)\n    say lead.fuel\n\n    pilot also_lead = lead\n    also_lead.fuel = 5\n    say lead.fuel\n\n    -- == asks whether two handles are the same shape, not whether\n    -- their fields are equal.\n    pilot twin = Fighter { callsign: \"Valkyrie-1\", fuel: 5 }\n    say lead == also_lead\n    say lead == twin\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "60\n5\ntrue\nfalse",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": false,
+      "elapsed_ms": 9429
     },
     "book_shared_pilot": {
       "name": "book_shared_pilot",
@@ -551,7 +877,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12388
+      "elapsed_ms": 16407
     },
     "book_statements": {
       "name": "book_statements",
@@ -565,7 +891,88 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12678
+      "elapsed_ms": 16242
+    },
+    "book_structure_modules": {
+      "name": "book_structure_modules",
+      "file": "book_structure_modules/",
+      "source": "-- hangar.toml\n[project]\nname = \"wing\"\nversion = \"0.1.0\"\nkind = \"app\"\nentry = \"src/main.fk\"\n\n[modules]\nfuel = \"src/fuel.fk\"\nradio = \"src/radio.fk\"\n\n[dependencies]\n\n-- src/fuel.fk\nshape Tank {\n    amount: int\n}\n\nimpl Tank {\n    task describe(self) -> word {\n        give back \"fuel {self.amount}\"\n    }\n}\n\ntask full_tank() -> Tank {\n    give back Tank { amount: 100 }\n}\n\ntask low(amount: int) -> bool {\n    give back amount < 20\n}\n\n-- src/main.fk\nuse self::fuel::{Tank, full_tank}\nuse self::radio::{describe as radio_line, status}\n\ntask describe(slot: int) -> word {\n    give back \"slot {slot}\"\n}\n\ntask main() {\n    pilot tank = full_tank()\n    say tank.describe()\n\n    pilot reserve = Tank { amount: 15 }\n    say reserve.describe()\n\n    say radio_line(\"Valkyrie-1\")\n    say status(\"Valkyrie-1\", reserve.amount)\n    say describe(2)\n}\n\n-- src/radio.fk\nuse self::fuel::{low}\n\ntask describe(callsign: word) -> word {\n    give back \"{callsign} on channel 4\"\n}\n\ntask status(callsign: word, amount: int) -> word {\n    if low(amount) {\n        give back \"{callsign}: bingo fuel\"\n    }\n    give back \"{callsign}: fuel fine\"\n}\n\n",
+      "files": {
+        "hangar.toml": "[project]\nname = \"wing\"\nversion = \"0.1.0\"\nkind = \"app\"\nentry = \"src/main.fk\"\n\n[modules]\nfuel = \"src/fuel.fk\"\nradio = \"src/radio.fk\"\n\n[dependencies]\n",
+        "src/fuel.fk": "shape Tank {\n    amount: int\n}\n\nimpl Tank {\n    task describe(self) -> word {\n        give back \"fuel {self.amount}\"\n    }\n}\n\ntask full_tank() -> Tank {\n    give back Tank { amount: 100 }\n}\n\ntask low(amount: int) -> bool {\n    give back amount < 20\n}\n",
+        "src/main.fk": "use self::fuel::{Tank, full_tank}\nuse self::radio::{describe as radio_line, status}\n\ntask describe(slot: int) -> word {\n    give back \"slot {slot}\"\n}\n\ntask main() {\n    pilot tank = full_tank()\n    say tank.describe()\n\n    pilot reserve = Tank { amount: 15 }\n    say reserve.describe()\n\n    say radio_line(\"Valkyrie-1\")\n    say status(\"Valkyrie-1\", reserve.amount)\n    say describe(2)\n}\n",
+        "src/radio.fk": "use self::fuel::{low}\n\ntask describe(callsign: word) -> word {\n    give back \"{callsign} on channel 4\"\n}\n\ntask status(callsign: word, amount: int) -> word {\n    if low(amount) {\n        give back \"{callsign}: bingo fuel\"\n    }\n    give back \"{callsign}: fuel fine\"\n}\n"
+      },
+      "compiled": true,
+      "ran": true,
+      "stdout": "fuel 100\nfuel 15\nValkyrie-1 on channel 4\nValkyrie-1: bingo fuel\nslot 2",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 16894
+    },
+    "book_structure_namespace": {
+      "name": "book_structure_namespace",
+      "file": "book_structure_namespace.fk",
+      "source": "-- One file, one namespace: your tasks and the standard library's tasks\n-- are all reachable by name, with no imports.\ntask roster_line(callsign: word, fuel: int) -> word {\n    pilot padded = string_pad_right(callsign, 12, \".\")\n    give back \"{padded} {fuel}\"\n}\n\ntask roster_total(fuel: List<int>) -> int {\n    pilot mut total = 0\n    for each amount in fuel {\n        total += amount\n    }\n    give back total\n}\n\ntask main() {\n    say roster_line(\"Valkyrie-1\", 75)\n    say roster_line(\"Black-6\", 40)\n    say roster_total([75, 40])\n    say string_reverse(\"Black-6\")\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "Valkyrie-1.. 75\nBlack-6..... 40\n115\n6-kcalB",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 30615
+    },
+    "book_structure_project": {
+      "name": "book_structure_project",
+      "file": "book_structure_project/",
+      "source": "-- hangar.toml\n[project]\nname = \"squadron\"\nversion = \"0.1.0\"\nkind = \"app\"\nentry = \"src/main.fk\"\n\n[modules]\nroster = \"src/roster.fk\"\n\n[dependencies]\n\n-- src/main.fk\nuse self::roster::{squadron_size, callsign_for}\n\ntask main() {\n    pilot mut slot = 0\n    repeat squadron_size() times {\n        pilot callsign = callsign_for(slot)\n        say \"slot {slot}: {callsign}\"\n        slot += 1\n    }\n}\n\n-- src/roster.fk\n-- The roster module: who flies in which slot.\ntask squadron_size() -> int {\n    give back 3\n}\n\ntask callsign_for(slot: int) -> word {\n    when slot {\n        0 -> give back \"Valkyrie-1\"\n        1 -> give back \"Valkyrie-2\"\n        _ -> give back \"Valkyrie-3\"\n    }\n}\n\n",
+      "files": {
+        "hangar.toml": "[project]\nname = \"squadron\"\nversion = \"0.1.0\"\nkind = \"app\"\nentry = \"src/main.fk\"\n\n[modules]\nroster = \"src/roster.fk\"\n\n[dependencies]\n",
+        "src/main.fk": "use self::roster::{squadron_size, callsign_for}\n\ntask main() {\n    pilot mut slot = 0\n    repeat squadron_size() times {\n        pilot callsign = callsign_for(slot)\n        say \"slot {slot}: {callsign}\"\n        slot += 1\n    }\n}\n",
+        "src/roster.fk": "-- The roster module: who flies in which slot.\ntask squadron_size() -> int {\n    give back 3\n}\n\ntask callsign_for(slot: int) -> word {\n    when slot {\n        0 -> give back \"Valkyrie-1\"\n        1 -> give back \"Valkyrie-2\"\n        _ -> give back \"Valkyrie-3\"\n    }\n}\n"
+      },
+      "compiled": true,
+      "ran": true,
+      "stdout": "slot 0: Valkyrie-1\nslot 1: Valkyrie-2\nslot 2: Valkyrie-3",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 17257
+    },
+    "book_structure_std_replaced": {
+      "name": "book_structure_std_replaced",
+      "file": "book_structure_std_replaced.fk",
+      "source": "-- A task with the name of a standard library task takes its place.\ntask string_reverse(text: word) -> word {\n    give back \"not reversed: {text}\"\n}\n\ntask main() {\n    say string_reverse(\"Black-6\")\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "not reversed: Black-6",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 17552
+    },
+    "book_structure_use_std": {
+      "name": "book_structure_use_std",
+      "file": "book_structure_use_std.fk",
+      "source": "use std::math3d\n\n-- math3d is only linked in because of the line above.\ntask main() {\n    pilot up = math3d_cross(math3d_vec3(1.0, 0.0, 0.0), math3d_vec3(0.0, 1.0, 0.0))\n    say up.z\n    say math3d_dot3(math3d_vec3(1.0, 0.0, 0.0), math3d_vec3(0.0, 1.0, 0.0))\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "1\n0",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 20730
     },
     "book_tasks": {
       "name": "book_tasks",
@@ -579,7 +986,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12589
+      "elapsed_ms": 16567
     },
     "book_training_arc": {
       "name": "book_training_arc",
@@ -593,7 +1000,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13822
+      "elapsed_ms": 15470
     },
     "book_two_word_case": {
       "name": "book_two_word_case",
@@ -607,7 +1014,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 13133
+      "elapsed_ms": 15733
     },
     "book_when": {
       "name": "book_when",
@@ -621,7 +1028,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12818
+      "elapsed_ms": 16557
     },
     "book_while": {
       "name": "book_while",
@@ -635,7 +1042,63 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12136
+      "elapsed_ms": 16346
+    },
+    "book_words_builder": {
+      "name": "book_words_builder",
+      "file": "book_words_builder.fk",
+      "source": "-- word_builder appends into one buffer instead of copying the word each time.\ntask main() {\n    pilot b = word_builder::new()\n    repeat 3 times with i {\n        word_builder::append(b, \"XM\")\n        word_builder::append_int(b, i + 1)\n        word_builder::append(b, \" \")\n    }\n    say word_builder::length(b)\n    pilot line = word_builder::finish(b)\n    say line.trim()\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "12\nXM1 XM2 XM3",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 16357
+    },
+    "book_words_compare": {
+      "name": "book_words_compare",
+      "file": "book_words_compare.fk",
+      "source": "-- == compares contents. < and > compare byte by byte.\ntask main() {\n    pilot a = \"Valkyrie\"\n    pilot b = \"Valk\" + \"yrie\"\n    say a == b\n    say \"abc\" < \"abd\"\n    say \"b\" < \"abc\"\n    say \"Zulu\" < \"alpha\"\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "true\ntrue\nfalse\ntrue",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 16931
+    },
+    "book_words_concat": {
+      "name": "book_words_concat",
+      "file": "book_words_concat.fk",
+      "source": "task main() {\n    pilot sorties = 12\n    pilot rating = 4.0\n    pilot mut log = \"takeoff\"\n    log += \", climb\"\n    log = log + \", cruise\"\n    say log\n    say \"sorties: \" + sorties.to_word()\n    say \"rating: \" + rating.to_word()\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "takeoff, climb, cruise\nsorties: 12\nrating: 4",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 15566
+    },
+    "book_words_interpolation": {
+      "name": "book_words_interpolation",
+      "file": "book_words_interpolation.fk",
+      "source": "shape Ace {\n    callsign: word\n    sorties: int\n}\n\ntask main() {\n    pilot callsign = \"Valkyrie-1\"\n    pilot sorties = 12\n    pilot rating = 4.5\n    pilot ready = true\n    say \"{callsign}: {sorties} sorties, rating {rating}, ready: {ready}\"\n\n    pilot lead = Ace { callsign: \"Hayase\", sorties: 31 }\n    say \"{lead.callsign} leads with {lead.sorties}\"\n\n    say \"Braces: \\{callsign\\}, {} and } print as they are.\"\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "Valkyrie-1: 12 sorties, rating 4.5, ready: true\nHayase leads with 31\nBraces: {callsign}, {} and } print as they are.",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 16390
     },
     "book_words_intro": {
       "name": "book_words_intro",
@@ -649,7 +1112,91 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 12940
+      "elapsed_ms": 15773
+    },
+    "book_words_length": {
+      "name": "book_words_length",
+      "file": "book_words_length.fk",
+      "source": "-- length() counts bytes. Most letters outside ASCII take two or more.\ntask main() {\n    pilot plain = \"Valkyrie\"\n    pilot accented = \"Caf\u00e9\"\n    say plain.length()\n    say accented.length()\n    say string_char_count(accented)\n    say plain[0]\n    say plain.char_at(4)\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "8\n5\n4\nV\ny",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 17158
+    },
+    "book_words_literals": {
+      "name": "book_words_literals",
+      "file": "book_words_literals.fk",
+      "source": "-- Escapes inside a word literal.\ntask main() {\n    say \"Squadron:\\tValkyries\"\n    say \"Line one\\nLine two\"\n    say \"She said \\\"launch\\\" and meant it.\"\n    say \"A backslash: \\\\\"\n    say \"Hex escapes: \\x46\\x52\\x45\\x41\\x4b\"\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "Squadron:\tValkyries\nLine one\nLine two\nShe said \"launch\" and meant it.\nA backslash: \\\nHex escapes: FREAK",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 18054
+    },
+    "book_words_methods": {
+      "name": "book_words_methods",
+      "file": "book_words_methods.fk",
+      "source": "task main() {\n    pilot callsign = \"  Valkyrie-1  \".trim()\n    say \"[\" + callsign + \"]\"\n    say callsign.to_upper()\n    say callsign.to_lower()\n    say callsign.contains(\"kyr\")\n    say callsign.starts_with(\"Val\")\n    say callsign.ends_with(\"-2\")\n    say callsign.replace(\"-\", \" \")\n    say callsign.substring(3, 4)\n    say \"=\".repeated(12)\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "[Valkyrie-1]\nVALKYRIE-1\nvalkyrie-1\ntrue\ntrue\nfalse\nValkyrie 1\nkyri\n============",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 16204
+    },
+    "book_words_parse": {
+      "name": "book_words_parse",
+      "file": "book_words_parse.fk",
+      "source": "-- parse_int() is checked: parse_status() says whether it worked.\ntask main() {\n    say \"42\".parse_int()\n    say parse_status()\n\n    say \"4two\".parse_int()\n    say parse_status()\n\n    -- The status is sticky: a good parse does not clear it.\n    say \"7\".parse_int()\n    say parse_status()\n    parse_clear_status()\n    say parse_status()\n\n    -- to_int() is not checked. It reads a leading number and stops.\n    say \"12abc\".to_int()\n    say \"abc\".to_int()\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "42\n0\n0\n1\n7\n1\n0\n12\n0",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 15971
+    },
+    "book_words_split": {
+      "name": "book_words_split",
+      "file": "book_words_split.fk",
+      "source": "task main() {\n    pilot roster = \"Hayase,Kagami,Mitsurugi\"\n    pilot names = roster.split(\",\")\n    say names.length()\n    for each name in names {\n        say \"- {name}\"\n    }\n    say names.join(\" / \")\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "3\n- Hayase\n- Kagami\n- Mitsurugi\nHayase / Kagami / Mitsurugi",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 17245
+    },
+    "book_words_stdlib": {
+      "name": "book_words_stdlib",
+      "file": "book_words_stdlib.fk",
+      "source": "-- Tasks from std/string.fk take the word as their first argument.\ntask main() {\n    say string_reverse(\"Caf\u00e9\")\n    say string_center(\"TSF\", 9, \"*\")\n    say string_pad_left(\"7\", 3, \"0\")\n    say string_strip_prefix(\"callsign:Valkyrie\", \"callsign:\")\n    say string_index_of(\"Valkyrie\", \"kyr\")\n    say string_index_of(\"Valkyrie\", \"xyz\")\n    say string_count(\"banana\", \"an\")\n}\n",
+      "compiled": true,
+      "ran": true,
+      "stdout": "\u00e9faC\n***TSF***\n007\nValkyrie\n3\n-1\n2",
+      "errors": [],
+      "backend": "llvm",
+      "passed": true,
+      "exit_code": 0,
+      "strict_borrow": true,
+      "elapsed_ms": 32735
     },
     "bounded_search": {
       "name": "bounded_search",
@@ -662,7 +1209,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6194
+      "elapsed_ms": 8375
     },
     "bytebuffer": {
       "name": "bytebuffer",
@@ -675,7 +1222,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6283
+      "elapsed_ms": 8335
     },
     "colour": {
       "name": "colour",
@@ -688,7 +1235,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6649
+      "elapsed_ms": 8398
     },
     "control_if": {
       "name": "control_if",
@@ -701,7 +1248,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6154
+      "elapsed_ms": 8509
     },
     "control_loops": {
       "name": "control_loops",
@@ -714,7 +1261,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6482
+      "elapsed_ms": 8721
     },
     "control_when": {
       "name": "control_when",
@@ -727,7 +1274,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6756
+      "elapsed_ms": 8468
     },
     "eventually": {
       "name": "eventually",
@@ -740,7 +1287,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6148
+      "elapsed_ms": 9377
     },
     "extern": {
       "name": "extern",
@@ -753,7 +1300,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6023
+      "elapsed_ms": 8517
     },
     "ffi_blocks": {
       "name": "ffi_blocks",
@@ -766,7 +1313,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6277
+      "elapsed_ms": 8252
     },
     "files": {
       "name": "files",
@@ -779,7 +1326,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6362
+      "elapsed_ms": 8328
     },
     "fizzbuzz": {
       "name": "fizzbuzz",
@@ -792,7 +1339,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6281
+      "elapsed_ms": 7936
     },
     "hello": {
       "name": "hello",
@@ -805,7 +1352,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6172
+      "elapsed_ms": 8095
     },
     "impl_methods": {
       "name": "impl_methods",
@@ -818,7 +1365,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 5936
+      "elapsed_ms": 8627
     },
     "inference": {
       "name": "inference",
@@ -831,7 +1378,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6425
+      "elapsed_ms": 8327
     },
     "interpolation": {
       "name": "interpolation",
@@ -844,7 +1391,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6099
+      "elapsed_ms": 7833
     },
     "list_methods": {
       "name": "list_methods",
@@ -857,7 +1404,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6194
+      "elapsed_ms": 8142
     },
     "lists": {
       "name": "lists",
@@ -870,7 +1417,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6423
+      "elapsed_ms": 8352
     },
     "module_pattern": {
       "name": "module_pattern",
@@ -883,7 +1430,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6277
+      "elapsed_ms": 8554
     },
     "nested_shapes": {
       "name": "nested_shapes",
@@ -896,7 +1443,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 7065
+      "elapsed_ms": 7733
     },
     "operator_overload": {
       "name": "operator_overload",
@@ -909,7 +1456,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 5976
+      "elapsed_ms": 8808
     },
     "operators": {
       "name": "operators",
@@ -922,7 +1469,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6604
+      "elapsed_ms": 7743
     },
     "pipe": {
       "name": "pipe",
@@ -935,7 +1482,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6026
+      "elapsed_ms": 7974
     },
     "process_time": {
       "name": "process_time",
@@ -952,7 +1499,7 @@
         "bravo"
       ],
       "exit_code": 0,
-      "elapsed_ms": 6092
+      "elapsed_ms": 7570
     },
     "recursion": {
       "name": "recursion",
@@ -965,7 +1512,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6295
+      "elapsed_ms": 7584
     },
     "reserved_words": {
       "name": "reserved_words",
@@ -978,7 +1525,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6243
+      "elapsed_ms": 8751
     },
     "same_line": {
       "name": "same_line",
@@ -991,7 +1538,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6178
+      "elapsed_ms": 8682
     },
     "shapes": {
       "name": "shapes",
@@ -1004,7 +1551,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6197
+      "elapsed_ms": 7812
     },
     "stdlib_convert": {
       "name": "stdlib_convert",
@@ -1017,7 +1564,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 7126
+      "elapsed_ms": 7827
     },
     "stdlib_crypto": {
       "name": "stdlib_crypto",
@@ -1030,7 +1577,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6407
+      "elapsed_ms": 7665
     },
     "stdlib_json": {
       "name": "stdlib_json",
@@ -1043,7 +1590,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6143
+      "elapsed_ms": 7931
     },
     "stdlib_math": {
       "name": "stdlib_math",
@@ -1056,7 +1603,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6215
+      "elapsed_ms": 7785
     },
     "stdlib_string": {
       "name": "stdlib_string",
@@ -1069,7 +1616,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6679
+      "elapsed_ms": 7440
     },
     "stdlib_version": {
       "name": "stdlib_version",
@@ -1082,7 +1629,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6132
+      "elapsed_ms": 8132
     },
     "strings": {
       "name": "strings",
@@ -1095,7 +1642,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6309
+      "elapsed_ms": 7951
     },
     "tasks": {
       "name": "tasks",
@@ -1108,7 +1655,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6951
+      "elapsed_ms": 8555
     },
     "toplevel": {
       "name": "toplevel",
@@ -1121,7 +1668,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6383
+      "elapsed_ms": 7511
     },
     "training_arc": {
       "name": "training_arc",
@@ -1134,7 +1681,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6434
+      "elapsed_ms": 7963
     },
     "tut_cli": {
       "name": "tut_cli",
@@ -1147,7 +1694,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 6684
+      "elapsed_ms": 8469
     },
     "tut_greet": {
       "name": "tut_greet",
@@ -1160,7 +1707,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 5937
+      "elapsed_ms": 7088
     },
     "tut_roster": {
       "name": "tut_roster",
@@ -1173,7 +1720,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 4437
+      "elapsed_ms": 6496
     },
     "variables": {
       "name": "variables",
@@ -1186,7 +1733,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 4362
+      "elapsed_ms": 5433
     },
     "word_builder": {
       "name": "word_builder",
@@ -1199,7 +1746,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 4441
+      "elapsed_ms": 5541
     },
     "wordcount": {
       "name": "wordcount",
@@ -1212,7 +1759,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 4163
+      "elapsed_ms": 4909
     }
   },
   "diagnostics": {
@@ -1226,6 +1773,26 @@
       "errors": [],
       "passed": true
     },
+    "book_associated_on_value": {
+      "name": "book_associated_on_value",
+      "file": "book_associated_on_value.fk",
+      "source": "-- new has no self, so it is not called on a value.\nshape Fighter {\n    callsign: word\n    fuel: int\n}\n\nimpl Fighter {\n    task new(callsign: word) -> Fighter {\n        give back Fighter { callsign: callsign, fuel: 100 }\n    }\n\n    task describe(self) -> word {\n        give back self.callsign\n    }\n}\n\ntask main() {\n    pilot jet = Fighter::new(\"Valkyrie-1\")\n    pilot wingman = jet.new(\"Valkyrie-2\")\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "type error: shape 'Fighter' has no method 'new' (line 19)\n --> book_associated_on_value.fk:19:1\n19 |     pilot wingman = jet.new(\"Valkyrie-2\")\n  | ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_builtin_name_clash": {
+      "name": "book_builtin_name_clash",
+      "file": "book_builtin_name_clash.fk",
+      "source": "task word_from_int(n: int) -> word {\n    give back \"a number\"\n}\n\ntask main() {\n    say word_from_int(4)\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "error: callable 'word_from_int' conflicts with a compiler builtin\n --> book_builtin_name_clash.fk:1:6\n  |\n1 | task word_from_int(n: int) -> word {\n  |      ^ declare a direct dependency and a supported manifest export",
+      "errors": [],
+      "passed": true
+    },
     "book_chained_comparison": {
       "name": "book_chained_comparison",
       "file": "book_chained_comparison.fk",
@@ -1233,6 +1800,26 @@
       "flags": [],
       "rejected": true,
       "message": "type error: operator '<' does not accept bool and int (line 3)\n --> book_chained_comparison.fk:3:1\n3 |     if 25 < fuel < 75 {\n  | ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_check_result_other": {
+      "name": "book_check_result_other",
+      "file": "book_check_result_other.fk",
+      "source": "-- Only the value of fs::read_checked can be checked.\ntask main() {\n    pilot n = \"42\".parse_int()\n    check result n {\n        ok(v) -> { say v }\n        err(e) -> { say e }\n    }\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "type error: check result target must be a checked read result (line 4)\n --> book_check_result_other.fk:4:1\n4 |     check result n {\n  | ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_checked_read_given_back": {
+      "name": "book_checked_read_given_back",
+      "file": "book_checked_read_given_back.fk",
+      "source": "-- A checked read cannot leave the task it was made in.\ntask load(path: word) -> word {\n    pilot text = fs::read_checked(path)\n    give back text\n}\ntask main() { say load(\"a.txt\") }\n",
+      "flags": [],
+      "rejected": true,
+      "message": "type error: task 'load' must give back word, got CheckedReadResult (line 4)\n --> book_checked_read_given_back.fk:4:1\n4 |     give back text\n  | ^",
       "errors": [],
       "passed": true
     },
@@ -1306,6 +1893,36 @@
       "errors": [],
       "passed": true
     },
+    "book_import_glob": {
+      "name": "book_import_glob",
+      "file": "book_import_glob/",
+      "source": "-- hangar.toml\n[project]\nname = \"squadron\"\nversion = \"0.1.0\"\nkind = \"app\"\nentry = \"src/main.fk\"\n\n[modules]\nroster = \"src/roster.fk\"\n\n[dependencies]\n\n-- src/main.fk\nuse self::roster::*\n\ntask main() {\n    say callsign_for(0)\n}\n\n-- src/roster.fk\n-- The roster module: who flies in which slot.\ntask squadron_size() -> int {\n    give back 3\n}\n\ntask callsign_for(slot: int) -> word {\n    when slot {\n        0 -> give back \"Valkyrie-1\"\n        1 -> give back \"Valkyrie-2\"\n        _ -> give back \"Valkyrie-3\"\n    }\n}\n\n",
+      "files": {
+        "hangar.toml": "[project]\nname = \"squadron\"\nversion = \"0.1.0\"\nkind = \"app\"\nentry = \"src/main.fk\"\n\n[modules]\nroster = \"src/roster.fk\"\n\n[dependencies]\n",
+        "src/main.fk": "use self::roster::*\n\ntask main() {\n    say callsign_for(0)\n}\n",
+        "src/roster.fk": "-- The roster module: who flies in which slot.\ntask squadron_size() -> int {\n    give back 3\n}\n\ntask callsign_for(slot: int) -> word {\n    when slot {\n        0 -> give back \"Valkyrie-1\"\n        1 -> give back \"Valkyrie-2\"\n        _ -> give back \"Valkyrie-3\"\n    }\n}\n"
+      },
+      "flags": [],
+      "rejected": true,
+      "message": "error: import requires {symbol, symbol as alias}\n --> /build/src/main.fk:1:19\n  |\n1 | use self::roster::*\n  |                   ^ declare a direct dependency and a supported manifest export\n\nPackage binding error: import requires {symbol, symbol as alias}\nCode generation skipped due to source admission errors.",
+      "errors": [],
+      "passed": true
+    },
+    "book_import_name_clash": {
+      "name": "book_import_name_clash",
+      "file": "book_import_name_clash/",
+      "source": "-- hangar.toml\n[project]\nname = \"squadron\"\nversion = \"0.1.0\"\nkind = \"app\"\nentry = \"src/main.fk\"\n\n[modules]\nroster = \"src/roster.fk\"\n\n[dependencies]\n\n-- src/main.fk\nuse self::roster::{callsign_for}\n\ntask callsign_for(slot: int) -> word {\n    give back \"Black-6\"\n}\n\ntask main() {\n    say callsign_for(0)\n}\n\n-- src/roster.fk\n-- The roster module: who flies in which slot.\ntask squadron_size() -> int {\n    give back 3\n}\n\ntask callsign_for(slot: int) -> word {\n    when slot {\n        0 -> give back \"Valkyrie-1\"\n        1 -> give back \"Valkyrie-2\"\n        _ -> give back \"Valkyrie-3\"\n    }\n}\n\n",
+      "files": {
+        "hangar.toml": "[project]\nname = \"squadron\"\nversion = \"0.1.0\"\nkind = \"app\"\nentry = \"src/main.fk\"\n\n[modules]\nroster = \"src/roster.fk\"\n\n[dependencies]\n",
+        "src/main.fk": "use self::roster::{callsign_for}\n\ntask callsign_for(slot: int) -> word {\n    give back \"Black-6\"\n}\n\ntask main() {\n    say callsign_for(0)\n}\n",
+        "src/roster.fk": "-- The roster module: who flies in which slot.\ntask squadron_size() -> int {\n    give back 3\n}\n\ntask callsign_for(slot: int) -> word {\n    when slot {\n        0 -> give back \"Valkyrie-1\"\n        1 -> give back \"Valkyrie-2\"\n        _ -> give back \"Valkyrie-3\"\n    }\n}\n"
+      },
+      "flags": [],
+      "rejected": true,
+      "message": "error: import alias conflicts with module declaration 'callsign_for'\n --> /build/src/main.fk:1:20\n  |\n1 | use self::roster::{callsign_for}\n  |                    ^",
+      "errors": [],
+      "passed": true
+    },
     "book_interpolation_expression": {
       "name": "book_interpolation_expression",
       "file": "book_interpolation_expression.fk",
@@ -1316,6 +1933,26 @@
       "errors": [],
       "passed": true
     },
+    "book_interpolation_list": {
+      "name": "book_interpolation_list",
+      "file": "book_interpolation_list.fk",
+      "source": "task main() {\n    pilot names = \"Hayase,Kagami\".split(\",\")\n    say \"Pilots: {names}\"\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "type error: interpolation path must end in word, int, num, or bool, got List<word> (line 3)\n --> book_interpolation_list.fk:3:1\n3 |     say \"Pilots: {names}\"\n  | ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_interpolation_unknown": {
+      "name": "book_interpolation_unknown",
+      "file": "book_interpolation_unknown.fk",
+      "source": "task main() {\n    pilot callsign = \"Valkyrie-1\"\n    say \"Cleared: {calsign}\"\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "type error: unknown interpolation binding 'calsign' (line 3)\n --> book_interpolation_unknown.fk:3:1\n3 |     say \"Cleared: {calsign}\"\n  | ^",
+      "errors": [],
+      "passed": true
+    },
     "book_keyword_name": {
       "name": "book_keyword_name",
       "file": "book_keyword_name.fk",
@@ -1323,6 +1960,66 @@
       "flags": [],
       "rejected": true,
       "message": "error: expected an identifier for binding name, found 'Max'\n --> book_keyword_name.fk:2:11\n  |\n2 |     pilot Max = 9000\n  |           ^ use an identifier here\n\nerror: unexpected 'Max' \u2014 this token cannot start an expression\n --> book_keyword_name.fk:3:9\n  |\n3 |     say Max\n  |         ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_list_in_shape": {
+      "name": "book_list_in_shape",
+      "file": "book_list_in_shape.fk",
+      "source": "shape Squadron {\n    name: word\n    roster: List<word>\n}\n\ntask main() {\n    say \"unreachable\"\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "type error: V3 owned shape fields do not yet support List values (line 1)\n --> book_list_in_shape.fk:1:1\n1 | shape Squadron {\n  | ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_list_mixed": {
+      "name": "book_list_mixed",
+      "file": "book_list_mixed.fk",
+      "source": "task main() {\n    pilot fuel = [40, \"full\", 20]\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "type error: list element expects int, got word (line 2)\n --> book_list_mixed.fk:2:1\n2 |     pilot fuel = [40, \"full\", 20]\n  | ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_list_nested": {
+      "name": "book_list_nested",
+      "file": "book_list_nested.fk",
+      "source": "task main() {\n    pilot grid = [[1, 2], [3, 4]]\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "type error: list element expects List<int>, got List<int> (line 2)\n --> book_list_nested.fk:2:1\n2 |     pilot grid = [[1, 2], [3, 4]]\n  | ^\ntype error: list element expects List<int>, got List<int> (line 2)\n --> book_list_nested.fk:2:1\n2 |     pilot grid = [[1, 2], [3, 4]]\n  | ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_method_missing": {
+      "name": "book_method_missing",
+      "file": "book_method_missing.fk",
+      "source": "shape Fighter {\n    callsign: word\n    fuel: int\n}\n\nimpl Fighter {\n    task new(callsign: word) -> Fighter {\n        give back Fighter { callsign: callsign, fuel: 100 }\n    }\n\n    task describe(self) -> word {\n        give back self.callsign\n    }\n}\n\ntask main() {\n    pilot jet = Fighter::new(\"Valkyrie-1\")\n    say jet.land()\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "type error: shape 'Fighter' has no method 'land' (line 18)\n --> book_method_missing.fk:18:1\n18 |     say jet.land()\n  | ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_method_name_clash": {
+      "name": "book_method_name_clash",
+      "file": "book_method_name_clash.fk",
+      "source": "shape Fighter {\n    callsign: word\n}\nimpl Fighter {\n    task describe(self) -> word {\n        give back \"fighter {self.callsign}\"\n    }\n}\ntask Fighter_describe(f: Fighter) -> word {\n    give back \"a task of my own\"\n}\ntask main() {\n    pilot jet = Fighter { callsign: \"V\" }\n    say jet.describe()\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "error: callable 'Fighter_describe' conflicts with another task or extern declaration\n --> book_method_name_clash.fk:9:6\n  |\n9 | task Fighter_describe(f: Fighter) -> word {\n  |      ^ declare a direct dependency and a supported manifest export",
+      "errors": [],
+      "passed": true
+    },
+    "book_method_without_value": {
+      "name": "book_method_without_value",
+      "file": "book_method_without_value.fk",
+      "source": "shape Fighter {\n    callsign: word\n    fuel: int\n}\n\nimpl Fighter {\n    task new(callsign: word) -> Fighter {\n        give back Fighter { callsign: callsign, fuel: 100 }\n    }\n\n    task describe(self) -> word {\n        give back self.callsign\n    }\n}\n\n-- describe needs a fighter to describe.\ntask main() {\n    say Fighter::describe()\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "type error: unknown callable 'Fighter::describe' (line 18)\n --> book_method_without_value.fk:18:1\n18 |     say Fighter::describe()\n  | ^",
       "errors": [],
       "passed": true
     },
@@ -1343,6 +2040,21 @@
       "flags": [],
       "rejected": true,
       "message": "type error: unknown binding 'sya' (line 2)\n --> book_misspelled_say.fk:2:1\n2 |     sya \"Hello, FREAK!\"\n  | ^\ntype error: bare value is not a statement; use it in say, give back, a binding or a call (line 2)\n --> book_misspelled_say.fk:2:1\n2 |     sya \"Hello, FREAK!\"\n  | ^\ntype error: bare value is not a statement; use it in say, give back, a binding or a call (line 2)\n --> book_misspelled_say.fk:2:1\n2 |     sya \"Hello, FREAK!\"\n  | ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_module_not_imported": {
+      "name": "book_module_not_imported",
+      "file": "book_module_not_imported/",
+      "source": "-- hangar.toml\n[project]\nname = \"squadron\"\nversion = \"0.1.0\"\nkind = \"app\"\nentry = \"src/main.fk\"\n\n[modules]\nroster = \"src/roster.fk\"\n\n[dependencies]\n\n-- src/main.fk\ntask main() {\n    say callsign_for(0)\n}\n\n-- src/roster.fk\n-- The roster module: who flies in which slot.\ntask squadron_size() -> int {\n    give back 3\n}\n\ntask callsign_for(slot: int) -> word {\n    when slot {\n        0 -> give back \"Valkyrie-1\"\n        1 -> give back \"Valkyrie-2\"\n        _ -> give back \"Valkyrie-3\"\n    }\n}\n\n",
+      "files": {
+        "hangar.toml": "[project]\nname = \"squadron\"\nversion = \"0.1.0\"\nkind = \"app\"\nentry = \"src/main.fk\"\n\n[modules]\nroster = \"src/roster.fk\"\n\n[dependencies]\n",
+        "src/main.fk": "task main() {\n    say callsign_for(0)\n}\n",
+        "src/roster.fk": "-- The roster module: who flies in which slot.\ntask squadron_size() -> int {\n    give back 3\n}\n\ntask callsign_for(slot: int) -> word {\n    when slot {\n        0 -> give back \"Valkyrie-1\"\n        1 -> give back \"Valkyrie-2\"\n        _ -> give back \"Valkyrie-3\"\n    }\n}\n"
+      },
+      "flags": [],
+      "rejected": true,
+      "message": "type error: unknown callable 'callsign_for' (line 2)\n --> /build/src/main.fk:2:1\n2 |     say callsign_for(0)\n  | ^",
       "errors": [],
       "passed": true
     },
@@ -1376,6 +2088,16 @@
       "errors": [],
       "passed": true
     },
+    "book_nul_escape": {
+      "name": "book_nul_escape",
+      "file": "book_nul_escape.fk",
+      "source": "-- FREAK words cannot hold a zero byte.\ntask main() {\n    say \"bad\\x00byte\"\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "error: embedded NUL escape is not supported\n --> book_nul_escape.fk:3:17\n  |\n3 |     say \"bad\\x00byte\"\n  |                 ^ V3 words use a NUL-terminated runtime representation",
+      "errors": [],
+      "passed": true
+    },
     "book_num_into_int": {
       "name": "book_num_into_int",
       "file": "book_num_into_int.fk",
@@ -1386,6 +2108,26 @@
       "errors": [],
       "passed": true
     },
+    "book_ok_field": {
+      "name": "book_ok_field",
+      "file": "book_ok_field.fk",
+      "source": "-- ok is a keyword, so it cannot name a field.\nshape Reading {\n    ok: bool\n    value: int\n}\ntask main() {\n    pilot r = Reading { ok: true, value: 1 }\n    say r.value\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "error: expected an identifier for shape field name, found 'ok'\n --> book_ok_field.fk:3:5\n  |\n3 |     ok: bool\n  |     ^ use an identifier here\n\nerror: expected an identifier for shape constructor field, found 'ok'\n --> book_ok_field.fk:7:25\n  |\n7 |     pilot r = Reading { ok: true, value: 1 }\n  |                         ^ use an identifier here",
+      "errors": [],
+      "passed": true
+    },
+    "book_operator_not_dispatched": {
+      "name": "book_operator_not_dispatched",
+      "file": "book_operator_not_dispatched.fk",
+      "source": "shape Vec2 {\n    x: int\n    y: int\n}\n\nimpl Add for Vec2 {\n    task add(self, other: Vec2) -> Vec2 {\n        give back Vec2 { x: self.x + other.x, y: self.y + other.y }\n    }\n}\n\ntask main() {\n    pilot a = Vec2 { x: 1, y: 2 }\n    pilot b = Vec2 { x: 10, y: 20 }\n    pilot c = a + b\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "type error: operator '+' does not accept Vec2 and Vec2 (line 15)\n --> book_operator_not_dispatched.fk:15:1\n15 |     pilot c = a + b\n  | ^",
+      "errors": [],
+      "passed": true
+    },
     "book_out_of_scope": {
       "name": "book_out_of_scope",
       "file": "book_out_of_scope.fk",
@@ -1393,6 +2135,16 @@
       "flags": [],
       "rejected": true,
       "message": "type error: unknown binding 'wing' (line 5)\n --> book_out_of_scope.fk:5:1\n5 |     say wing\n  | ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_question_mark": {
+      "name": "book_question_mark",
+      "file": "book_question_mark.fk",
+      "source": "-- V3 has no ? operator.\ntask main() {\n    pilot text = fs::read(\"missing.txt\")?\n    say text\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "error: unexpected '?' \u2014 this token cannot start an expression\n --> book_question_mark.fk:3:41\n  |\n3 |     pilot text = fs::read(\"missing.txt\")?\n  |                                         ^",
       "errors": [],
       "passed": true
     },
@@ -1426,6 +2178,98 @@
       "errors": [],
       "passed": true
     },
+    "book_say_shape": {
+      "name": "book_say_shape",
+      "file": "book_say_shape.fk",
+      "source": "shape Fighter {\n    callsign: word\n    fuel: int\n}\n\ntask main() {\n    pilot jet = Fighter { callsign: \"Valkyrie-1\", fuel: 40 }\n    say jet\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "type error: say expects a scalar value, got Fighter (line 8)\n --> book_say_shape.fk:8:1\n8 |     say jet\n  | ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_self_outside_project": {
+      "name": "book_self_outside_project",
+      "file": "book_self_outside_project.fk",
+      "source": "use self::roster::{callsign_for}\n\ntask main() {\n    say callsign_for(0)\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "error: self import requires a project module\n --> book_self_outside_project.fk:1:1\n  |\n1 | use self::roster::{callsign_for}\n  | ^ declare a direct dependency and a supported manifest export\n\nPackage binding error: self import requires a project module\nCode generation skipped due to source admission errors.",
+      "errors": [],
+      "passed": true
+    },
+    "book_shape_field_order": {
+      "name": "book_shape_field_order",
+      "file": "book_shape_field_order.fk",
+      "source": "shape Fighter {\n    callsign: word\n    fuel: int\n}\n\n-- Fields are given in the order they were declared.\ntask main() {\n    pilot jet = Fighter { fuel: 40, callsign: \"Valkyrie-1\" }\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "type error: shape constructor 'Fighter' argument 1 expects word, got int (line 8)\n --> book_shape_field_order.fk:8:1\n8 |     pilot jet = Fighter { fuel: 40, callsign: \"Valkyrie-1\" }\n  | ^\ntype error: shape constructor 'Fighter' argument 2 expects int, got word (line 8)\n --> book_shape_field_order.fk:8:1\n8 |     pilot jet = Fighter { fuel: 40, callsign: \"Valkyrie-1\" }\n  | ^\ntype error: shape constructor 'Fighter' field 1 must be 'callsign', got 'fuel' (line 8)\n --> book_shape_field_order.fk:8:1\n8 |     pilot jet = Fighter { fuel: 40, callsign: \"Valkyrie-1\" }\n  | ^\ntype error: shape constructor 'Fighter' field 2 must be 'fuel', got 'callsign' (line 8)\n --> book_shape_field_order.fk:8:1\n8 |     pilot jet = Fighter { fuel: 40, callsign: \"Valkyrie-1\" }\n  | ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_shape_keyword_name": {
+      "name": "book_shape_keyword_name",
+      "file": "book_shape_keyword_name.fk",
+      "source": "-- Pilot is a keyword in any letter case, so it cannot name a shape.\nshape Pilot {\n    callsign: word\n}\n\ntask main() {\n    say \"unreachable\"\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "error: expected an identifier for shape name, found 'Pilot'\n --> book_shape_keyword_name.fk:2:7\n  |\n2 | shape Pilot {\n  |       ^ use an identifier here",
+      "errors": [],
+      "passed": true
+    },
+    "book_shape_missing_field": {
+      "name": "book_shape_missing_field",
+      "file": "book_shape_missing_field.fk",
+      "source": "shape Fighter {\n    callsign: word\n    fuel: int\n}\n\ntask main() {\n    pilot jet = Fighter { callsign: \"Valkyrie-1\" }\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "type error: shape constructor 'Fighter' expects 2 argument(s), got 1 (line 7)\n --> book_shape_missing_field.fk:7:1\n7 |     pilot jet = Fighter { callsign: \"Valkyrie-1\" }\n  | ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_shape_moved": {
+      "name": "book_shape_moved",
+      "file": "book_shape_moved.fk",
+      "source": "shape Fighter {\n    callsign: word\n    fuel: int\n}\n\ntask refuel(jet: Fighter, amount: int) {\n    jet.fuel += amount\n}\n\ntask main() {\n    pilot lead = Fighter { callsign: \"Valkyrie-1\", fuel: 40 }\n    refuel(lead, 20)\n    say lead.fuel\n}\n",
+      "flags": [
+        "--strict-borrow"
+      ],
+      "rejected": true,
+      "message": "borrowck: Shirogane. You gave this away. It no longer belongs to you. 'lead' (line 13)\n --> book_shape_moved.fk:13:1\n13 |     say lead.fuel\n  | ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_shape_no_field": {
+      "name": "book_shape_no_field",
+      "file": "book_shape_no_field.fk",
+      "source": "shape Fighter {\n    callsign: word\n    fuel: int\n}\n\ntask main() {\n    pilot jet = Fighter { callsign: \"Valkyrie-1\", fuel: 40 }\n    say jet.ammo\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "type error: shape 'Fighter' has no field 'ammo' (line 8)\n --> book_shape_no_field.fk:8:1\n8 |     say jet.ammo\n  | ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_std_unknown_module": {
+      "name": "book_std_unknown_module",
+      "file": "book_std_unknown_module.fk",
+      "source": "use std::radar\n\ntask main() {\n    say \"scanning\"\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "error: unsupported standard module 'radar'\n --> book_std_unknown_module.fk:1:1\n  |\n1 | use std::radar\n  | ^ declare a direct dependency and a supported manifest export\n\nPackage binding error: unsupported standard module 'radar'\nCode generation skipped due to source admission errors.",
+      "errors": [],
+      "passed": true
+    },
+    "book_std_without_use": {
+      "name": "book_std_without_use",
+      "file": "book_std_without_use.fk",
+      "source": "-- No `use std::math3d` line, so the math3d tasks are not linked in.\ntask main() {\n    pilot east = math3d_vec3(1.0, 0.0, 0.0)\n    say east.x\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "type error: unknown callable 'math3d_vec3' (line 3)\n --> book_std_without_use.fk:3:1\n3 |     pilot east = math3d_vec3(1.0, 0.0, 0.0)\n  | ^\ntype error: cannot infer a value type for binding 'east' (line 3)\n --> book_std_without_use.fk:3:1\n3 |     pilot east = math3d_vec3(1.0, 0.0, 0.0)\n  | ^\ntype error: cannot resolve the receiver type for field 'x' (line 4)\n --> book_std_without_use.fk:4:1\n4 |     say east.x\n  | ^",
+      "errors": [],
+      "passed": true
+    },
     "book_store_void": {
       "name": "book_store_void",
       "file": "book_store_void.fk",
@@ -1433,6 +2277,16 @@
       "flags": [],
       "rejected": true,
       "message": "type error: binding initializer cannot have type void (line 6)\n --> book_store_void.fk:6:1\n6 |     pilot reply = greet()\n  | ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_task_name_twice": {
+      "name": "book_task_name_twice",
+      "file": "book_task_name_twice.fk",
+      "source": "task describe(fuel: int) -> word {\n    give back \"fuel {fuel}\"\n}\n\ntask describe(callsign: word) -> word {\n    give back \"callsign {callsign}\"\n}\n\ntask main() {\n    say describe(40)\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "error: callable 'describe' conflicts with another task or extern declaration\n --> book_task_name_twice.fk:5:6\n  |\n5 | task describe(callsign: word) -> word {\n  |      ^ declare a direct dependency and a supported manifest export",
       "errors": [],
       "passed": true
     },
@@ -1503,6 +2357,16 @@
       "flags": [],
       "rejected": true,
       "message": "type error: when case type word does not match target type int (line 5)\n --> book_when_wrong_type.fk:5:1\n5 |         \"abort\" -> say \"abort\"\n  | ^",
+      "errors": [],
+      "passed": true
+    },
+    "book_word_no_method": {
+      "name": "book_word_no_method",
+      "file": "book_word_no_method.fk",
+      "source": "task main() {\n    pilot callsign = \"Valkyrie-1\"\n    say callsign.reverse()\n}\n",
+      "flags": [],
+      "rejected": true,
+      "message": "type error: non-shape value has no method 'reverse' (line 3)\n --> book_word_no_method.fk:3:1\n3 |     say callsign.reverse()\n  | ^",
       "errors": [],
       "passed": true
     },

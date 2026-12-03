@@ -1,0 +1,3 @@
+task main() {
+    say callsign_for(0)
+}

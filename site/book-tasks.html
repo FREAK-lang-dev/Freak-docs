@@ -29,6 +29,12 @@
 <li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
 <li><a href="book-tasks.html" class="active">4 · Tasks</a></li>
 <li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -502,11 +508,11 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
 <p><code>x |&gt; f()</code> means <code>f(x)</code>: the value on the left becomes the first argument of the call on the right. If the call has arguments of its own, the piped value goes in front of them, so <code>5 |&gt; offset(3)</code> means <code>offset(5, 3)</code>. Pipes chain from left to right. The first two lines of <code>main</code> compute the same thing; the second says it in the order it happens.</p>
 <p>The right side has to be a task named plainly, with its remaining arguments if it has any. You cannot pipe into a method.</p>
 <h2 id="in-v4">In V4<a class="anchor" href="#in-v4" aria-label="Link to this section">#</a></h2>
-<p>Tasks are the part of the language where V4 is closest to V3. Declaration, calls, <code>give back</code>, recursion and calling a task declared later all work at the pinned commit.</p>
+<p>Tasks are the part of the language where V4 is closest to V3. Declaration, calls, <code>give back</code>, recursion and calling a task declared later all work:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/recursion.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">fib</span>(n<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">if</span> n <span class="c-op">&lt;</span> <span class="c-num">2</span> { <span class="c-kw">give back</span> n }
@@ -523,7 +529,7 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/declared_later.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- `main` calls a task that is declared below it.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -537,11 +543,11 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
     <div class="ex-out-head">Exit code 42</div>
   </div>
 </figure>
-<p>There is one condition, which Chapter 1 met in <code>main</code>. Every task has to declare what it gives back. A task with no arrow, V3&#x27;s way of writing a task that gives nothing back, does not build:</p>
+<p>A task with no arrow gives nothing back, as in V3:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/task_without_type.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- `greet` has no arrow. V3 reads that as a task that gives nothing back.</span>
 <span class="c-kw">task</span> <span class="c-fn">greet</span>() {
@@ -553,15 +559,15 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
     <span class="c-kw">give back</span> <span class="c-num">0</span>
 }</code></pre>
   <div class="ex-out">
-    <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>v4-native-contract-error=native type not yet supported: unknown</code></pre>
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>Valkyrie-1, cleared for launch.</code></pre>
   </div>
 </figure>
-<p>Written with <code>-&gt; void</code>, the same program builds and runs:</p>
+<p>Writing <code>-&gt; void</code> says the same thing explicitly:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/task_void.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">greet</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
     <span class="c-kw">say</span> <span class="c-str">&quot;Valkyrie-1, cleared for launch.&quot;</span>
@@ -580,7 +586,7 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/missing_return.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">rank_for</span>(sorties<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">if</span> sorties <span class="c-op">&gt;=</span> <span class="c-num">50</span> { <span class="c-kw">give back</span> <span class="c-num">2</span> }
@@ -597,7 +603,7 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/wrong_arg_count.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">add</span>(a<span class="c-op">:</span> <span class="c-type">int</span>, b<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">give back</span> a <span class="c-op">+</span> b
@@ -614,7 +620,7 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/wrong_arg_type.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">add</span>(a<span class="c-op">:</span> <span class="c-type">int</span>, b<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">give back</span> a <span class="c-op">+</span> b
@@ -628,12 +634,11 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
     <pre class="stdout err"><code>2|0@91:105|call argument type mismatch|add argument 2 expects int but got bool</code></pre>
   </div>
 </figure>
-<p>The argument check is looser than V3&#x27;s in one respect. Chapter 3 showed this commit accepting a num for an int parameter and dropping the fraction.</p>
 <p>V4 has two things V3 lacks. A call may name its arguments, and then their order is free:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/named_arguments.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- V4 lets a call name its arguments, in any order.</span>
 <span class="c-kw">task</span> <span class="c-fn">offset</span>(n<span class="c-op">:</span> <span class="c-type">int</span>, by<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -652,7 +657,7 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/arrow_task.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- A task whose body is one expression, written with `=&gt;` and no braces.</span>
 <span class="c-kw">task</span> <span class="c-fn">square</span>(x<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> <span class="c-op">=&gt;</span> x <span class="c-op">*</span> x
@@ -664,14 +669,13 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
     <div class="ex-out-head">Exit code 25</div>
   </div>
 </figure>
-<p>V4 is also missing one thing V3 has:</p>
+<p>The pipe works as it does in V3:</p>
 <figure class="example v4">
   <figcaption>
-    <span class="ex-name">examples-v4/pipe_ignored.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge ok">runs</span></span>
+    <span class="ex-name">examples-v4/pipe.fk</span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- V3 gives 11 for this: double(5) is 10, offset(10, 1) is 11.</span>
-<span class="c-com">-- This V4 snapshot accepts the pipes and ignores them, leaving 5.</span>
+  <pre class="code"><code><span class="c-com">-- double(5) is 10, then offset(10, 1) is 11, as in V3.</span>
 <span class="c-kw">task</span> <span class="c-fn">double</span>(n<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> { <span class="c-kw">give back</span> n <span class="c-op">*</span> <span class="c-num">2</span> }
 <span class="c-kw">task</span> <span class="c-fn">offset</span>(n<span class="c-op">:</span> <span class="c-type">int</span>, by<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> { <span class="c-kw">give back</span> n <span class="c-op">+</span> by }
 
@@ -679,12 +683,11 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
     <span class="c-kw">give back</span> <span class="c-num">5</span> <span class="c-op">|&gt;</span> <span class="c-fn">double</span>() <span class="c-op">|&gt;</span> <span class="c-fn">offset</span>(<span class="c-num">1</span>)
 }</code></pre>
   <div class="ex-out">
-    <div class="ex-out-head">Exit code 5</div>
+    <div class="ex-out-head">Exit code 11</div>
   </div>
 </figure>
-<div class="callout warn"><div class="callout-title">Careful</div><p>This is a wrong answer, not an error. At the pinned commit V4 reads the pipe operators and then leaves them out of the program it builds, so the result is the value on the far left. Do not use <code>|&gt;</code> with this V4 commit.</p></div>
 <h2 id="planned">Planned<a class="anchor" href="#planned" aria-label="Link to this section">#</a></h2>
-<div class="callout planned"><div class="callout-title">Planned</div><p>The specification writes the arrow form without a return type, leaving it to be inferred: <code>task square(x: num) =&gt; x * x</code>. The pinned V4 commit builds the arrow form only when the type is written out. The specification also allows a body with no braces at all, ended by the word <code>done</code>, and neither compiler builds that.</p></div>
+<div class="callout planned"><div class="callout-title">Planned</div><p>The specification writes the arrow form without a return type, leaving it to be inferred: <code>task square(x: num) =&gt; x * x</code>. The V4 preview builds the arrow form only when the type is written out. The specification also allows a body with no braces at all, ended by the word <code>done</code>, and neither compiler builds that.</p></div>
 <div class="callout planned"><div class="callout-title">Planned</div><p>Three larger features are specified around tasks and are not in V3: generic tasks, which work for more than one type; closures, which are tasks written inline as values; and visibility, which controls whether a task can be used from another file. Each has a chapter in Part VII.</p></div>
 <h2 id="summary">Summary<a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
 <p>A task is declared with <code>task</code>, a name, typed parameters, and a body. A call passes arguments by position, and the compiler checks their number and types.</p>
@@ -694,9 +697,9 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      88/88 examples match their reviewed expected output. Illustrative snippets
+      126/126 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 60/60 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#declaring-and-calling">Declaring and calling</a></li><li><a href="#giving-a-value-back">Giving a value back</a></li><li><a href="#arguments-are-checked">Arguments are checked</a></li><li><a href="#a-task-gets-its-own-copy">A task gets its own copy</a></li><li><a href="#order-does-not-matter">Order does not matter</a></li><li><a href="#main-and-the-exit-code"><code>main</code> and the exit code</a></li><li><a href="#scripts-and-the-top-level">Scripts and the top level</a></li><li><a href="#one-namespace">One namespace</a></li><li><a href="#the-pipe-operator">The pipe operator</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>

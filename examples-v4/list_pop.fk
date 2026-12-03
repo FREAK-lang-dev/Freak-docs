@@ -1,0 +1,5 @@
+task main() -> int {
+    pilot fuel = [40, 75, 20]
+    say fuel.pop()
+    give back 0
+}

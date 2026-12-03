@@ -29,6 +29,12 @@
 <li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
 <li><a href="book-tasks.html">4 · Tasks</a></li>
 <li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -356,18 +362,17 @@ Hello, Ada!</code></pre></div>
 <div class="codeblock"><pre class="code"><code>  run: passed (11 ms), exit 0
 1 passed, 0 failed (1 tests)</code></pre></div>
 <h2 id="in-v4">In V4<a class="anchor" href="#in-v4" aria-label="Link to this section">#</a></h2>
-<p>Since 0.16.0 every release archive carries a V4 preview compiler, which you reach through <code>freak v4</code> with absolute paths:</p>
-<div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>freak v4 build /abs/path/hello.fk --output=/abs/path/hello</code></pre></div>
-<p>The V4 notes in this book are pinned to one development commit rather than to that preview. To reproduce them exactly you need a copy of the compiler repository at that commit and Python, and you build programs with a script from that repository:</p>
-<div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>python src/compiler/v4/build_v4.py hello.fk -o hello
-./hello</code></pre></div>
-<p>At the commit this book is pinned to, V4 builds and runs this version of the first program:</p>
+<p>Since 0.16.0 every release archive carries a V4 preview compiler, which you reach through <code>freak v4</code>. It wants absolute paths:</p>
+<div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>freak v4 build /abs/path/hello.fk --output=/abs/path/hello
+/abs/path/hello</code></pre></div>
+<p>The V4 notes in this book are checked with exactly that preview, the one inside the release the book is pinned to, so you can rerun every V4 listing with the compiler you just installed. The badge on a V4 listing names the commit the preview was built from.</p>
+<p>V4 builds and runs this version of the first program:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/hello.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- The V4 snapshot wants an explicit return type on `main`.</span>
+  <pre class="code"><code><span class="c-com">-- `-&gt; int` on `main` is optional in V4; this listing uses it.</span>
 <span class="c-com">-- An int given back from `main` becomes the exit code.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">say</span> <span class="c-str">&quot;Hello, FREAK!&quot;</span>
@@ -379,26 +384,25 @@ Hello, Ada!</code></pre></div>
   </div>
 </figure>
 <p>It is not quite the program you wrote for V3. The differences are the first concrete things to know about V4.</p>
-<p><strong>A task must state what it gives back.</strong> <code>-&gt; int</code> after the parentheses says that <code>main</code> gives back a whole number, and <code>give back 0</code> does it. That number becomes the program&#x27;s exit code, the value the operating system receives when the program ends. Zero means success. V4 also accepts <code>-&gt; void</code>, meaning nothing is given back. The form with no arrow at all, which V3 accepts, is turned away. This is true of every task at this commit, and <code>main</code> is where you meet it first:</p>
+<p><strong><code>-&gt; int</code> on <code>main</code> is optional.</strong> The arrow after the parentheses says that <code>main</code> gives back a whole number, and <code>give back 0</code> does it. That number becomes the program&#x27;s exit code, the value the operating system receives when the program ends. Zero means success. Many V4 listings in this book use it to report a result. A task with no arrow gives nothing back, as in V3, so the program you wrote for V3 builds unchanged:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/main_without_type.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">say</span> <span class="c-str">&quot;Hello, FREAK!&quot;</span>
 }</code></pre>
   <div class="ex-out">
-    <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>v4-native-contract-error=native type not yet supported: unknown</code></pre>
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>Hello, FREAK!</code></pre>
   </div>
 </figure>
-<p>A line beginning <code>v4-native-contract-error=</code> comes from the last stage of V4, the one that generates code. It is how that stage says it has met something it cannot build yet. The message is worded as &quot;not yet supported&quot;: it marks a gap in this commit, not a rule of the language.</p>
 <p><strong>Statements must be inside a task.</strong> The specification says that only declarations may appear at the top level of a file, and V4 enforces it. A script, a file of statements with no <code>main</code>, does not build in V4:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/toplevel_statement.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- V4 follows the specification here: no statements outside a task.</span>
 <span class="c-kw">say</span> <span class="c-str">&quot;Hello, FREAK!&quot;</span></code></pre>
@@ -408,11 +412,11 @@ Hello, Ada!</code></pre></div>
   </div>
 </figure>
 <p>V4&#x27;s diagnostics look different from V3&#x27;s. The fields are separated by bars: <code>2</code> is the severity, <code>0@68:88</code> is file 0 from position 68 to position 88, then come the message and a detail or hint. V4 is built to hand these to an editor, which turns the positions into underlines. A readable command-line presentation is still to come.</p>
-<p>**<code>say</code> accepts a literal word only.** This commit can print text written directly in the program, and nothing else yet. The listing creates a named value with <code>pilot</code>, which Chapter 2 introduces, and tries to print it:</p>
+<p><strong><code>say</code> prints values.</strong> Like V3, V4 prints a word, a whole number, a decimal number or a truth value, and fills in <code>{name}</code> inside a word. The listing creates a named value with <code>pilot</code>, which Chapter 2 introduces, and prints it:</p>
 <figure class="example v4">
   <figcaption>
-    <span class="ex-name">examples-v4/say_needs_literal.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge bad">rejected</span></span>
+    <span class="ex-name">examples-v4/say_value.fk</span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> sorties <span class="c-op">=</span> <span class="c-num">12</span>
@@ -420,16 +424,15 @@ Hello, Ada!</code></pre></div>
     <span class="c-kw">give back</span> <span class="c-num">0</span>
 }</code></pre>
   <div class="ex-out">
-    <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@48:59|say nonliteral is not yet supported|W1 say requires exactly one static word literal; word values, expressions, and methods need the later word runtime slices</code></pre>
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>12</code></pre>
   </div>
 </figure>
-<p>That limits what the V4 listings in the next few chapters can show on screen. Most of them report their result through the exit code instead.</p>
-<p><strong>A semicolon is accepted</strong>, as it is in V3 and in the specification:</p>
+<p><strong>A semicolon is accepted</strong> as a statement separator:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/semicolon.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 snapshot 7c9a1f3c27</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- V4 accepts a semicolon at the end of a statement, as V3 does.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -442,14 +445,14 @@ Hello, Ada!</code></pre></div>
 </figure>
 <h2 id="summary">Summary<a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
 <p>You installed FREAK and confirmed the installation with <code>freak doctor</code>. You wrote a program with one task, <code>main</code>, containing one statement, <code>say</code>, and saw that a FREAK program is built into a native executable by way of LLVM and Clang. You know three commands: <code>freak run</code> to build and run, <code>freak build</code> to build only, and <code>freak check</code> to look for errors quickly without the standard library. You created a project with <code>freak init</code>.</p>
-<p>You also met V4 for the first time, and saw that it insists on tasks with a declared result and on keeping statements inside tasks.</p>
+<p>You also met V4 for the first time through <code>freak v4</code>, and saw that it runs the same first program and insists on keeping statements inside tasks.</p>
 <p><a href="book-guessing-game.html">Chapter 2</a> puts these pieces to work in a real program: a number-guessing game that reads what you type.</p>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      88/88 examples match their reviewed expected output. Illustrative snippets
+      126/126 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 60/60 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#installing-freak">Installing FREAK</a></li><li><a href="#checking-the-installation">Checking the installation</a></li><li><a href="#hello-freak">Hello, FREAK</a></li><li><a href="#building-running-and-checking">Building, running and checking</a></li><li><a href="#comments">Comments</a></li><li><a href="#a-first-project">A first project</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#summary">Summary</a></li></ul></aside>

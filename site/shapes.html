@@ -29,6 +29,12 @@
 <li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
 <li><a href="book-tasks.html">4 · Tasks</a></li>
 <li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -118,7 +124,7 @@ true</code></pre>
 <h2 id="construction">Construction<a class="anchor" href="#construction" aria-label="Link to this section">#</a></h2>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
 <div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code><span class="c-kw">pilot</span> v<span class="c-op">:</span> <span class="c-type">Vector2</span> <span class="c-op">=</span> <span class="c-type">Vector2</span> { x<span class="c-op">:</span> <span class="c-num">3</span>, y<span class="c-op">:</span> <span class="c-num">4</span> }</code></pre></div>
-<p>Every field must be supplied, by name, in any order. Field labels are checked against the declaration; an unknown or missing field is a compile error.</p>
+<p>Every field must be supplied, by name, in declaration order. Field labels are checked against the declaration; an unknown or missing field is a compile error.</p>
 <div class="callout note"><div class="callout-title">Note</div><p>The parser only treats <code>Name { ... }</code> as a constructor when <code>Name</code> is already a <strong>registered shape</strong>. A shape must therefore be declared before it is constructed in the token stream. Declaring shapes at the top of the file, as every example here does, keeps this from ever mattering.</p></div>
 <h2 id="field-access-and-assignment">Field access and assignment<a class="anchor" href="#field-access-and-assignment" aria-label="Link to this section">#</a></h2>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
@@ -286,9 +292,9 @@ Takemikazuchi thrust=880</code></pre>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      88/88 examples match their reviewed expected output. Illustrative snippets
+      126/126 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 60/60 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#declaring-a-shape">Declaring a shape</a></li><li><a href="#construction">Construction</a></li><li><a href="#field-access-and-assignment">Field access and assignment</a></li><li><a href="#methods">Methods</a></li><li><a href="#operator-doctrines">Operator doctrines</a></li><li><a href="#shapes-as-values">Shapes as values</a></li><li><a href="#backend-support">Backend support</a></li><li><a href="#what-shapes-cannot-do">What shapes cannot do</a></li></ul></aside>

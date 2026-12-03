@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Verify the V4 notes against one pinned development snapshot of the compiler.
 
-V4 ("Maverick", the 00-unit architecture) has no release. Every V4 claim in the
-documentation is therefore pinned to a single Freak-lang commit, recorded in
-v4-snapshot.txt, and checked by building the programs in examples-v4/ with
-that commit's own `src/compiler/v4/build_v4.py`.
+V4 ("Maverick", the 00-unit architecture) has no release of its own. Every V4
+claim in the documentation is therefore pinned to a single Freak-lang commit,
+recorded in v4-snapshot.txt. Two ways to check it:
+
+* --freak: the V4 preview bundled in the pinned V3 release (`freak v4 build`).
+  The release must have been built from the pinned commit. This is the normal
+  lane: readers can rerun every V4 card with the compiler they installed.
+* --checkout: a Freak-lang working tree at the pinned commit, built with its
+  own `src/compiler/v4/build_v4.py` (for pins between releases).
 
 Two kinds of program live in examples-v4/:
 
@@ -15,6 +20,7 @@ Results land in examples-v4/verified.json, labelled generation v4, channel
 development. This report never certifies V3, and V3 evidence never certifies it.
 
 Usage:
+    python tools/verify_v4.py --freak <release freak binary> --provenance .work/compiler.json [--jobs N]
     python tools/verify_v4.py --checkout <path-to-Freak-lang-at-the-pinned-commit> [--jobs N]
 """
 
@@ -30,13 +36,15 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from evidence import pinned_snapshot, v4_expectations, v4_input_hash
+from evidence import file_hash, pinned_release, pinned_snapshot, v4_expectations, v4_input_hash
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "examples-v4"
 OUT = EXAMPLES / "verified.json"
 REPOSITORY = "FREAK-lang-dev/Freak-lang"
 BUILD_SCRIPT = Path("src/compiler/v4/build_v4.py")
+# How each lane ends an ordinary rejection (as opposed to a crash).
+REJECTION_MARKERS = ("V4 compilation failed", "V4 compiler did not produce one successful LLVM module")
 
 
 def git(checkout: Path, *arguments: str) -> str:
@@ -55,7 +63,15 @@ def diagnostic_lines(output: str) -> str:
     return "\n".join(kept)
 
 
-def verify_one(checkout: Path, src: Path, expectation: dict, compiler_opt: int) -> dict:
+def build_command(lane: dict, src: Path, binary: Path) -> tuple[list[str], Path]:
+    """The command that builds one example, and the folder to run it in."""
+    if lane["kind"] == "release":
+        return [lane["freak"], "v4", "build", str(src.resolve()), f"--output={binary.resolve()}"], binary.parent
+    return ([sys.executable, str(BUILD_SCRIPT), str(src.resolve()), "-o", str(binary),
+             "--compiler-opt", str(lane["compiler_opt"])], lane["checkout"])
+
+
+def verify_one(lane: dict, src: Path, expectation: dict) -> dict:
     started = time.time()
     result = {
         "name": src.stem,
@@ -68,10 +84,9 @@ def verify_one(checkout: Path, src: Path, expectation: dict, compiler_opt: int) 
     with tempfile.TemporaryDirectory(prefix="fkdocs_v4_") as tmp:
         work = Path(tmp)
         binary = work / src.stem
-        command = [sys.executable, str(BUILD_SCRIPT), str(src), "-o", str(binary),
-                   "--compiler-opt", str(compiler_opt)]
+        command, cwd = build_command(lane, src, binary)
         try:
-            build = subprocess.run(command, cwd=str(checkout), capture_output=True, timeout=900)
+            build = subprocess.run(command, cwd=str(cwd), capture_output=True, timeout=900)
         except (subprocess.TimeoutExpired, OSError) as exc:
             result["errors"] = [f"build failed: {type(exc).__name__}"]
             return result
@@ -86,7 +101,7 @@ def verify_one(checkout: Path, src: Path, expectation: dict, compiler_opt: int) 
             elif produced or build.returncode == 0:
                 # A rejection leaves a failing status and no program behind.
                 result["errors"] = ["the build reported failure but left an executable, or success without one"]
-            elif "V4 compilation failed" not in output:
+            elif not any(marker in output for marker in REJECTION_MARKERS):
                 # A crash or a toolchain failure is not a language rule.
                 result["errors"] = ["the build did not end in an ordinary V4 rejection"]
             elif expectation["rejected_with"] not in result["diagnostic"]:
@@ -114,37 +129,108 @@ def verify_one(checkout: Path, src: Path, expectation: dict, compiler_opt: int) 
     return result
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--checkout", type=Path, required=True,
-                    help="Freak-lang working tree checked out at the commit in v4-snapshot.txt")
-    ap.add_argument("--jobs", type=int, default=2)
-    ap.add_argument("--compiler-opt", type=int, choices=[0, 1, 2, 3], default=2,
-                    help="optimization level of the bootstrap compiler (does not change semantics)")
-    ap.add_argument("--output", type=Path, default=OUT)
-    args = ap.parse_args()
-    if args.jobs < 1:
-        ap.error("--jobs must be positive")
+def release_lane(freak: Path, provenance: Path, pin: str) -> tuple[dict, dict] | None:
+    """The V4 preview bundled in the pinned V3 release, built from the pinned commit."""
+    try:
+        meta = json.loads(provenance.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        print(f"unreadable release provenance: {provenance}", file=sys.stderr)
+        return None
+    if meta.get("release") != pinned_release(ROOT):
+        print(f"provenance names {meta.get('release')}, but v3-release.txt pins {pinned_release(ROOT)}",
+              file=sys.stderr)
+        return None
+    if file_hash(freak) != meta.get("compiler_sha256"):
+        print(f"{freak} is not the compiler this provenance describes; refusing to attribute its results",
+              file=sys.stderr)
+        return None
+    if meta.get("compiler_commit") != pin:
+        print(f"release {meta.get('release')} was built from {meta.get('compiler_commit')}, "
+              f"but v4-snapshot.txt pins {pin}; refusing to mix snapshots", file=sys.stderr)
+        return None
+    try:
+        version = subprocess.run([str(freak), "v4", "--version"], capture_output=True, text=True, timeout=60)
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        print(f"freak v4 --version failed: {type(exc).__name__}", file=sys.stderr)
+        return None
+    source_hash = ""
+    for line in version.stdout.splitlines():
+        if line.startswith("Source input SHA256:"):
+            source_hash = line.split(":", 1)[1].split()[0]
+    if version.returncode != 0 or not source_hash:
+        print("this release has no working V4 preview (freak v4 --version)", file=sys.stderr)
+        return None
+    try:
+        commit_date = subprocess.check_output(
+            ["gh", "api", f"repos/{REPOSITORY}/commits/{pin}", "--jq", ".commit.committer.date"],
+            encoding="utf-8").strip()
+    except (subprocess.CalledProcessError, OSError):
+        print("could not read the pinned commit's date from GitHub", file=sys.stderr)
+        return None
+    lane = {"kind": "release", "freak": str(freak.resolve())}
+    snapshot = {"repository": REPOSITORY, "commit": pin, "commit_date": commit_date,
+                "release": meta["release"], "v4_source_input_sha256": source_hash}
+    return lane, snapshot
 
-    checkout = args.checkout.resolve()
-    pin = pinned_snapshot(ROOT)
+
+def checkout_lane(checkout: Path, pin: str, compiler_opt: int) -> tuple[dict, dict] | None:
+    """A Freak-lang working tree at the pinned commit, built with its own build_v4.py."""
+    checkout = checkout.resolve()
     try:
         head = git(checkout, "rev-parse", "HEAD")
         dirty = git(checkout, "status", "--porcelain", "--untracked-files=all", "--", "src", "freakc")
         commit_date = git(checkout, "show", "-s", "--format=%cI", "HEAD")
     except (subprocess.CalledProcessError, OSError):
         print(f"not a usable Freak-lang checkout: {checkout}", file=sys.stderr)
-        return 2
+        return None
     if head != pin:
         print(f"checkout is at {head}, but v4-snapshot.txt pins {pin}; refusing to mix snapshots", file=sys.stderr)
-        return 2
+        return None
     if dirty:
         print("checkout has modified or untracked compiler files; V4 evidence must come from the pinned commit",
               file=sys.stderr)
-        return 2
+        return None
     if not (checkout / BUILD_SCRIPT).exists():
         print("the pinned commit has no src/compiler/v4/build_v4.py", file=sys.stderr)
+        return None
+    lane = {"kind": "checkout", "checkout": checkout, "compiler_opt": compiler_opt}
+    return lane, {"repository": REPOSITORY, "commit": pin, "commit_date": commit_date}
+
+
+def substance(report: dict) -> dict:
+    """A report without its timestamp and timings, which change on every run."""
+    kept = {k: v for k, v in report.items() if k != "generated_utc"}
+    examples = kept.get("examples")
+    if isinstance(examples, dict):
+        kept["examples"] = {name: {k: v for k, v in row.items() if k != "elapsed_ms"}
+                            if isinstance(row, dict) else row for name, row in examples.items()}
+    return kept
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    source = ap.add_mutually_exclusive_group(required=True)
+    source.add_argument("--freak", type=Path,
+                        help="freak binary of the pinned V3 release; its bundled `freak v4` builds the examples")
+    source.add_argument("--checkout", type=Path,
+                        help="Freak-lang working tree checked out at the commit in v4-snapshot.txt")
+    ap.add_argument("--provenance", type=Path, default=ROOT / ".work/compiler.json",
+                    help="with --freak: the release provenance written by tools/refresh.py")
+    ap.add_argument("--jobs", type=int, default=2)
+    ap.add_argument("--compiler-opt", type=int, choices=[0, 1, 2, 3], default=2,
+                    help="with --checkout: optimization level of the bootstrap compiler (does not change semantics)")
+    ap.add_argument("--output", type=Path, default=OUT)
+    args = ap.parse_args()
+    if args.jobs < 1:
+        ap.error("--jobs must be positive")
+
+    pin = pinned_snapshot(ROOT)
+    chosen = (release_lane(args.freak, args.provenance, pin) if args.freak
+              else checkout_lane(args.checkout, pin, args.compiler_opt))
+    if chosen is None:
         return 2
+    lane, snapshot = chosen
+    commit_date = snapshot["commit_date"]
 
     expected = v4_expectations(ROOT)
     initial = v4_input_hash(ROOT)
@@ -155,11 +241,11 @@ def main() -> int:
 
     # Build the bootstrap compiler once before fanning out, so parallel jobs
     # share its cache instead of racing to create it.
-    first = verify_one(checkout, sources[0], expected[sources[0].stem], args.compiler_opt)
+    first = verify_one(lane, sources[0], expected[sources[0].stem])
     results = {first["name"]: first}
     print(f"{'PASS' if first['passed'] else 'FAIL'}  {first['name']}", flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        futures = [pool.submit(verify_one, checkout, src, expected[src.stem], args.compiler_opt)
+        futures = [pool.submit(verify_one, lane, src, expected[src.stem])
                    for src in sources[1:]]
         for fut in concurrent.futures.as_completed(futures):
             res = fut.result()
@@ -172,7 +258,7 @@ def main() -> int:
         "schema_version": 1,
         "generation": "v4",
         "channel": "development",
-        "snapshot": {"repository": REPOSITORY, "commit": pin, "commit_date": commit_date},
+        "snapshot": snapshot,
         "input_sha256": initial,
         "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "total": len(ordered),
@@ -182,9 +268,19 @@ def main() -> int:
     if v4_input_hash(ROOT) != initial:
         print("inputs changed during verification; refusing to save evidence", file=sys.stderr)
         return 2
+    failed = payload["total"] - payload["passed"]
+    # Rechecking the same inputs should not open timestamp-only update PRs:
+    # keep the previous report when a full passing run says the same thing.
+    if not failed and args.output.exists():
+        try:
+            previous = json.loads(args.output.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            previous = None
+        if isinstance(previous, dict) and substance(previous) == substance(payload):
+            print("Fresh V4 verification passed; existing evidence is unchanged")
+            return 0
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    failed = payload["total"] - payload["passed"]
     print(f"\n{payload['passed']}/{payload['total']} V4 examples matched their reviewed expectation "
           f"at snapshot {pin[:10]} ({commit_date})")
     print(f"wrote {args.output}")

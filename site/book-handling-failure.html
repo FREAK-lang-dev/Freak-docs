@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handling failure &middot; FREAK V3</title>
+<meta name="description" content="Tell the caller that something did not work, decide what to do about it, and stop the program when nothing else makes sense.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <div class="searchbox">
+    <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav">
+<div class="nav-group"><div class="nav-group-title">The Freak Book</div><ul>
+<li><a href="book.html">Contents</a></li>
+<li><a href="book-introduction.html">Introduction</a></li>
+<li><a href="book-getting-started.html">1 · Getting started</a></li>
+<li><a href="book-guessing-game.html">2 · A guessing game</a></li>
+<li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
+<li><a href="book-tasks.html">4 · Tasks</a></li>
+<li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html" class="active">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Start here</div><ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="cli.html">Compiler CLI</a></li>
+<li><a href="hangar.html">Hangar & packages</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Tutorials</div><ul>
+<li><a href="tutorial-first-program.html">1 · Your first program</a></li>
+<li><a href="tutorial-cli-tool.html">2 · A command-line tool</a></li>
+<li><a href="tutorial-data.html">3 · Modelling data</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Language</div><ul>
+<li><a href="language-basics.html">Bindings & types</a></li>
+<li><a href="tasks.html">Tasks</a></li>
+<li><a href="control-flow.html">Control flow</a></li>
+<li><a href="operators.html">Operators</a></li>
+<li><a href="words.html">Words & interpolation</a></li>
+<li><a href="shapes.html">Shapes & impl</a></li>
+<li><a href="arrays.html">Lists & arrays</a></li>
+<li><a href="console.html">Coloured output</a></li>
+<li><a href="anime-layer.html">Anime layer</a></li>
+<li><a href="ffi.html">extern & FFI</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Reference</div><ul>
+<li><a href="stdlib.html">Standard library</a></li>
+<li><a href="grammar.html">Grammar</a></li>
+<li><a href="conformance.html">Bible vs V3</a></li>
+<li><a href="not-in-v3.html">Not in V3</a></li>
+<li><a href="examples.html">Verified examples</a></li>
+</ul></div>
+</nav></aside>
+  <main id="main">
+    <article class="prose">
+<h1 id="handling-failure">Handling failure<a class="anchor" href="#handling-failure" aria-label="Link to this section">#</a></h1>
+<p class="lede">Tell the caller that something did not work, decide what to do about it, and stop the program when nothing else makes sense.</p>
+<p>Things go wrong in every real program. A person types <code>lots</code> where a number should be, a file is missing, a search finds nothing. The specification&#x27;s answer is <code>maybe&lt;T&gt;</code> and <code>result&lt;T, E&gt;</code>, types that carry either a value or the reason there is none. V3 does not have them, apart from one narrow form for reading files. This chapter shows how V3 programs handle failure instead, and the habits that will carry over when <code>result</code> arrives:</p>
+<ul><li>sentinel values, such as <code>-1</code> and <code>&quot;&quot;</code></li><li>checked parsing with <code>parse_status()</code></li><li>values that record their own failures: <code>ByteBuffer</code> and the JSON parser</li><li>a shape that carries a value and whether it worked</li><li><code>check result</code> over a file read</li><li>stopping the program with <code>process::exit</code> and <code>panic</code></li><li>which of these to reach for</li></ul>
+<h2 id="two-kinds-of-failure">Two kinds of failure<a class="anchor" href="#two-kinds-of-failure" aria-label="Link to this section">#</a></h2>
+<p>It helps to separate two cases.</p>
+<p>Some failures are <em>expected</em>: they come from the world outside the program. Input is wrong, a file is not there, a lookup finds nothing. A correct program meets them all the time and has to carry on, so the code that noticed the problem tells its caller, and the caller decides.</p>
+<p>Others are <em>mistakes</em>: a state the program should never reach if it is written correctly, such as a formation slot that does not exist. There is nothing sensible to carry on with, and the fastest way to find the bug is to stop at once with a message.</p>
+<p>Most of this chapter is about the first kind. The last sections cover the second.</p>
+<h2 id="sentinels">Sentinels<a class="anchor" href="#sentinels" aria-label="Link to this section">#</a></h2>
+<p>The oldest way to report &quot;no answer&quot; is to give back a value a real answer can never be. Such a value is called a <em>sentinel</em>. A position in a list is never negative, so <code>-1</code> can mean &quot;not found&quot;. A wingman&#x27;s callsign is never empty, so <code>&quot;&quot;</code> can mean &quot;none&quot;.</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_failure_sentinels.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- A sentinel: a value the caller can test for, that a real answer never is.</span>
+<span class="c-kw">task</span> <span class="c-fn">roster</span>() <span class="c-op">-&gt;</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">word</span><span class="c-op">&gt;</span> {
+    <span class="c-kw">give back</span> [<span class="c-str">&quot;Valkyrie-1&quot;</span>, <span class="c-str">&quot;Valkyrie-2&quot;</span>, <span class="c-str">&quot;Black-6&quot;</span>]
+}
+
+<span class="c-kw">task</span> <span class="c-fn">find_slot</span>(wanted<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> i <span class="c-op">=</span> <span class="c-num">0</span>
+    <span class="c-kw">for each</span> callsign <span class="c-kw">in</span> <span class="c-fn">roster</span>() {
+        <span class="c-kw">if</span> callsign <span class="c-op">==</span> wanted { <span class="c-kw">give back</span> i }
+        i <span class="c-op">+=</span> <span class="c-num">1</span>
+    }
+    <span class="c-kw">give back</span> <span class="c-op">-</span><span class="c-num">1</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">wingman_of</span>(callsign<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">if</span> callsign <span class="c-op">==</span> <span class="c-str">&quot;Valkyrie-1&quot;</span> { <span class="c-kw">give back</span> <span class="c-str">&quot;Valkyrie-2&quot;</span> }
+    <span class="c-kw">give back</span> <span class="c-str">&quot;&quot;</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> slot <span class="c-op">=</span> <span class="c-fn">find_slot</span>(<span class="c-str">&quot;Black-6&quot;</span>)
+    <span class="c-kw">say</span> <span class="c-str">&quot;Black-6 is in slot <span class="c-interp">{slot}</span>&quot;</span>
+
+    <span class="c-kw">pilot</span> missing <span class="c-op">=</span> <span class="c-fn">find_slot</span>(<span class="c-str">&quot;Storm-3&quot;</span>)
+    <span class="c-kw">if</span> missing <span class="c-op">==</span> <span class="c-op">-</span><span class="c-num">1</span> {
+        <span class="c-kw">say</span> <span class="c-str">&quot;Storm-3 is not on the roster&quot;</span>
+    }
+
+    <span class="c-kw">pilot</span> partner <span class="c-op">=</span> <span class="c-fn">wingman_of</span>(<span class="c-str">&quot;Black-6&quot;</span>)
+    <span class="c-kw">if</span> partner <span class="c-op">==</span> <span class="c-str">&quot;&quot;</span> {
+        <span class="c-kw">say</span> <span class="c-str">&quot;Black-6 flies alone&quot;</span>
+    }
+
+    <span class="c-kw">say</span> <span class="c-fn">string_index_of</span>(<span class="c-str">&quot;Valkyrie-1&quot;</span>, <span class="c-str">&quot;-&quot;</span>)
+    <span class="c-kw">say</span> <span class="c-fn">string_index_of</span>(<span class="c-str">&quot;Valkyrie-1&quot;</span>, <span class="c-str">&quot;#&quot;</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>Black-6 is in slot 2
+Storm-3 is not on the roster
+Black-6 flies alone
+8
+-1</code></pre>
+  </div>
+</figure>
+<p>The standard library uses the same convention: <code>string_index_of</code> gives back <code>-1</code> when the part is not there, as the last line shows.</p>
+<p>Sentinels are cheap and need nothing new, which is why the compiler&#x27;s own source is full of them. Their weakness is that nothing makes the caller check. Forget the <code>if missing == -1</code> and the program carries on with <code>-1</code> as if it were a slot, and fails later somewhere else. Write the check right after the call, and say in a comment on the task which value is the sentinel.</p>
+<p>A sentinel only works when there is a value to spare. A task that gives back any int, negative ones included, has no room for one, and needs one of the other patterns below.</p>
+<h2 id="checked-parsing">Checked parsing<a class="anchor" href="#checked-parsing" aria-label="Link to this section">#</a></h2>
+<p>Chapter 6 introduced <code>parse_int()</code> and its <em>parse status</em>. It is the pattern to use on anything a person typed:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_failure_parse.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- Read numbers a person typed, and say which lines were not numbers.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> total <span class="c-op">=</span> <span class="c-num">0</span>
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> bad <span class="c-op">=</span> <span class="c-num">0</span>
+    <span class="c-kw">repeat</span> <span class="c-num">4</span> <span class="c-kw">times</span> {
+        <span class="c-kw">pilot</span> line <span class="c-op">=</span> <span class="c-fn">ask</span>(<span class="c-str">&quot;&quot;</span>)
+        <span class="c-kw">pilot</span> amount <span class="c-op">=</span> line.<span class="c-fn">trim</span>().<span class="c-fn">parse_int</span>()
+        <span class="c-kw">if</span> <span class="c-fn">parse_status</span>() <span class="c-op">!=</span> <span class="c-num">0</span> {
+            <span class="c-fn">parse_clear_status</span>()
+            <span class="c-kw">say</span> <span class="c-str">&quot;skipping &#x27;<span class="c-interp">{line}</span>&#x27;&quot;</span>
+            bad <span class="c-op">+=</span> <span class="c-num">1</span>
+        } <span class="c-kw">else</span> {
+            total <span class="c-op">+=</span> amount
+        }
+    }
+    <span class="c-kw">say</span> <span class="c-str">&quot;total fuel <span class="c-interp">{total}</span>, <span class="c-interp">{bad}</span> bad lines&quot;</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Typed at the prompts</div>
+    <pre class="stdout"><code>40
+lots
+ 35</code></pre>
+  </div>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>skipping &#x27;lots&#x27;
+skipping &#x27;&#x27;
+total fuel 75, 2 bad lines</code></pre>
+  </div>
+</figure>
+<p>Given the four lines <code>40</code>, <code>lots</code>, <code> 35 </code> and an empty line, it skips the two that are not numbers and adds up the rest. <code>trim()</code> first, because <code>parse_int()</code> refuses spaces. Then check <code>parse_status()</code> straight away, and clear it before the next parse, because the status is sticky: one failure stays recorded through any number of later successes.</p>
+<h2 id="values-that-record-their-failures">Values that record their failures<a class="anchor" href="#values-that-record-their-failures" aria-label="Link to this section">#</a></h2>
+<p>Some values keep their own status, so that a run of operations can go ahead and be checked once at the end.</p>
+<p>A <code>ByteBuffer</code> reading past its last byte does not stop the program. It gives back 0 and sets its <code>status()</code>:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_failure_bytes.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- A ByteBuffer read past the end gives 0 and sets status().</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> buf <span class="c-op">=</span> <span class="c-type">ByteBuffer</span><span class="c-op">::</span><span class="c-fn">new</span>()
+    buf.<span class="c-fn">write_byte</span>(<span class="c-num">7</span>)
+
+    <span class="c-kw">pilot</span> first <span class="c-op">=</span> buf.<span class="c-fn">read_byte</span>()
+    <span class="c-kw">pilot</span> status <span class="c-op">=</span> buf.<span class="c-fn">status</span>()
+    <span class="c-kw">say</span> <span class="c-str">&quot;first byte <span class="c-interp">{first}</span>, status <span class="c-interp">{status}</span>&quot;</span>
+
+    <span class="c-kw">pilot</span> second <span class="c-op">=</span> buf.<span class="c-fn">read_byte</span>()
+    <span class="c-kw">pilot</span> after <span class="c-op">=</span> buf.<span class="c-fn">status</span>()
+    <span class="c-kw">say</span> <span class="c-str">&quot;second byte <span class="c-interp">{second}</span>, status <span class="c-interp">{after}</span>&quot;</span>
+
+    buf.<span class="c-fn">clear_status</span>()
+    <span class="c-kw">pilot</span> cleared <span class="c-op">=</span> buf.<span class="c-fn">status</span>()
+    <span class="c-kw">say</span> <span class="c-str">&quot;status after clear_status <span class="c-interp">{cleared}</span>&quot;</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>first byte 7, status 0
+second byte 0, status 1
+status after clear_status 0</code></pre>
+  </div>
+</figure>
+<p><code>status()</code> is 0 while everything has worked. Like the parse status, it stays set until <code>clear_status()</code> resets it, so you can read a whole record and look once. The <a href="stdlib.html#bytebuffer">standard library reference</a> lists the rest of its methods.</p>
+<p>The JSON parser in the standard library works the same way. <code>json_parse</code> does not stop the program on bad text, and <code>json_ok()</code> says whether the text was valid JSON:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_failure_json.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- The JSON parser records what went wrong instead of stopping.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> doc <span class="c-op">=</span> <span class="c-fn">json_parse</span>(<span class="c-str">&quot;{\&quot;fuel\&quot;: 75&quot;</span>)
+    <span class="c-kw">if</span> <span class="c-kw">not</span> <span class="c-fn">json_ok</span>() {
+        <span class="c-kw">pilot</span> reason <span class="c-op">=</span> <span class="c-fn">json_last_error</span>()
+        <span class="c-kw">pilot</span> at <span class="c-op">=</span> <span class="c-fn">json_error_pos</span>()
+        <span class="c-kw">say</span> <span class="c-str">&quot;bad JSON at byte <span class="c-interp">{at}</span>: <span class="c-interp">{reason}</span>&quot;</span>
+    }
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>bad JSON at byte 11: expected &#x27;}&#x27; but the input ended</code></pre>
+  </div>
+</figure>
+<p><code>json_last_error()</code> says what was wrong, and <code>json_error_pos()</code> says where, as a byte position in the text.</p>
+<h2 id="a-shape-that-says-whether-it-worked">A shape that says whether it worked<a class="anchor" href="#a-shape-that-says-whether-it-worked" aria-label="Link to this section">#</a></h2>
+<p>When a task has no spare value for a sentinel, or the caller needs to know <em>why</em> something failed, give back a shape that carries everything: whether it worked, the value, and the reason if it did not.</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_failure_outcome.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- A shape that carries a value and whether it worked.</span>
+<span class="c-kw">shape</span> <span class="c-type">Reading</span> {
+    good<span class="c-op">:</span> <span class="c-type">bool</span>
+    value<span class="c-op">:</span> <span class="c-type">int</span>
+    reason<span class="c-op">:</span> <span class="c-type">word</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">fuel_reading</span>(text<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">Reading</span> {
+    <span class="c-kw">pilot</span> amount <span class="c-op">=</span> text.<span class="c-fn">trim</span>().<span class="c-fn">parse_int</span>()
+    <span class="c-kw">if</span> <span class="c-fn">parse_status</span>() <span class="c-op">!=</span> <span class="c-num">0</span> {
+        <span class="c-fn">parse_clear_status</span>()
+        <span class="c-kw">give back</span> <span class="c-type">Reading</span> { good<span class="c-op">:</span> <span class="c-lit">false</span>, value<span class="c-op">:</span> <span class="c-num">0</span>, reason<span class="c-op">:</span> <span class="c-str">&quot;&#x27;<span class="c-interp">{text}</span>&#x27; is not a number&quot;</span> }
+    }
+    <span class="c-kw">if</span> amount <span class="c-op">&lt;</span> <span class="c-num">0</span> <span class="c-kw">or</span> amount <span class="c-op">&gt;</span> <span class="c-num">100</span> {
+        <span class="c-kw">give back</span> <span class="c-type">Reading</span> { good<span class="c-op">:</span> <span class="c-lit">false</span>, value<span class="c-op">:</span> <span class="c-num">0</span>, reason<span class="c-op">:</span> <span class="c-str">&quot;<span class="c-interp">{amount}</span> is outside 0 to 100&quot;</span> }
+    }
+    <span class="c-kw">give back</span> <span class="c-type">Reading</span> { good<span class="c-op">:</span> <span class="c-lit">true</span>, value<span class="c-op">:</span> amount, reason<span class="c-op">:</span> <span class="c-str">&quot;&quot;</span> }
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">for each</span> text <span class="c-kw">in</span> [<span class="c-str">&quot;75&quot;</span>, <span class="c-str">&quot;lots&quot;</span>, <span class="c-str">&quot;140&quot;</span>, <span class="c-str">&quot; 20 &quot;</span>] {
+        <span class="c-kw">pilot</span> reading <span class="c-op">=</span> <span class="c-fn">fuel_reading</span>(text)
+        <span class="c-kw">if</span> reading.good {
+            <span class="c-kw">say</span> <span class="c-str">&quot;fuel at <span class="c-interp">{reading.value}</span>&quot;</span>
+        } <span class="c-kw">else</span> {
+            <span class="c-kw">say</span> <span class="c-str">&quot;rejected: <span class="c-interp">{reading.reason}</span>&quot;</span>
+        }
+    }
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>fuel at 75
+rejected: &#x27;lots&#x27; is not a number
+rejected: 140 is outside 0 to 100
+fuel at 20</code></pre>
+  </div>
+</figure>
+<p><code>fuel_reading</code> checks two things, that the text is a number and that the number is in range, and gives a different reason for each. The caller looks at <code>good</code> before it touches <code>value</code>. A value from a failed reading is a placeholder and means nothing.</p>
+<p>This is the pattern the book recommends for your own tasks until <code>result</code> arrives. It is a <code>result</code> in all but name, so code written this way changes little when it moves to V4: <code>good</code>, <code>value</code> and <code>reason</code> become <code>ok(value)</code> and <code>err(reason)</code>.</p>
+<p>The field cannot be called <code>ok</code>. <code>ok</code> is a keyword in V3, kept for <code>check result</code>, and a keyword cannot name a field:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_ok_field.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- ok is a keyword, so it cannot name a field.</span>
+<span class="c-kw">shape</span> <span class="c-type">Reading</span> {
+    <span class="c-kw">ok</span><span class="c-op">:</span> <span class="c-type">bool</span>
+    value<span class="c-op">:</span> <span class="c-type">int</span>
+}
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> r <span class="c-op">=</span> <span class="c-type">Reading</span> { <span class="c-kw">ok</span><span class="c-op">:</span> <span class="c-lit">true</span>, value<span class="c-op">:</span> <span class="c-num">1</span> }
+    <span class="c-kw">say</span> r.value
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>error: expected an identifier for shape field name, found &#x27;ok&#x27;
+ --&gt; book_ok_field.fk:3:5
+  |
+3 |     ok: bool
+  |     ^ use an identifier here
+
+error: expected an identifier for shape constructor field, found &#x27;ok&#x27;
+ --&gt; book_ok_field.fk:7:25
+  |
+7 |     pilot r = Reading { ok: true, value: 1 }
+  |                         ^ use an identifier here</code></pre>
+  </div>
+</figure>
+<h2 id="reading-files-check-result">Reading files: <code>check result</code><a class="anchor" href="#reading-files-check-result" aria-label="Link to this section">#</a></h2>
+<p><code>fs::read</code> gives back a file&#x27;s contents, and stops the program with exit code 1 if it cannot open the file. Checking <code>fs::exists</code> first avoids that in most cases, but not all: a file can exist and still be unreadable. For the full answer, V3 has one form of <code>check result</code>, over the value of <code>fs::read_checked</code>:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_failure_files.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- `check result` tells a missing file from an empty one.</span>
+<span class="c-kw">task</span> <span class="c-fn">report</span>(path<span class="c-op">:</span> <span class="c-type">word</span>) {
+    <span class="c-kw">check</span> <span class="c-kw">result</span> fs<span class="c-op">::</span><span class="c-fn">read_checked</span>(path) {
+        <span class="c-kw">ok</span>(text) <span class="c-op">-&gt;</span> {
+            <span class="c-kw">pilot</span> size <span class="c-op">=</span> text.<span class="c-fn">length</span>()
+            <span class="c-kw">say</span> <span class="c-str">&quot;<span class="c-interp">{path}</span>: <span class="c-interp">{size}</span> bytes&quot;</span>
+        }
+        <span class="c-kw">err</span>(reason) <span class="c-op">-&gt;</span> {
+            <span class="c-kw">say</span> <span class="c-str">&quot;<span class="c-interp">{path}</span>: <span class="c-interp">{reason}</span>&quot;</span>
+        }
+    }
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    fs<span class="c-op">::</span><span class="c-fn">write</span>(<span class="c-str">&quot;empty.log&quot;</span>, <span class="c-str">&quot;&quot;</span>)
+    fs<span class="c-op">::</span><span class="c-fn">write</span>(<span class="c-str">&quot;sortie.log&quot;</span>, <span class="c-str">&quot;launch\n&quot;</span>)
+    <span class="c-fn">report</span>(<span class="c-str">&quot;sortie.log&quot;</span>)
+    <span class="c-fn">report</span>(<span class="c-str">&quot;empty.log&quot;</span>)
+    <span class="c-fn">report</span>(<span class="c-str">&quot;missing.log&quot;</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>sortie.log: 7 bytes
+empty.log: 0 bytes
+missing.log: cannot open file for reading</code></pre>
+  </div>
+</figure>
+<p><code>check result</code> takes a checked read and exactly two arms. The <code>ok(text)</code> arm runs when the file was read, with <code>text</code> holding its contents. The <code>err(reason)</code> arm runs when it was not, with <code>reason</code> saying why. The braces around each arm&#x27;s body are required. An empty file is a success with no text, which a missing file is not.</p>
+<p>That is the only thing <code>check result</code> accepts. It cannot check a value of any other kind:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_check_result_other.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- Only the value of fs::read_checked can be checked.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> n <span class="c-op">=</span> <span class="c-str">&quot;42&quot;</span>.<span class="c-fn">parse_int</span>()
+    <span class="c-kw">check</span> <span class="c-kw">result</span> n {
+        <span class="c-kw">ok</span>(v) <span class="c-op">-&gt;</span> { <span class="c-kw">say</span> v }
+        <span class="c-kw">err</span>(e) <span class="c-op">-&gt;</span> { <span class="c-kw">say</span> e }
+    }
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>type error: check result target must be a checked read result (line 4)
+ --&gt; book_check_result_other.fk:4:1
+4 |     check result n {
+  | ^</code></pre>
+  </div>
+</figure>
+<p>And a checked read has to be checked where it is made. You can keep it in a pilot for a moment and check that, but you cannot give it back or pass it on:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_checked_read_given_back.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- A checked read cannot leave the task it was made in.</span>
+<span class="c-kw">task</span> <span class="c-fn">load</span>(path<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">pilot</span> text <span class="c-op">=</span> fs<span class="c-op">::</span><span class="c-fn">read_checked</span>(path)
+    <span class="c-kw">give back</span> text
+}
+<span class="c-kw">task</span> <span class="c-fn">main</span>() { <span class="c-kw">say</span> <span class="c-fn">load</span>(<span class="c-str">&quot;a.txt&quot;</span>) }</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>type error: task &#x27;load&#x27; must give back word, got CheckedReadResult (line 4)
+ --&gt; book_checked_read_given_back.fk:4:1
+4 |     give back text
+  | ^</code></pre>
+  </div>
+</figure>
+<p>The usual shape of a program, then, is a task that does the <code>check result</code> and turns the outcome into one of the other patterns: a word and a sentinel, or a shape like <code>Reading</code>.</p>
+<h2 id="stopping-the-program">Stopping the program<a class="anchor" href="#stopping-the-program" aria-label="Link to this section">#</a></h2>
+<h3 id="processexit"><code>process::exit</code><a class="anchor" href="#processexit" aria-label="Link to this section">#</a></h3>
+<p><code>process::exit(code)</code> ends the program at once. The <em>exit code</em> is a number the program hands back to whatever started it, a shell or a script or a build tool. By convention 0 means success and anything else means failure.</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_failure_exit.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- Stop the whole program with an exit code the shell can see.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> <span class="c-num">12</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;checking fuel&quot;</span>
+    <span class="c-kw">if</span> fuel <span class="c-op">&lt;</span> <span class="c-num">20</span> {
+        <span class="c-kw">say</span> <span class="c-str">&quot;fuel too low to launch&quot;</span>
+        process<span class="c-op">::</span><span class="c-fn">exit</span>(<span class="c-num">3</span>)
+    }
+    <span class="c-kw">say</span> <span class="c-str">&quot;launching&quot;</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>checking fuel
+fuel too low to launch</code></pre>
+  </div>
+  <div class="ex-out">
+    <div class="ex-out-head">Exit code 3</div>
+  </div>
+</figure>
+<p>This program prints two lines and exits with code 3. In a shell, <code>echo $?</code> straight afterwards prints <code>3</code>. Use different codes for different failures when a script will act on them.</p>
+<p><code>process::exit</code> is for the expected kind of failure at the top of a program, in <code>main</code> or close to it: a missing argument, an input file that cannot be read. Deep inside a task it is usually the wrong tool, because it takes the decision away from every caller in between.</p>
+<h3 id="panic"><code>panic</code><a class="anchor" href="#panic" aria-label="Link to this section">#</a></h3>
+<p><code>panic(message)</code> is for mistakes. It prints <code>PANIC:</code> and the message to the error stream and ends the program with exit code 1:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_failure_panic.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- panic stops the program at once, for a mistake that should never happen.</span>
+<span class="c-kw">task</span> <span class="c-fn">slot_name</span>(slot<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">when</span> slot {
+        <span class="c-num">0</span> <span class="c-op">-&gt;</span> <span class="c-kw">give back</span> <span class="c-str">&quot;lead&quot;</span>
+        <span class="c-num">1</span> <span class="c-op">-&gt;</span> <span class="c-kw">give back</span> <span class="c-str">&quot;wing&quot;</span>
+        _ <span class="c-op">-&gt;</span> <span class="c-fn">panic</span>(<span class="c-str">&quot;no formation slot <span class="c-interp">{slot}</span>&quot;</span>)
+    }
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-fn">slot_name</span>(<span class="c-num">0</span>)
+    <span class="c-kw">say</span> <span class="c-fn">slot_name</span>(<span class="c-num">1</span>)
+    <span class="c-kw">say</span> <span class="c-fn">slot_name</span>(<span class="c-num">5</span>)
+    <span class="c-kw">say</span> <span class="c-str">&quot;never printed&quot;</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>lead
+wing</code></pre>
+  </div>
+  <div class="ex-out">
+    <div class="ex-out-head">Exit code 1</div>
+  </div>
+</figure>
+<p>The first two calls give back words. The third asks for slot 5, which does not exist, and the program stops: <code>never printed</code> is never printed. The panic message goes to the error stream, not to standard output, so the output of the program is the two lines <code>lead</code> and <code>wing</code>, and the terminal shows this after them:</p>
+<div class="codeblock"><pre class="code"><code>PANIC: no formation slot 5</code></pre></div>
+<p>Notice that <code>slot_name</code> has no <code>give back</code> after the <code>when</code>. The compiler knows that <code>panic</code> never comes back, so an arm that panics counts as an end to that path, as a <code>give back</code> would.</p>
+<p>The program also stops by itself for some mistakes. An index past the end of a list stops it with exit code 1, as Chapter 9 showed, and so does <code>fs::read</code> on a file it cannot open.</p>
+<h2 id="which-to-use">Which to use<a class="anchor" href="#which-to-use" aria-label="Link to this section">#</a></h2>
+<div class="tablewrap"><table><thead><tr><th>Situation</th><th>Use</th></tr></thead><tbody><tr><td>A search or lookup that may find nothing, with a spare value</td><td>a sentinel: <code>-1</code>, <code>&quot;&quot;</code></td></tr><tr><td>Text a person typed that should be a number</td><td><code>parse_int()</code> and <code>parse_status()</code></td></tr><tr><td>A file that may be missing or unreadable</td><td><code>check result</code> over <code>fs::read_checked</code></td></tr><tr><td>A task of your own that can fail for a reason worth telling</td><td>a shape with <code>good</code>, <code>value</code> and <code>reason</code></td></tr><tr><td>A failure <code>main</code> cannot get past</td><td><code>process::exit</code> with a non-zero code</td></tr><tr><td>A state that means the program has a bug</td><td><code>panic</code></td></tr></tbody></table></div>
+<p>In every case except the last two, the code that finds the problem tells its caller and lets the caller decide. That is the habit that matters, and it is the one <code>result</code> will make the compiler enforce.</p>
+<p>There is no <code>?</code> in V3 to pass a failure up automatically:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_question_mark.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- V3 has no ? operator.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> text <span class="c-op">=</span> fs<span class="c-op">::</span><span class="c-fn">read</span>(<span class="c-str">&quot;missing.txt&quot;</span>)<span class="c-op">?</span>
+    <span class="c-kw">say</span> text
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>error: unexpected &#x27;?&#x27; — this token cannot start an expression
+ --&gt; book_question_mark.fk:3:41
+  |
+3 |     pilot text = fs::read(&quot;missing.txt&quot;)?
+  |                                         ^</code></pre>
+  </div>
+</figure>
+<h2 id="in-v4">In V4<a class="anchor" href="#in-v4" aria-label="Link to this section">#</a></h2>
+<p>V4 has the real thing. A task can give back a <code>result&lt;int, word&gt;</code>, built with <code>ok(...)</code> or <code>err(...)</code>, and <code>?</code> after a call gives back the <code>err</code> to the caller at once, or unwraps the <code>ok</code>:</p>
+<figure class="example v4">
+  <figcaption>
+    <span class="ex-name">examples-v4/failure_result.fk</span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- V4 preview: a task can give back a result, and `?` passes an err up.</span>
+<span class="c-kw">task</span> <span class="c-fn">fuel_reading</span>(text<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-kw">result</span><span class="c-op">&lt;</span><span class="c-type">int</span>, <span class="c-type">word</span><span class="c-op">&gt;</span> {
+    <span class="c-kw">if</span> text <span class="c-op">==</span> <span class="c-str">&quot;75&quot;</span> { <span class="c-kw">give back</span> <span class="c-kw">ok</span>(<span class="c-num">75</span>) }
+    <span class="c-kw">give back</span> <span class="c-kw">err</span>(<span class="c-str">&quot;not a number&quot;</span>)
+}
+
+<span class="c-kw">task</span> <span class="c-fn">doubled</span>(text<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-kw">result</span><span class="c-op">&lt;</span><span class="c-type">int</span>, <span class="c-type">word</span><span class="c-op">&gt;</span> {
+    <span class="c-kw">pilot</span> amount <span class="c-op">=</span> <span class="c-fn">fuel_reading</span>(text)<span class="c-op">?</span>
+    <span class="c-kw">give back</span> <span class="c-kw">ok</span>(amount <span class="c-op">*</span> <span class="c-num">2</span>)
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">check</span> <span class="c-kw">result</span> <span class="c-fn">doubled</span>(<span class="c-str">&quot;75&quot;</span>) {
+        <span class="c-kw">ok</span>(v) <span class="c-op">-&gt;</span> <span class="c-kw">say</span> <span class="c-str">&quot;doubled <span class="c-interp">{v}</span>&quot;</span>
+        <span class="c-kw">err</span>(e) <span class="c-op">-&gt;</span> <span class="c-kw">say</span> <span class="c-str">&quot;failed: <span class="c-interp">{e}</span>&quot;</span>
+    }
+    <span class="c-kw">check</span> <span class="c-kw">result</span> <span class="c-fn">doubled</span>(<span class="c-str">&quot;lots&quot;</span>) {
+        <span class="c-kw">ok</span>(v) <span class="c-op">-&gt;</span> <span class="c-kw">say</span> <span class="c-str">&quot;doubled <span class="c-interp">{v}</span>&quot;</span>
+        <span class="c-kw">err</span>(e) <span class="c-op">-&gt;</span> <span class="c-kw">say</span> <span class="c-str">&quot;failed: <span class="c-interp">{e}</span>&quot;</span>
+    }
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>doubled 150
+failed: not a number</code></pre>
+  </div>
+</figure>
+<p><code>check result</code> works on any result, not only a file read. <code>maybe&lt;T&gt;</code> holds a value or <code>nobody</code>, <code>or else</code> supplies a fallback, and <code>check</code> takes a maybe apart with a <code>got</code> arm and a <code>nobody</code> arm:</p>
+<figure class="example v4">
+  <figcaption>
+    <span class="ex-name">examples-v4/failure_maybe.fk</span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- V4 preview: maybe&lt;T&gt; for a value that may be missing.</span>
+<span class="c-kw">task</span> <span class="c-fn">find_slot</span>(wanted<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> maybe<span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> {
+    <span class="c-kw">if</span> wanted <span class="c-op">==</span> <span class="c-str">&quot;Black-6&quot;</span> { <span class="c-kw">give back</span> <span class="c-kw">some</span>(<span class="c-num">2</span>) }
+    <span class="c-kw">give back</span> <span class="c-kw">nobody</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> slot <span class="c-op">=</span> <span class="c-fn">find_slot</span>(<span class="c-str">&quot;Storm-3&quot;</span>) <span class="c-kw">or else</span> <span class="c-op">-</span><span class="c-num">1</span>
+    <span class="c-kw">say</span> slot
+    <span class="c-kw">check</span> <span class="c-fn">find_slot</span>(<span class="c-str">&quot;Black-6&quot;</span>) {
+        <span class="c-kw">got</span> s <span class="c-op">-&gt;</span> <span class="c-kw">say</span> <span class="c-str">&quot;slot <span class="c-interp">{s}</span>&quot;</span>
+        <span class="c-kw">nobody</span> <span class="c-op">-&gt;</span> <span class="c-kw">say</span> <span class="c-str">&quot;not found&quot;</span>
+    }
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>-1
+slot 2</code></pre>
+  </div>
+</figure>
+<p>Note that the <code>got</code> arm is written <code>got s</code>, without parentheses, where the <code>ok</code> and <code>err</code> arms of <code>check result</code> take them. Chapter 33 covers <code>maybe</code> and <code>result</code> in full.</p>
+<h2 id="planned">Planned<a class="anchor" href="#planned" aria-label="Link to this section">#</a></h2>
+<div class="callout planned"><div class="callout-title">Planned</div><p>The specification makes <code>maybe&lt;T&gt;</code> and <code>result&lt;T, E&gt;</code> the way every fallible task reports failure, with <code>?</code> and <code>or else</code> to pass failures on or replace them. V3 has only <code>check result</code> over <code>fs::read_checked</code>. V4 has <code>maybe</code>, <code>result</code>, <code>?</code>, <code>or else</code> and <code>check</code> already.</p></div>
+<h2 id="summary">Summary<a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
+<p>V3 handles expected failures by telling the caller: a sentinel such as <code>-1</code> or <code>&quot;&quot;</code>, the sticky <code>parse_status()</code> after <code>parse_int()</code>, a <code>status()</code> kept on a <code>ByteBuffer</code>, <code>json_ok()</code> after <code>json_parse</code>, or a shape you write yourself that carries whether it worked, a value and a reason. <code>ok</code> is a keyword, so that field needs another name. <code>check result</code> over <code>fs::read_checked</code> tells a missing file from an empty one, with an <code>ok(text)</code> arm and an <code>err(reason)</code> arm, and works on nothing else.</p>
+<p><code>process::exit(code)</code> ends the program with an exit code, for failures <code>main</code> cannot get past. <code>panic(message)</code> ends it with exit code 1 and a message on the error stream, for mistakes. The compiler knows a panic ends its path.</p>
+<p><a href="book-program-structure.html">Chapter 15</a> splits a program across several files.</p>
+    </article>
+    <footer class="pagefoot">
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
+      126/126 examples match their reviewed expected output. Illustrative snippets
+      are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 60/60 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+    </footer>
+  </main>
+  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#two-kinds-of-failure">Two kinds of failure</a></li><li><a href="#sentinels">Sentinels</a></li><li><a href="#checked-parsing">Checked parsing</a></li><li><a href="#values-that-record-their-failures">Values that record their failures</a></li><li><a href="#a-shape-that-says-whether-it-worked">A shape that says whether it worked</a></li><li><a href="#reading-files-check-result">Reading files: <code>check result</code></a></li><li><a href="#stopping-the-program">Stopping the program</a></li><li><a href="#which-to-use">Which to use</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

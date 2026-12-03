@@ -1,0 +1,10 @@
+[project]
+name = "squadron"
+version = "0.1.0"
+kind = "app"
+entry = "src/main.fk"
+
+[modules]
+roster = "src/roster.fk"
+
+[dependencies]

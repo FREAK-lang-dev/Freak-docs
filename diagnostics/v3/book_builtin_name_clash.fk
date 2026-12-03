@@ -1,0 +1,7 @@
+task word_from_int(n: int) -> word {
+    give back "a number"
+}
+
+task main() {
+    say word_from_int(4)
+}

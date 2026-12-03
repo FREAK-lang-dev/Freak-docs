@@ -29,6 +29,12 @@
 <li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
 <li><a href="book-tasks.html">4 · Tasks</a></li>
 <li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -167,7 +173,7 @@ Sumika</code></pre>
   </div>
 </figure>
 <p>Rules worth pinning down:</p>
-<ul><li>**<code>[a, b, c]</code> infers <code>List&lt;T&gt;</code>** from its elements, all of which must share one type. Numbers stay numbers; no conversion to <code>word</code> is needed.</li><li>**<code>.length()</code> is a method**, not a field. <code>list.length</code> reports <em>&quot;non-shape value has no fields&quot;</em>.</li><li>**A <code>fixed</code> or <code>grounded</code> list cannot be changed.** Indexed assignment or a mutating method on one reports <em>&quot;fixed pilot cannot be modified&quot;</em>. A plain <code>pilot</code> list can be changed.</li><li>**<code>List::filled(value, count)</code>** builds a pre-populated list and takes its element type from <code>value</code>.</li><li>Indexing a shape element chains: <code>contacts[0].tag</code>.</li></ul>
+<ul><li><strong><code>[a, b, c]</code> infers <code>List&lt;T&gt;</code></strong> from its elements, all of which must share one type. Numbers stay numbers; no conversion to <code>word</code> is needed.</li><li><strong><code>.length()</code> is a method</strong>, not a field. <code>list.length</code> reports <em>&quot;non-shape value has no fields&quot;</em>.</li><li><strong>A <code>fixed</code> or <code>grounded</code> list cannot be changed.</strong> Indexed assignment or a mutating method on one reports <em>&quot;fixed pilot cannot be modified&quot;</em>. A plain <code>pilot</code> list can be changed.</li><li><strong><code>List::filled(value, count)</code></strong> builds a pre-populated list and takes its element type from <code>value</code>.</li><li>Indexing a shape element chains: <code>contacts[0].tag</code>.</li></ul>
 <h3 id="growing-a-list">Growing a list<a class="anchor" href="#growing-a-list" aria-label="Link to this section">#</a></h3>
 <p>As of <strong>v0.14.2</strong> lists grow. This is the biggest change to the type since it was introduced, and it removes most reasons to reach for the legacy handle.</p>
 <div class="tablewrap"><table><thead><tr><th>Method</th><th>Signature</th><th>Notes</th></tr></thead><tbody><tr><td><code>.push(value)</code></td><td><code>T -&gt; void</code></td><td>Append</td></tr><tr><td><code>.pop()</code></td><td><code>-&gt; T</code></td><td>Remove and return the last element</td></tr><tr><td><code>.length()</code></td><td><code>-&gt; int</code></td><td></td></tr><tr><td><code>.capacity()</code></td><td><code>-&gt; int</code></td><td>Allocated slots; starts at 8 and doubles</td></tr><tr><td><code>.reserve(n)</code></td><td><code>int -&gt; void</code></td><td>Grow the capacity up front</td></tr><tr><td><code>.clear()</code></td><td><code>-&gt; void</code></td><td>Length to zero, capacity kept</td></tr></tbody></table></div>
@@ -179,7 +185,7 @@ xs.<span class="c-fn">push</span>(<span class="c-num">20</span>)
 <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(xs.<span class="c-fn">length</span>())  <span class="c-com">-- 1</span></code></pre></div>
 <p>Constructors: <code>List::new()</code>, <code>List::with_capacity(n)</code>, <code>List::filled(v, n)</code>, or a literal.</p>
 <p>Mutating methods work on any list that is not <code>fixed</code> or <code>grounded</code>.</p>
-<p>Still missing: <code>insert</code>, <code>remove</code> and any iterator. Sorting a list goes through <code>list_sort_int</code> / <code>list_sort_word</code> from <a href="#stdalgorithmfk-helpers">std/algorithm.fk</a>, which return a sorted copy.</p>
+<p>Still missing: <code>insert</code>, <code>remove</code> and any iterator. Sorting a list goes through <code>list_sort_int</code> / <code>list_sort_word</code> from <a href="#stdalgorithmfk-helpers">std/algorithm.fk</a>. In 0.16.0 they sort the list you pass <strong>in place</strong> and give back that same list, not a copy.</p>
 <h3 id="searching-joining-and-comparing">Searching, joining and comparing<a class="anchor" href="#searching-joining-and-comparing" aria-label="Link to this section">#</a></h3>
 <p>Since 0.16.0 a list of <code>int</code>, <code>num</code>, <code>bool</code> or <code>word</code> has <code>.contains(x)</code> and <code>.join(sep)</code>, <code>word.split(sep)</code> gives back a <code>List&lt;word&gt;</code>, and <code>==</code> on two lists compares their contents. All of it works on both backends.</p>
 <figure class="example">
@@ -341,8 +347,8 @@ true</code></pre>
 }</code></pre></div>
 <p><code>repeat N times</code> evaluates its count once, so growing the collection inside the loop will not extend the iteration.</p>
 <h2 id="stdalgorithmfk-helpers">std/algorithm.fk helpers<a class="anchor" href="#stdalgorithmfk-helpers" aria-label="Link to this section">#</a></h2>
-<p>Plain FREAK source, linked by <code>freak build</code> and <code>freak run</code> (not <code>freak check</code>). Every <code>array_*</code> helper takes a **legacy <code>int</code> handle**; the <code>list_sort_*</code> helpers take a <code>List</code>.</p>
-<div class="tablewrap"><table><thead><tr><th>Task</th><th>Signature</th><th>Notes</th></tr></thead><tbody><tr><td><code>array_sort_int(h)</code></td><td><code>int -&gt; void</code></td><td>In place, numeric order. A stable merge sort since 0.16.0</td></tr><tr><td><code>array_sort_word(h)</code></td><td><code>int -&gt; void</code></td><td>In place, byte order. Works since 0.16.0</td></tr><tr><td><code>list_sort_int(xs)</code> / <code>list_sort_word(xs)</code></td><td><code>List&lt;T&gt; -&gt; List&lt;T&gt;</code></td><td>Sorted copy. Since 0.16.0</td></tr><tr><td><code>array_binary_search_int(h, target)</code></td><td><code>int, int -&gt; int</code></td><td>Index or <code>-1</code>; needs a sorted array</td></tr><tr><td><code>array_reverse(h)</code></td><td><code>int -&gt; void</code></td><td>In place</td></tr><tr><td><code>array_find(h, target)</code></td><td><code>int, word -&gt; int</code></td><td>Index or <code>-1</code></td></tr><tr><td><code>array_contains(h, target)</code></td><td><code>int, word -&gt; bool</code></td><td></td></tr><tr><td><code>array_count(h, target)</code></td><td><code>int, word -&gt; int</code></td><td></td></tr><tr><td><code>array_copy(h)</code></td><td><code>int -&gt; int</code></td><td>New handle, shallow copy</td></tr><tr><td><code>array_join(h, sep)</code></td><td><code>int, word -&gt; word</code></td><td></td></tr><tr><td><code>array_sum_int(h)</code></td><td><code>int -&gt; int</code></td><td></td></tr><tr><td><code>array_max_int(h)</code> / <code>array_min_int(h)</code></td><td><code>int -&gt; int</code></td><td></td></tr></tbody></table></div>
+<p>Plain FREAK source, linked by <code>freak build</code> and <code>freak run</code> (not <code>freak check</code>). Every <code>array_*</code> helper takes a <strong>legacy <code>int</code> handle</strong>; the <code>list_sort_*</code> helpers take a <code>List</code>.</p>
+<div class="tablewrap"><table><thead><tr><th>Task</th><th>Signature</th><th>Notes</th></tr></thead><tbody><tr><td><code>array_sort_int(h)</code></td><td><code>int -&gt; void</code></td><td>In place, numeric order. A stable merge sort since 0.16.0</td></tr><tr><td><code>array_sort_word(h)</code></td><td><code>int -&gt; void</code></td><td>In place, byte order. Works since 0.16.0</td></tr><tr><td><code>list_sort_int(xs)</code> / <code>list_sort_word(xs)</code></td><td><code>List&lt;T&gt; -&gt; List&lt;T&gt;</code></td><td>Sorts in place and gives back the same list. Since 0.16.0</td></tr><tr><td><code>array_binary_search_int(h, target)</code></td><td><code>int, int -&gt; int</code></td><td>Index or <code>-1</code>; needs a sorted array</td></tr><tr><td><code>array_reverse(h)</code></td><td><code>int -&gt; void</code></td><td>In place</td></tr><tr><td><code>array_find(h, target)</code></td><td><code>int, word -&gt; int</code></td><td>Index or <code>-1</code></td></tr><tr><td><code>array_contains(h, target)</code></td><td><code>int, word -&gt; bool</code></td><td></td></tr><tr><td><code>array_count(h, target)</code></td><td><code>int, word -&gt; int</code></td><td></td></tr><tr><td><code>array_copy(h)</code></td><td><code>int -&gt; int</code></td><td>New handle, shallow copy</td></tr><tr><td><code>array_join(h, sep)</code></td><td><code>int, word -&gt; word</code></td><td></td></tr><tr><td><code>array_sum_int(h)</code></td><td><code>int -&gt; int</code></td><td></td></tr><tr><td><code>array_max_int(h)</code> / <code>array_min_int(h)</code></td><td><code>int -&gt; int</code></td><td></td></tr></tbody></table></div>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/algorithm_sorting.fk</span>
@@ -368,7 +374,7 @@ Kasumi, Marimo, Yuuko
 1 2 3</code></pre>
   </div>
 </figure>
-<div class="callout warn"><div class="callout-title">Careful</div><p>**<code>array_unique(h)</code> is broken**, re-confirmed against the compiler that verified this site: it returns <code>0</code> and leaves the array empty. Remove duplicates yourself after sorting, by comparing each element with the one before it. <code>array_sort_word</code> segfaulted up to 0.15.x; 0.16.0 rewrote it in FREAK and it sorts correctly now.</p></div>
+<div class="callout warn"><div class="callout-title">Careful</div><p><strong><code>array_unique(h)</code> is broken</strong>, re-confirmed against the compiler that verified this site: it returns <code>0</code> and leaves the array empty. Remove duplicates yourself after sorting, by comparing each element with the one before it. <code>array_sort_word</code> segfaulted up to 0.15.x; 0.16.0 rewrote it in FREAK and it sorts correctly now.</p></div>
 <h2 id="memory">Memory<a class="anchor" href="#memory" aria-label="Link to this section">#</a></h2>
 <p><code>array_release(h)</code> frees a legacy array. V3 has no garbage collector and no automatic drop, so a long-running program that allocates in a loop must release. Do not use a handle after releasing it, and do not release twice.</p>
 <p><code>List&lt;T&gt;</code> values have no explicit release call.</p>
@@ -392,9 +398,9 @@ Kasumi, Marimo, Yuuko
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      88/88 examples match their reviewed expected output. Illustrative snippets
+      126/126 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 60/60 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#the-list-type">The List type</a></li><li><a href="#the-legacy-handle">The legacy handle</a></li><li><a href="#mixing-the-two">Mixing the two</a></li><li><a href="#iterating">Iterating</a></li><li><a href="#stdalgorithmfk-helpers">std/algorithm.fk helpers</a></li><li><a href="#memory">Memory</a></li><li><a href="#passing-collections-to-tasks">Passing collections to tasks</a></li><li><a href="#maps-and-sets">Maps and sets</a></li></ul></aside>

@@ -1,0 +1,8 @@
+-- V4 preview: one file at a time, and no launch yet.
+launch task low(amount: int) -> bool {
+    give back amount < 20
+}
+
+task main() {
+    say low(12)
+}

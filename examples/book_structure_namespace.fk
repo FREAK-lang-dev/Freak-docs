@@ -1,0 +1,21 @@
+-- One file, one namespace: your tasks and the standard library's tasks
+-- are all reachable by name, with no imports.
+task roster_line(callsign: word, fuel: int) -> word {
+    pilot padded = string_pad_right(callsign, 12, ".")
+    give back "{padded} {fuel}"
+}
+
+task roster_total(fuel: List<int>) -> int {
+    pilot mut total = 0
+    for each amount in fuel {
+        total += amount
+    }
+    give back total
+}
+
+task main() {
+    say roster_line("Valkyrie-1", 75)
+    say roster_line("Black-6", 40)
+    say roster_total([75, 40])
+    say string_reverse("Black-6")
+}

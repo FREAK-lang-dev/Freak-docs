@@ -1,4 +1,4 @@
--- At this snapshot every pilot can be reassigned; `mut` is not accepted yet.
+-- A plain pilot can be reassigned in V4, as in V3; `fixed pilot` cannot.
 task main() -> int {
     pilot fuel = 50
     fuel = 75

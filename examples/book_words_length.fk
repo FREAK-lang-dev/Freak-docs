@@ -1,0 +1,10 @@
+-- length() counts bytes. Most letters outside ASCII take two or more.
+task main() {
+    pilot plain = "Valkyrie"
+    pilot accented = "Café"
+    say plain.length()
+    say accented.length()
+    say string_char_count(accented)
+    say plain[0]
+    say plain.char_at(4)
+}

@@ -236,20 +236,17 @@ if it has any. You cannot pipe into a method.
 ## In V4
 
 Tasks are the part of the language where V4 is closest to V3. Declaration,
-calls, `give back`, recursion and calling a task declared later all work at
-the pinned commit.
+calls, `give back`, recursion and calling a task declared later all work:
 
 {{v4:recursion}}
 
 {{v4:declared_later}}
 
-There is one condition, which Chapter 1 met in `main`. Every task has to
-declare what it gives back. A task with no arrow, V3's way of writing a task
-that gives nothing back, does not build:
+A task with no arrow gives nothing back, as in V3:
 
 {{v4:task_without_type}}
 
-Written with `-> void`, the same program builds and runs:
+Writing `-> void` says the same thing explicitly:
 
 {{v4:task_void}}
 
@@ -261,9 +258,6 @@ back. It words its findings differently:
 {{v4:wrong_arg_count}}
 
 {{v4:wrong_arg_type}}
-
-The argument check is looser than V3's in one respect. Chapter 3 showed this
-commit accepting a num for an int parameter and dropping the fraction.
 
 V4 has two things V3 lacks. A call may name its arguments, and then their
 order is free:
@@ -278,20 +272,15 @@ of braces and `give back`:
 
 {{v4:arrow_task}}
 
-V4 is also missing one thing V3 has:
+The pipe works as it does in V3:
 
-{{v4:pipe_ignored}}
-
-> [!warn]
-> This is a wrong answer, not an error. At the pinned commit V4 reads the pipe
-> operators and then leaves them out of the program it builds, so the result
-> is the value on the far left. Do not use `|>` with this V4 commit.
+{{v4:pipe}}
 
 ## Planned
 
 > [!planned]
 > The specification writes the arrow form without a return type, leaving it to
-> be inferred: `task square(x: num) => x * x`. The pinned V4 commit builds the
+> be inferred: `task square(x: num) => x * x`. The V4 preview builds the
 > arrow form only when the type is written out. The specification also allows
 > a body with no braces at all, ended by the word `done`, and neither compiler
 > builds that.

@@ -1,0 +1,4 @@
+-- FREAK words cannot hold a zero byte.
+task main() {
+    say "bad\x00byte"
+}

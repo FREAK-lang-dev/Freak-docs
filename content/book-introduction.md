@@ -39,13 +39,16 @@ says something works, it means it works in V3.
 project name is Maverick. It is a new design. V3 compiles a program from start
 to finish in one go. V4 is built from separate stages that each record what
 they learned, so that an editor can ask questions about your code while you
-type. V4 has no release yet. It already compiles and runs small programs, and
-it already differs from V3 in ways you will meet in the first chapter.
+type. V4 has no release of its own yet, but since 0.16.0 every V3 release
+carries a preview of it, which you run as `freak v4`. V4 already compiles
+itself and runs real programs, and it already differs from V3 in ways you will
+meet in the first chapter.
 
 **The specification** is a document in the compiler repository,
 `freak-full-bible.md`, which everyone calls the bible. It describes the whole
 language as it is meant to be. Neither compiler implements all of it. V3
-implements a small core. V4 understands much more of it than it can run yet.
+implements a core. V4 implements much more, and cannot yet load packages or do
+most of what V3's standard library does.
 
 > [!note]
 > Releases 0.13 to 0.15 of the V3 compiler printed the name Maverick too.
@@ -85,18 +88,20 @@ Now and then you will see a short fragment of code with a line above it saying
 shape or name a piece of syntax. They are not claims that a complete program
 runs.
 
-### "In V4" sections are one commit of V4
+### "In V4" sections are one build of V4
 
-V4 changes quickly. A sentence about it is only true of the commit it was
-checked against, so the book pins exactly one and says which. Each chapter
-keeps what it has to say about V4 together, under a heading *In V4* near its
-end. A V4 listing carries the pinned commit in its badge:
+V4 changes quickly. A sentence about it is only true of the build it was
+checked against, so the book pins exactly one: the V4 preview that ships inside
+the V3 release this book is checked with, which you run as `freak v4`. Each
+chapter keeps what it has to say about V4 together, under a heading *In V4*
+near its end. A V4 listing carries the commit that preview was built from in
+its badge:
 
 {{v4:hello}}
 
 When V4 rejects a program, the listing shows the diagnostic V4 printed. When V4
 has not caught up with V3 yet, the section says so plainly. Read every V4
-statement as "at this commit", never as "in the finished V4".
+statement as "in this preview", never as "in the finished V4".
 
 > [!maverick]
 > Now and then a V4 difference is worth a mention in the middle of a chapter.

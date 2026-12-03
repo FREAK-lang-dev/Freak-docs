@@ -1,0 +1,8 @@
+-- V3 cannot nest lists. V4 can.
+task main() -> int {
+    pilot grid = [[1, 2], [3, 4, 5]]
+    say grid.length()
+    say grid[1].length()
+    say grid[1][2]
+    give back 0
+}

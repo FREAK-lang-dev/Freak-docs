@@ -1,0 +1,18 @@
+use self::fuel::{Tank, full_tank}
+use self::radio::{describe as radio_line, status}
+
+task describe(slot: int) -> word {
+    give back "slot {slot}"
+}
+
+task main() {
+    pilot tank = full_tank()
+    say tank.describe()
+
+    pilot reserve = Tank { amount: 15 }
+    say reserve.describe()
+
+    say radio_line("Valkyrie-1")
+    say status("Valkyrie-1", reserve.amount)
+    say describe(2)
+}

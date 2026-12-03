@@ -1,0 +1,18 @@
+-- parse_int() is checked: parse_status() says whether it worked.
+task main() {
+    say "42".parse_int()
+    say parse_status()
+
+    say "4two".parse_int()
+    say parse_status()
+
+    -- The status is sticky: a good parse does not clear it.
+    say "7".parse_int()
+    say parse_status()
+    parse_clear_status()
+    say parse_status()
+
+    -- to_int() is not checked. It reads a leading number and stops.
+    say "12abc".to_int()
+    say "abc".to_int()
+}

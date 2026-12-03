@@ -1,0 +1,9 @@
+-- The JSON parser records what went wrong instead of stopping.
+task main() {
+    pilot doc = json_parse("{\"fuel\": 75")
+    if not json_ok() {
+        pilot reason = json_last_error()
+        pilot at = json_error_pos()
+        say "bad JSON at byte {at}: {reason}"
+    }
+}

@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lists &middot; FREAK V3</title>
+<meta name="description" content="Keep any number of values of one type in order, grow and shrink the collection, and walk through it.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <div class="searchbox">
+    <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav">
+<div class="nav-group"><div class="nav-group-title">The Freak Book</div><ul>
+<li><a href="book.html">Contents</a></li>
+<li><a href="book-introduction.html">Introduction</a></li>
+<li><a href="book-getting-started.html">1 · Getting started</a></li>
+<li><a href="book-guessing-game.html">2 · A guessing game</a></li>
+<li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
+<li><a href="book-tasks.html">4 · Tasks</a></li>
+<li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html" class="active">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Start here</div><ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="cli.html">Compiler CLI</a></li>
+<li><a href="hangar.html">Hangar & packages</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Tutorials</div><ul>
+<li><a href="tutorial-first-program.html">1 · Your first program</a></li>
+<li><a href="tutorial-cli-tool.html">2 · A command-line tool</a></li>
+<li><a href="tutorial-data.html">3 · Modelling data</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Language</div><ul>
+<li><a href="language-basics.html">Bindings & types</a></li>
+<li><a href="tasks.html">Tasks</a></li>
+<li><a href="control-flow.html">Control flow</a></li>
+<li><a href="operators.html">Operators</a></li>
+<li><a href="words.html">Words & interpolation</a></li>
+<li><a href="shapes.html">Shapes & impl</a></li>
+<li><a href="arrays.html">Lists & arrays</a></li>
+<li><a href="console.html">Coloured output</a></li>
+<li><a href="anime-layer.html">Anime layer</a></li>
+<li><a href="ffi.html">extern & FFI</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Reference</div><ul>
+<li><a href="stdlib.html">Standard library</a></li>
+<li><a href="grammar.html">Grammar</a></li>
+<li><a href="conformance.html">Bible vs V3</a></li>
+<li><a href="not-in-v3.html">Not in V3</a></li>
+<li><a href="examples.html">Verified examples</a></li>
+</ul></div>
+</nav></aside>
+  <main id="main">
+    <article class="prose">
+<h1 id="lists">Lists<a class="anchor" href="#lists" aria-label="Link to this section">#</a></h1>
+<p class="lede">Keep any number of values of one type in order, grow and shrink the collection, and walk through it.</p>
+<p>A shape holds a fixed set of named values. A <em>list</em> holds any number of values of the same type, in order, and can grow and shrink while the program runs. It is FREAK&#x27;s everyday collection, what other languages call an array, a vector or a slice. This chapter covers:</p>
+<ul><li>writing a list, reading and changing its elements</li><li><code>push</code>, <code>pop</code>, <code>length</code>, and walking a list with <code>for each</code></li><li>the other ways to make a list, and its capacity</li><li>searching, joining, comparing and sorting</li><li>lists of shapes</li><li>lists are handles, like shapes</li><li>what a list cannot hold</li><li>the older array handles you will meet in existing code</li></ul>
+<h2 id="a-first-list">A first list<a class="anchor" href="#a-first-list" aria-label="Link to this section">#</a></h2>
+<p>A list literal is values in square brackets, separated by commas:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_lists_basics.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> [<span class="c-num">40</span>, <span class="c-num">75</span>, <span class="c-num">20</span>]
+    <span class="c-kw">say</span> fuel.<span class="c-fn">length</span>()
+    <span class="c-kw">say</span> fuel[<span class="c-num">0</span>]
+
+    fuel[<span class="c-num">2</span>] <span class="c-op">=</span> <span class="c-num">25</span>
+    fuel.<span class="c-fn">push</span>(<span class="c-num">90</span>)
+    <span class="c-kw">say</span> fuel.<span class="c-fn">length</span>()
+    <span class="c-kw">say</span> fuel.<span class="c-fn">pop</span>()
+
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> total <span class="c-op">=</span> <span class="c-num">0</span>
+    <span class="c-kw">for each</span> amount <span class="c-kw">in</span> fuel {
+        total <span class="c-op">+=</span> amount
+    }
+    <span class="c-kw">say</span> <span class="c-str">&quot;total fuel: <span class="c-interp">{total}</span>&quot;</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>3
+40
+4
+90
+total fuel: 140</code></pre>
+  </div>
+</figure>
+<p><code>[40, 75, 20]</code> is a <code>List&lt;int&gt;</code>: a list whose elements are ints. The type in angle brackets is the <em>element type</em>, and the compiler works it out from the values, as it does for a pilot.</p>
+<ul><li><code>fuel.length()</code> is the number of elements.</li><li><code>fuel[0]</code> is the first element. Positions, called <em>indexes</em>, count from 0, so the last element of a list of three is <code>fuel[2]</code>.</li><li><code>fuel[2] = 25</code> replaces an element.</li><li><code>fuel.push(90)</code> adds an element at the end, and <code>fuel.pop()</code> removes the last one and gives it back.</li><li><code>for each amount in fuel</code> runs its block once per element, in order, with <code>amount</code> holding the element. Chapter 5 introduced it.</li></ul>
+<p><code>fuel</code> is a plain <code>pilot</code>. Changing the elements of a list, or pushing and popping, does not give the pilot a different list, so it does not need <code>mut</code>, in the same way that changing a shape&#x27;s fields did not in Chapter 8.</p>
+<h3 id="every-element-has-one-type">Every element has one type<a class="anchor" href="#every-element-has-one-type" aria-label="Link to this section">#</a></h3>
+<p>All the elements of a list have the element type. A list that mixes types does not build:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_list_mixed.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> [<span class="c-num">40</span>, <span class="c-str">&quot;full&quot;</span>, <span class="c-num">20</span>]
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>type error: list element expects int, got word (line 2)
+ --&gt; book_list_mixed.fk:2:1
+2 |     pilot fuel = [40, &quot;full&quot;, 20]
+  | ^</code></pre>
+  </div>
+</figure>
+<h3 id="indexes-are-checked-when-the-program-runs">Indexes are checked when the program runs<a class="anchor" href="#indexes-are-checked-when-the-program-runs" aria-label="Link to this section">#</a></h3>
+<p>An index past the end stops the program. <code>fuel[3]</code> on a list of three, or <code>pop()</code> on an empty list, prints a message like this to the error stream and ends the program with exit code 1:</p>
+<div class="codeblock"><pre class="code"><code>FREAK: array index 3 out of bounds (len 3)</code></pre></div>
+<p>The compiler cannot catch these, because the length of a list is only known while the program runs. Check <code>length()</code> before an index you are not sure of.</p>
+<h2 id="making-lists">Making lists<a class="anchor" href="#making-lists" aria-label="Link to this section">#</a></h2>
+<p>A literal is the common way, but not the only one:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_lists_build.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-com">-- An empty list needs its element type written down.</span>
+    <span class="c-kw">pilot</span> names<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">word</span><span class="c-op">&gt;</span> <span class="c-op">=</span> <span class="c-type">List</span><span class="c-op">::</span><span class="c-fn">new</span>()
+    names.<span class="c-fn">push</span>(<span class="c-str">&quot;Hayase&quot;</span>)
+    names.<span class="c-fn">push</span>(<span class="c-str">&quot;Kagami&quot;</span>)
+    <span class="c-kw">say</span> names.<span class="c-fn">length</span>()
+
+    <span class="c-com">-- n copies of one value.</span>
+    <span class="c-kw">pilot</span> scores <span class="c-op">=</span> <span class="c-type">List</span><span class="c-op">::</span><span class="c-fn">filled</span>(<span class="c-num">0</span>, <span class="c-num">4</span>)
+    <span class="c-kw">say</span> scores.<span class="c-fn">join</span>(<span class="c-str">&quot; &quot;</span>)
+
+    <span class="c-com">-- Room for 100 elements, and still no elements.</span>
+    <span class="c-kw">pilot</span> readings<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> <span class="c-op">=</span> <span class="c-type">List</span><span class="c-op">::</span><span class="c-fn">with_capacity</span>(<span class="c-num">100</span>)
+    <span class="c-kw">say</span> readings.<span class="c-fn">capacity</span>()
+    <span class="c-kw">say</span> readings.<span class="c-fn">length</span>()
+
+    names.<span class="c-fn">clear</span>()
+    <span class="c-kw">say</span> names.<span class="c-fn">length</span>()
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>2
+0 0 0 0
+100
+0
+0</code></pre>
+  </div>
+</figure>
+<div class="tablewrap"><table><thead><tr><th>Expression</th><th>Gives</th></tr></thead><tbody><tr><td><code>[a, b, c]</code></td><td>a list of these elements</td></tr><tr><td><code>List::new()</code></td><td>an empty list; write the type on the pilot, <code>pilot names: List&lt;word&gt; = ...</code></td></tr><tr><td><code>List::filled(value, n)</code></td><td><code>n</code> copies of <code>value</code></td></tr><tr><td><code>List::with_capacity(n)</code></td><td>an empty list with room for <code>n</code> elements</td></tr></tbody></table></div>
+<p>An empty list gives the compiler no elements to work out a type from, so you write the type down: <code>List&lt;word&gt;</code>, <code>List&lt;int&gt;</code>, <code>List&lt;Contact&gt;</code>.</p>
+<p>The <em>capacity</em> of a list is how many elements it has room for before it has to find a bigger block of memory. It grows by itself as you push, so you never have to manage it. When you know you are about to push thousands of elements, <code>List::with_capacity(n)</code> or <code>reserve(n)</code> gets the room in one step. <code>clear()</code> removes every element and keeps the room.</p>
+<div class="tablewrap"><table><thead><tr><th>Method</th><th>Does</th></tr></thead><tbody><tr><td><code>length()</code></td><td>the number of elements</td></tr><tr><td><code>push(x)</code></td><td>adds <code>x</code> at the end</td></tr><tr><td><code>pop()</code></td><td>removes the last element and gives it back</td></tr><tr><td><code>clear()</code></td><td>removes every element</td></tr><tr><td><code>capacity()</code></td><td>the room the list has</td></tr><tr><td><code>reserve(n)</code></td><td>makes room for at least <code>n</code> elements</td></tr><tr><td><code>contains(x)</code></td><td><code>true</code> if an element equals <code>x</code></td></tr><tr><td><code>join(separator)</code></td><td>the elements as one word, separator between them</td></tr></tbody></table></div>
+<h2 id="searching-joining-and-comparing">Searching, joining and comparing<a class="anchor" href="#searching-joining-and-comparing" aria-label="Link to this section">#</a></h2>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_lists_search.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> squad <span class="c-op">=</span> [<span class="c-str">&quot;Hayase&quot;</span>, <span class="c-str">&quot;Kagami&quot;</span>, <span class="c-str">&quot;Mitsurugi&quot;</span>]
+    <span class="c-kw">say</span> squad.<span class="c-fn">contains</span>(<span class="c-str">&quot;Kagami&quot;</span>)
+    <span class="c-kw">say</span> squad.<span class="c-fn">contains</span>(<span class="c-str">&quot;Shirogane&quot;</span>)
+    <span class="c-kw">say</span> squad.<span class="c-fn">join</span>(<span class="c-str">&quot;, &quot;</span>)
+
+    <span class="c-kw">pilot</span> again <span class="c-op">=</span> <span class="c-str">&quot;Hayase,Kagami,Mitsurugi&quot;</span>.<span class="c-fn">split</span>(<span class="c-str">&quot;,&quot;</span>)
+    <span class="c-kw">say</span> squad <span class="c-op">==</span> again
+    <span class="c-kw">say</span> [<span class="c-num">1</span>, <span class="c-num">2</span>, <span class="c-num">3</span>] <span class="c-op">==</span> [<span class="c-num">1</span>, <span class="c-num">2</span>]
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>true
+false
+Hayase, Kagami, Mitsurugi
+true
+false</code></pre>
+  </div>
+</figure>
+<p><code>contains</code> and <code>join</code> work on lists of <code>int</code>, <code>num</code>, <code>bool</code> and <code>word</code>. <code>==</code> on two lists compares their elements, in order: two lists are equal when they have the same length and equal elements in every position. <code>split</code>, from Chapter 6, is the way back from a word to a list.</p>
+<p>There is no <code>index_of</code>, <code>insert</code> or <code>remove</code> yet. Write a loop when you need one of them.</p>
+<h2 id="sorting">Sorting<a class="anchor" href="#sorting" aria-label="Link to this section">#</a></h2>
+<p>The standard library has two sorting tasks, <code>list_sort_int</code> and <code>list_sort_word</code>:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_lists_sort.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">default mode only</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- list_sort_int and list_sort_word sort the list you give them.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> ranges <span class="c-op">=</span> [<span class="c-num">40</span>, <span class="c-num">12</span>, <span class="c-num">75</span>, <span class="c-num">3</span>]
+    <span class="c-kw">pilot</span> sorted <span class="c-op">=</span> <span class="c-fn">list_sort_int</span>(ranges)
+    <span class="c-kw">say</span> sorted.<span class="c-fn">join</span>(<span class="c-str">&quot; &quot;</span>)
+    <span class="c-kw">say</span> ranges.<span class="c-fn">join</span>(<span class="c-str">&quot; &quot;</span>)
+
+    <span class="c-kw">pilot</span> names <span class="c-op">=</span> <span class="c-fn">list_sort_word</span>([<span class="c-str">&quot;kagami&quot;</span>, <span class="c-str">&quot;Hayase&quot;</span>, <span class="c-str">&quot;mitsurugi&quot;</span>])
+    <span class="c-kw">say</span> names.<span class="c-fn">join</span>(<span class="c-str">&quot; &quot;</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>3 12 40 75
+3 12 40 75
+Hayase kagami mitsurugi</code></pre>
+  </div>
+</figure>
+<p>Look at the second line of output. <code>list_sort_int</code> gives back the sorted list, and the list you passed in is sorted too: they sort in place and give back the same list. If you need the original order as well, push the elements into a new list with a loop and sort that one. Words sort by bytes, as Chapter 6 explained, so <code>Hayase</code> with its capital letter comes before <code>kagami</code>.</p>
+<p>This listing builds in the default mode only. Under <code>--strict-borrow</code>, passing <code>ranges</code> to the task moves it, so it cannot be printed afterwards.</p>
+<h2 id="lists-of-shapes">Lists of shapes<a class="anchor" href="#lists-of-shapes" aria-label="Link to this section">#</a></h2>
+<p>The element type can be a shape. Indexing and field access chain: <code>contacts[0].tag</code> is the tag of the first contact.</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_lists_shapes.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">shape</span> <span class="c-type">Contact</span> {
+    tag<span class="c-op">:</span> <span class="c-type">word</span>
+    range<span class="c-op">:</span> <span class="c-type">int</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> contacts <span class="c-op">=</span> [
+        <span class="c-type">Contact</span> { tag<span class="c-op">:</span> <span class="c-str">&quot;BETA-1&quot;</span>, range<span class="c-op">:</span> <span class="c-num">40</span> },
+        <span class="c-type">Contact</span> { tag<span class="c-op">:</span> <span class="c-str">&quot;BETA-2&quot;</span>, range<span class="c-op">:</span> <span class="c-num">12</span> },
+        <span class="c-type">Contact</span> { tag<span class="c-op">:</span> <span class="c-str">&quot;BETA-3&quot;</span>, range<span class="c-op">:</span> <span class="c-num">27</span> }
+    ]
+    <span class="c-kw">say</span> contacts[<span class="c-num">0</span>].tag
+    contacts[<span class="c-num">1</span>].range <span class="c-op">-=</span> <span class="c-num">2</span>
+
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> closest <span class="c-op">=</span> contacts[<span class="c-num">0</span>]
+    <span class="c-kw">for each</span> c <span class="c-kw">in</span> contacts {
+        <span class="c-kw">if</span> c.range <span class="c-op">&lt;</span> closest.range {
+            closest <span class="c-op">=</span> c
+        }
+    }
+    <span class="c-kw">say</span> <span class="c-str">&quot;closest: <span class="c-interp">{closest.tag}</span> at <span class="c-interp">{closest.range}</span>&quot;</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>BETA-1
+closest: BETA-2 at 10</code></pre>
+  </div>
+</figure>
+<p><code>contacts[1].range -= 2</code> changes a field of an element in place. The loop looks at each contact in turn and remembers the closest. <code>closest</code> holds a contact, so the last line prints its fields.</p>
+<p>A list literal can spread over several lines, one element per line, as long as commas separate them.</p>
+<h2 id="lists-are-handles">Lists are handles<a class="anchor" href="#lists-are-handles" aria-label="Link to this section">#</a></h2>
+<p>A list value is a handle, like a shape. Passing one to a task or assigning it to another pilot shares the list instead of copying it:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_lists_handles.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">default mode only</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- Like a shape, a list is a handle. Default mode only.</span>
+<span class="c-kw">task</span> <span class="c-fn">add_contact</span>(ranges<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span>, range<span class="c-op">:</span> <span class="c-type">int</span>) {
+    ranges.<span class="c-fn">push</span>(range)
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> ranges <span class="c-op">=</span> [<span class="c-num">40</span>, <span class="c-num">12</span>]
+    <span class="c-fn">add_contact</span>(ranges, <span class="c-num">27</span>)
+    <span class="c-kw">say</span> ranges.<span class="c-fn">length</span>()
+
+    <span class="c-kw">pilot</span> same <span class="c-op">=</span> ranges
+    same.<span class="c-fn">push</span>(<span class="c-num">5</span>)
+    <span class="c-kw">say</span> ranges.<span class="c-fn">join</span>(<span class="c-str">&quot; &quot;</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>3
+40 12 27 5</code></pre>
+  </div>
+</figure>
+<p><code>add_contact</code> pushes onto the caller&#x27;s list, and <code>same.push(5)</code> changes <code>ranges</code>. Everything Chapter 7 said about shapes applies: under <code>--strict-borrow</code> a list has one owner and passing it to a task moves it, so this listing builds in the default mode only. A task that changes a list in strict mode takes it and gives it back.</p>
+<h2 id="what-a-list-cannot-hold">What a list cannot hold<a class="anchor" href="#what-a-list-cannot-hold" aria-label="Link to this section">#</a></h2>
+<p>V3 lists have two limits you will hit. A list cannot contain lists:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_list_nested.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> grid <span class="c-op">=</span> [[<span class="c-num">1</span>, <span class="c-num">2</span>], [<span class="c-num">3</span>, <span class="c-num">4</span>]]
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>type error: list element expects List&lt;int&gt;, got List&lt;int&gt; (line 2)
+ --&gt; book_list_nested.fk:2:1
+2 |     pilot grid = [[1, 2], [3, 4]]
+  | ^
+type error: list element expects List&lt;int&gt;, got List&lt;int&gt; (line 2)
+ --&gt; book_list_nested.fk:2:1
+2 |     pilot grid = [[1, 2], [3, 4]]
+  | ^</code></pre>
+  </div>
+</figure>
+<p>The message is odd, naming the same type twice, but the rule is plain: there are no lists of lists in V3. A grid is usually stored as one flat list, with the element for row <code>r</code> and column <code>c</code> at index <code>r * width + c</code>.</p>
+<p>And a shape field cannot be a list:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_list_in_shape.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">shape</span> <span class="c-type">Squadron</span> {
+    name<span class="c-op">:</span> <span class="c-type">word</span>
+    roster<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">word</span><span class="c-op">&gt;</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-str">&quot;unreachable&quot;</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>type error: V3 owned shape fields do not yet support List values (line 1)
+ --&gt; book_list_in_shape.fk:1:1
+1 | shape Squadron {
+  | ^</code></pre>
+  </div>
+</figure>
+<p>The usual way round it is to keep the list beside the shape, in its own pilot. The other way is the older array handle, which the next section describes.</p>
+<h2 id="the-older-array-handles">The older array handles<a class="anchor" href="#the-older-array-handles" aria-label="Link to this section">#</a></h2>
+<p>Before <code>List&lt;T&gt;</code> existed, V3 had arrays that you reach through numbered handles. You will see them in existing code and in parts of the standard library, and one thing they can do that a list cannot is live in a shape field, because the handle is just an int.</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_lists_legacy.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- The older array handle: an int that stands for a list of words.</span>
+<span class="c-kw">shape</span> <span class="c-type">Squadron</span> {
+    name<span class="c-op">:</span> <span class="c-type">word</span>
+    roster<span class="c-op">:</span> <span class="c-type">int</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> squad <span class="c-op">=</span> <span class="c-type">Squadron</span> { name<span class="c-op">:</span> <span class="c-str">&quot;Valkyries&quot;</span>, roster<span class="c-op">:</span> <span class="c-fn">array_new</span>() }
+    <span class="c-fn">array_push</span>(squad.roster, <span class="c-str">&quot;Hayase&quot;</span>)
+    <span class="c-fn">array_push</span>(squad.roster, <span class="c-str">&quot;Kagami&quot;</span>)
+    <span class="c-kw">say</span> <span class="c-fn">array_len</span>(squad.roster)
+    <span class="c-kw">say</span> <span class="c-fn">array_get</span>(squad.roster, <span class="c-num">1</span>)
+    <span class="c-fn">array_release</span>(squad.roster)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>2
+Kagami</code></pre>
+  </div>
+</figure>
+<div class="tablewrap"><table><thead><tr><th>Call</th><th>Does</th></tr></thead><tbody><tr><td><code>array_new()</code></td><td>a new, empty array, as an int handle</td></tr><tr><td><code>array_push(h, w)</code></td><td>adds the word <code>w</code> at the end</td></tr><tr><td><code>array_get(h, i)</code></td><td>the word at index <code>i</code></td></tr><tr><td><code>array_set(h, i, w)</code></td><td>replaces the word at index <code>i</code></td></tr><tr><td><code>array_len(h)</code></td><td>the number of elements</td></tr><tr><td><code>array_release(h)</code></td><td>frees the array; the handle must not be used again</td></tr></tbody></table></div>
+<p>The elements of a handle array are always words. Numbers go in through <code>to_word()</code> and come out through <code>parse_int()</code>. Release the array with <code>array_release</code> when you are done with it, as the listing does.</p>
+<p>For new code, prefer <code>List&lt;T&gt;</code>. It checks the element type and has methods. The <a href="arrays.html">lists reference</a> covers the handle API in full, and how the two kinds of collection mix.</p>
+<h2 id="in-v4">In V4<a class="anchor" href="#in-v4" aria-label="Link to this section">#</a></h2>
+<p>V4 has <code>List&lt;T&gt;</code> with literals, <code>push</code>, <code>length</code>, indexing and <code>for each</code>:</p>
+<figure class="example v4">
+  <figcaption>
+    <span class="ex-name">examples-v4/lists.fk</span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> [<span class="c-num">40</span>, <span class="c-num">75</span>, <span class="c-num">20</span>]
+    fuel.<span class="c-fn">push</span>(<span class="c-num">90</span>)
+    <span class="c-kw">say</span> fuel.<span class="c-fn">length</span>()
+    <span class="c-kw">say</span> fuel[<span class="c-num">1</span>]
+    fuel[<span class="c-num">2</span>] <span class="c-op">=</span> <span class="c-num">25</span>
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> total <span class="c-op">=</span> <span class="c-num">0</span>
+    <span class="c-kw">for each</span> f <span class="c-kw">in</span> fuel {
+        total <span class="c-op">+=</span> f
+    }
+    <span class="c-kw">say</span> total
+    <span class="c-kw">give back</span> <span class="c-num">0</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>4
+75
+230</code></pre>
+  </div>
+</figure>
+<p>It can also do what V3 cannot, and nest lists:</p>
+<figure class="example v4">
+  <figcaption>
+    <span class="ex-name">examples-v4/nested_lists.fk</span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- V3 cannot nest lists. V4 can.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">pilot</span> grid <span class="c-op">=</span> [[<span class="c-num">1</span>, <span class="c-num">2</span>], [<span class="c-num">3</span>, <span class="c-num">4</span>, <span class="c-num">5</span>]]
+    <span class="c-kw">say</span> grid.<span class="c-fn">length</span>()
+    <span class="c-kw">say</span> grid[<span class="c-num">1</span>].<span class="c-fn">length</span>()
+    <span class="c-kw">say</span> grid[<span class="c-num">1</span>][<span class="c-num">2</span>]
+    <span class="c-kw">give back</span> <span class="c-num">0</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>2
+3
+5</code></pre>
+  </div>
+</figure>
+<p>Several methods V3 has are not in the preview yet. <code>pop</code> is one:</p>
+<figure class="example v4">
+  <figcaption>
+    <span class="ex-name">examples-v4/list_pop.fk</span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> [<span class="c-num">40</span>, <span class="c-num">75</span>, <span class="c-num">20</span>]
+    <span class="c-kw">say</span> fuel.<span class="c-fn">pop</span>()
+    <span class="c-kw">give back</span> <span class="c-num">0</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">V4 diagnostic</div>
+    <pre class="stdout err"><code>2|0@58:69|receiver has no matching method|List&lt;int&gt; offers no method pop
+2|0@55:69|say value has no supported display contract|say currently displays word, int, num, or bool; got unknown</code></pre>
+  </div>
+</figure>
+<p><code>contains</code>, <code>join</code>, <code>List::new</code> and <code>==</code> on lists are missing too. An index out of range stops a V4 program with a message, as in V3.</p>
+<h2 id="planned">Planned<a class="anchor" href="#planned" aria-label="Link to this section">#</a></h2>
+<div class="callout planned"><div class="callout-title">Planned</div><p>The specification gives lists <code>insert</code>, <code>remove</code>, <code>sort</code> and iterator methods such as <code>map</code> and <code>filter</code>, and adds <code>Map</code>, <code>Set</code> and <code>Lineup</code> beside them. V3 has none of these. V4 has <code>Map</code> and <code>Set</code>, which Chapter 37 covers.</p></div>
+<h2 id="summary">Summary<a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
+<p>A <code>List&lt;T&gt;</code> holds any number of values of one type. Write one with <code>[a, b, c]</code>, or build one with <code>List::new()</code>, <code>List::filled</code> or <code>List::with_capacity</code>. Index from 0, change elements with <code>xs[i] = v</code>, grow with <code>push</code>, shrink with <code>pop</code>, and walk with <code>for each</code>. An index past the end stops the program. <code>contains</code>, <code>join</code> and <code>==</code> work on lists of scalars, and <code>list_sort_int</code> and <code>list_sort_word</code> sort in place.</p>
+<p>Lists are handles, like shapes. In V3 a list cannot hold lists, and a shape cannot hold a list. The older <code>array_*</code> handles fill that second gap.</p>
+<p>Part II ends with Chapter 10, on bytes, which is still to be written. The next written chapter is <a href="book-handling-failure.html">Chapter 14</a>, on handling failure.</p>
+    </article>
+    <footer class="pagefoot">
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
+      126/126 examples match their reviewed expected output. Illustrative snippets
+      are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 60/60 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+    </footer>
+  </main>
+  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#a-first-list">A first list</a></li><li><a href="#making-lists">Making lists</a></li><li><a href="#searching-joining-and-comparing">Searching, joining and comparing</a></li><li><a href="#sorting">Sorting</a></li><li><a href="#lists-of-shapes">Lists of shapes</a></li><li><a href="#lists-are-handles">Lists are handles</a></li><li><a href="#what-a-list-cannot-hold">What a list cannot hold</a></li><li><a href="#the-older-array-handles">The older array handles</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

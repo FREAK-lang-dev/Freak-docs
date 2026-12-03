@@ -1,0 +1,5 @@
+use self::roster::*
+
+task main() {
+    say callsign_for(0)
+}

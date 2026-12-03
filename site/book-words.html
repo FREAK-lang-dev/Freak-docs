@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Words &middot; FREAK V3</title>
+<meta name="description" content="Write text, measure it, search it, change it, take it apart, and turn it into numbers and back.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <div class="searchbox">
+    <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav">
+<div class="nav-group"><div class="nav-group-title">The Freak Book</div><ul>
+<li><a href="book.html">Contents</a></li>
+<li><a href="book-introduction.html">Introduction</a></li>
+<li><a href="book-getting-started.html">1 · Getting started</a></li>
+<li><a href="book-guessing-game.html">2 · A guessing game</a></li>
+<li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
+<li><a href="book-tasks.html">4 · Tasks</a></li>
+<li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html" class="active">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Start here</div><ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="cli.html">Compiler CLI</a></li>
+<li><a href="hangar.html">Hangar & packages</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Tutorials</div><ul>
+<li><a href="tutorial-first-program.html">1 · Your first program</a></li>
+<li><a href="tutorial-cli-tool.html">2 · A command-line tool</a></li>
+<li><a href="tutorial-data.html">3 · Modelling data</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Language</div><ul>
+<li><a href="language-basics.html">Bindings & types</a></li>
+<li><a href="tasks.html">Tasks</a></li>
+<li><a href="control-flow.html">Control flow</a></li>
+<li><a href="operators.html">Operators</a></li>
+<li><a href="words.html">Words & interpolation</a></li>
+<li><a href="shapes.html">Shapes & impl</a></li>
+<li><a href="arrays.html">Lists & arrays</a></li>
+<li><a href="console.html">Coloured output</a></li>
+<li><a href="anime-layer.html">Anime layer</a></li>
+<li><a href="ffi.html">extern & FFI</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Reference</div><ul>
+<li><a href="stdlib.html">Standard library</a></li>
+<li><a href="grammar.html">Grammar</a></li>
+<li><a href="conformance.html">Bible vs V3</a></li>
+<li><a href="not-in-v3.html">Not in V3</a></li>
+<li><a href="examples.html">Verified examples</a></li>
+</ul></div>
+</nav></aside>
+  <main id="main">
+    <article class="prose">
+<h1 id="words">Words<a class="anchor" href="#words" aria-label="Link to this section">#</a></h1>
+<p class="lede">Write text, measure it, search it, change it, take it apart, and turn it into numbers and back.</p>
+<p>Chapter 3 introduced the <code>word</code>: text in double quotes, joined with <code>+</code>, with pilots filled in by <code>{name}</code>. This chapter goes back over it properly:</p>
+<ul><li>writing a word: escapes, and the one byte a word cannot hold</li><li>what <code>length()</code> counts, and what that means for text outside ASCII</li><li>the methods: trimming, case, searching, replacing, cutting out a piece</li><li>splitting a word into a list and joining it back</li><li>comparing words</li><li>the exact rules of interpolation</li><li>building a word from pieces, cheaply</li><li>turning words into numbers, checked and unchecked</li><li>the word tasks in the standard library</li></ul>
+<h2 id="writing-a-word">Writing a word<a class="anchor" href="#writing-a-word" aria-label="Link to this section">#</a></h2>
+<p>A word literal is text between double quotes. A backslash starts an <em>escape</em>, a way to write a character that is awkward or impossible to type between the quotes:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_words_literals.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- Escapes inside a word literal.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-str">&quot;Squadron:\tValkyries&quot;</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;Line one\nLine two&quot;</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;She said \&quot;launch\&quot; and meant it.&quot;</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;A backslash: \\&quot;</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;Hex escapes: \x46\x52\x45\x41\x4b&quot;</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>Squadron:	Valkyries
+Line one
+Line two
+She said &quot;launch&quot; and meant it.
+A backslash: \
+Hex escapes: FREAK</code></pre>
+  </div>
+</figure>
+<div class="tablewrap"><table><thead><tr><th>Escape</th><th>Means</th></tr></thead><tbody><tr><td><code>\n</code></td><td>a new line</td></tr><tr><td><code>\t</code></td><td>a tab</td></tr><tr><td><code>\r</code></td><td>a carriage return</td></tr><tr><td><code>\&quot;</code></td><td>a double quote</td></tr><tr><td><code>\\</code></td><td>a backslash</td></tr><tr><td><code>\{</code> and <code>\}</code></td><td>a brace, where it would otherwise start interpolation</td></tr><tr><td><code>\xNN</code></td><td>the byte with the hexadecimal value <code>NN</code></td></tr></tbody></table></div>
+<p><code>\x46</code> is the byte 70, which is the letter <code>F</code>. You will rarely spell letters this way. Its real use is the escape byte <code>\x1b</code>, which starts the colour codes of a terminal. Chapter 17 uses it.</p>
+<p>There is one byte a word cannot hold, the zero byte. V3 stores words the way C does, with a zero byte marking the end, so a word with a zero inside it would be cut short. The compiler refuses the escape instead:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_nul_escape.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- FREAK words cannot hold a zero byte.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-str">&quot;bad\x00byte&quot;</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>error: embedded NUL escape is not supported
+ --&gt; book_nul_escape.fk:3:17
+  |
+3 |     say &quot;bad\x00byte&quot;
+  |                 ^ V3 words use a NUL-terminated runtime representation</code></pre>
+  </div>
+</figure>
+<p>A word that needs to carry arbitrary bytes, a zero included, is a <code>ByteBuffer</code>. Chapter 10 covers it.</p>
+<h2 id="length-counts-bytes">Length counts bytes<a class="anchor" href="#length-counts-bytes" aria-label="Link to this section">#</a></h2>
+<p><code>length()</code> gives the size of a word in <em>bytes</em>, the units in which the text is stored. FREAK stores text as UTF-8, where each ASCII character, the unaccented Latin letters, digits and common punctuation, takes one byte, and every other character takes two, three or four.</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_words_length.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- length() counts bytes. Most letters outside ASCII take two or more.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> plain <span class="c-op">=</span> <span class="c-str">&quot;Valkyrie&quot;</span>
+    <span class="c-kw">pilot</span> accented <span class="c-op">=</span> <span class="c-str">&quot;Café&quot;</span>
+    <span class="c-kw">say</span> plain.<span class="c-fn">length</span>()
+    <span class="c-kw">say</span> accented.<span class="c-fn">length</span>()
+    <span class="c-kw">say</span> <span class="c-fn">string_char_count</span>(accented)
+    <span class="c-kw">say</span> plain[<span class="c-num">0</span>]
+    <span class="c-kw">say</span> plain.<span class="c-fn">char_at</span>(<span class="c-num">4</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>8
+5
+4
+V
+y</code></pre>
+  </div>
+</figure>
+<p><code>Valkyrie</code> is eight ASCII letters and eight bytes. <code>Café</code> is four characters, but <code>é</code> takes two bytes, so its length is 5. When you need the number of characters, <code>string_char_count</code> from the standard library counts them.</p>
+<p>Indexing works in bytes too. <code>plain[0]</code> and <code>plain.char_at(4)</code> each give back a word holding the byte at that position, counting from 0. On ASCII text a byte is a character, so these do what you expect. On other text they can cut a character in half.</p>
+<div class="callout warn"><div class="callout-title">Careful</div><p>Index into a word only when you know its text is ASCII: a callsign, a code, a number. <code>&quot;Café&quot;.char_at(3)</code> gives back half of the <code>é</code>, which prints as a replacement character or as nothing at all, depending on your terminal.</p></div>
+<h2 id="methods">Methods<a class="anchor" href="#methods" aria-label="Link to this section">#</a></h2>
+<p>A word has methods, called with a dot after the word. None of them changes the word it is called on. Each gives back a new value.</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_words_methods.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> callsign <span class="c-op">=</span> <span class="c-str">&quot;  Valkyrie-1  &quot;</span>.<span class="c-fn">trim</span>()
+    <span class="c-kw">say</span> <span class="c-str">&quot;[&quot;</span> <span class="c-op">+</span> callsign <span class="c-op">+</span> <span class="c-str">&quot;]&quot;</span>
+    <span class="c-kw">say</span> callsign.<span class="c-fn">to_upper</span>()
+    <span class="c-kw">say</span> callsign.<span class="c-fn">to_lower</span>()
+    <span class="c-kw">say</span> callsign.<span class="c-fn">contains</span>(<span class="c-str">&quot;kyr&quot;</span>)
+    <span class="c-kw">say</span> callsign.<span class="c-fn">starts_with</span>(<span class="c-str">&quot;Val&quot;</span>)
+    <span class="c-kw">say</span> callsign.<span class="c-fn">ends_with</span>(<span class="c-str">&quot;-2&quot;</span>)
+    <span class="c-kw">say</span> callsign.<span class="c-fn">replace</span>(<span class="c-str">&quot;-&quot;</span>, <span class="c-str">&quot; &quot;</span>)
+    <span class="c-kw">say</span> callsign.<span class="c-fn">substring</span>(<span class="c-num">3</span>, <span class="c-num">4</span>)
+    <span class="c-kw">say</span> <span class="c-str">&quot;=&quot;</span>.<span class="c-fn">repeated</span>(<span class="c-num">12</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>[Valkyrie-1]
+VALKYRIE-1
+valkyrie-1
+true
+true
+false
+Valkyrie 1
+kyri
+============</code></pre>
+  </div>
+</figure>
+<div class="tablewrap"><table><thead><tr><th>Method</th><th>Gives back</th></tr></thead><tbody><tr><td><code>trim()</code></td><td>the word without spaces, tabs and new lines at either end</td></tr><tr><td><code>to_upper()</code>, <code>to_lower()</code></td><td>the word with ASCII letters changed to that case</td></tr><tr><td><code>contains(part)</code></td><td><code>true</code> if <code>part</code> appears anywhere in the word</td></tr><tr><td><code>starts_with(part)</code>, <code>ends_with(part)</code></td><td><code>true</code> if the word begins or ends with <code>part</code></td></tr><tr><td><code>replace(old, new)</code></td><td>the word with every <code>old</code> replaced by <code>new</code></td></tr><tr><td><code>substring(start, count)</code></td><td><code>count</code> bytes, starting at byte <code>start</code></td></tr><tr><td><code>repeated(n)</code></td><td>the word <code>n</code> times over</td></tr><tr><td><code>split(separator)</code></td><td>a list of the pieces between separators</td></tr></tbody></table></div>
+<p>The calls chain, because each one gives back a word: the first line trims the text and keeps the result, and every later line works on that.</p>
+<p><code>substring</code> takes a start and a <strong>length</strong>, not a start and an end. <code>callsign.substring(3, 4)</code> is four bytes from position 3: <code>kyri</code>. Many languages use an end position here, so this is a common slip.</p>
+<p>Calling a method a word does not have is a type error. The message says &quot;non-shape&quot; because methods you write yourself belong to shapes, which come in the next chapter:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_word_no_method.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> callsign <span class="c-op">=</span> <span class="c-str">&quot;Valkyrie-1&quot;</span>
+    <span class="c-kw">say</span> callsign.<span class="c-fn">reverse</span>()
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>type error: non-shape value has no method &#x27;reverse&#x27; (line 3)
+ --&gt; book_word_no_method.fk:3:1
+3 |     say callsign.reverse()
+  | ^</code></pre>
+  </div>
+</figure>
+<h2 id="splitting-and-joining">Splitting and joining<a class="anchor" href="#splitting-and-joining" aria-label="Link to this section">#</a></h2>
+<p><code>split</code> cuts a word at every occurrence of a separator and gives back the pieces as a <code>List&lt;word&gt;</code>. <code>join</code> on a list does the reverse.</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_words_split.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> roster <span class="c-op">=</span> <span class="c-str">&quot;Hayase,Kagami,Mitsurugi&quot;</span>
+    <span class="c-kw">pilot</span> names <span class="c-op">=</span> roster.<span class="c-fn">split</span>(<span class="c-str">&quot;,&quot;</span>)
+    <span class="c-kw">say</span> names.<span class="c-fn">length</span>()
+    <span class="c-kw">for each</span> name <span class="c-kw">in</span> names {
+        <span class="c-kw">say</span> <span class="c-str">&quot;- <span class="c-interp">{name}</span>&quot;</span>
+    }
+    <span class="c-kw">say</span> names.<span class="c-fn">join</span>(<span class="c-str">&quot; / &quot;</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>3
+- Hayase
+- Kagami
+- Mitsurugi
+Hayase / Kagami / Mitsurugi</code></pre>
+  </div>
+</figure>
+<p><code>names.length()</code> is the number of pieces, <code>for each</code> visits them in order, and <code>join(&quot; / &quot;)</code> puts them back together with a new separator between them. Lists have their own chapter, Chapter 9. For now, a list is a sequence you can count, index and loop over.</p>
+<h2 id="comparing-words">Comparing words<a class="anchor" href="#comparing-words" aria-label="Link to this section">#</a></h2>
+<p><code>==</code> and <code>!=</code> compare the contents of two words, so two words built in different ways are equal when they hold the same text. <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code> and <code>&gt;=</code> order words byte by byte, the way a dictionary orders them, with one difference:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_words_compare.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- == compares contents. &lt; and &gt; compare byte by byte.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> a <span class="c-op">=</span> <span class="c-str">&quot;Valkyrie&quot;</span>
+    <span class="c-kw">pilot</span> b <span class="c-op">=</span> <span class="c-str">&quot;Valk&quot;</span> <span class="c-op">+</span> <span class="c-str">&quot;yrie&quot;</span>
+    <span class="c-kw">say</span> a <span class="c-op">==</span> b
+    <span class="c-kw">say</span> <span class="c-str">&quot;abc&quot;</span> <span class="c-op">&lt;</span> <span class="c-str">&quot;abd&quot;</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;b&quot;</span> <span class="c-op">&lt;</span> <span class="c-str">&quot;abc&quot;</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;Zulu&quot;</span> <span class="c-op">&lt;</span> <span class="c-str">&quot;alpha&quot;</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>true
+true
+false
+true</code></pre>
+  </div>
+</figure>
+<p><code>&quot;b&quot; &lt; &quot;abc&quot;</code> is false because the first bytes already differ, and <code>b</code> comes after <code>a</code>. The difference from a dictionary is case: every uppercase ASCII letter comes before every lowercase one, so <code>&quot;Zulu&quot;</code> sorts before <code>&quot;alpha&quot;</code>. To sort without regard to case, compare <code>to_lower()</code> copies.</p>
+<h2 id="interpolation-exactly">Interpolation, exactly<a class="anchor" href="#interpolation-exactly" aria-label="Link to this section">#</a></h2>
+<p><code>{name}</code> inside a word is replaced by the value of <code>name</code>. Here are the full rules:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_words_interpolation.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">shape</span> <span class="c-type">Ace</span> {
+    callsign<span class="c-op">:</span> <span class="c-type">word</span>
+    sorties<span class="c-op">:</span> <span class="c-type">int</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> callsign <span class="c-op">=</span> <span class="c-str">&quot;Valkyrie-1&quot;</span>
+    <span class="c-kw">pilot</span> sorties <span class="c-op">=</span> <span class="c-num">12</span>
+    <span class="c-kw">pilot</span> rating <span class="c-op">=</span> <span class="c-num">4.5</span>
+    <span class="c-kw">pilot</span> ready <span class="c-op">=</span> <span class="c-lit">true</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;<span class="c-interp">{callsign}</span>: <span class="c-interp">{sorties}</span> sorties, rating <span class="c-interp">{rating}</span>, ready: <span class="c-interp">{ready}</span>&quot;</span>
+
+    <span class="c-kw">pilot</span> lead <span class="c-op">=</span> <span class="c-type">Ace</span> { callsign<span class="c-op">:</span> <span class="c-str">&quot;Hayase&quot;</span>, sorties<span class="c-op">:</span> <span class="c-num">31</span> }
+    <span class="c-kw">say</span> <span class="c-str">&quot;<span class="c-interp">{lead.callsign}</span> leads with <span class="c-interp">{lead.sorties}</span>&quot;</span>
+
+    <span class="c-kw">say</span> <span class="c-str">&quot;Braces: \{callsign\}, {} and } print as they are.&quot;</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>Valkyrie-1: 12 sorties, rating 4.5, ready: true
+Hayase leads with 31
+Braces: {callsign}, {} and } print as they are.</code></pre>
+  </div>
+</figure>
+<ul><li>Between the braces goes a <em>path</em>: a name, optionally followed by <code>.field</code> steps into a shape, such as <code>lead.callsign</code>. Shapes are the next chapter&#x27;s subject.</li><li>The value must be a <code>word</code>, <code>int</code>, <code>num</code> or <code>bool</code>. A shape or a list cannot be interpolated whole:</li></ul>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_interpolation_list.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> names <span class="c-op">=</span> <span class="c-str">&quot;Hayase,Kagami&quot;</span>.<span class="c-fn">split</span>(<span class="c-str">&quot;,&quot;</span>)
+    <span class="c-kw">say</span> <span class="c-str">&quot;Pilots: <span class="c-interp">{names}</span>&quot;</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>type error: interpolation path must end in word, int, num, or bool, got List&lt;word&gt; (line 3)
+ --&gt; book_interpolation_list.fk:3:1
+3 |     say &quot;Pilots: {names}&quot;
+  | ^</code></pre>
+  </div>
+</figure>
+<ul><li>Anything else between the braces is an error, including a calculation like <code>{sorties + 1}</code>, a call like <code>{count()}</code>, and spaces such as <code>{ sorties }</code>. Chapter 3 showed the message.</li><li><code>\{</code> and <code>\}</code> print braces. An empty <code>{}</code> and a lone <code>}</code> print as they are.</li><li>The name must exist. A misspelling is caught when the program is checked:</li></ul>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_interpolation_unknown.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> callsign <span class="c-op">=</span> <span class="c-str">&quot;Valkyrie-1&quot;</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;Cleared: <span class="c-interp">{calsign}</span>&quot;</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>type error: unknown interpolation binding &#x27;calsign&#x27; (line 3)
+ --&gt; book_interpolation_unknown.fk:3:1
+3 |     say &quot;Cleared: {calsign}&quot;
+  | ^</code></pre>
+  </div>
+</figure>
+<p>When you want a calculated value in the middle of a word, work it out into a pilot first and interpolate the pilot.</p>
+<h2 id="joining-words-with">Joining words with <code>+</code><a class="anchor" href="#joining-words-with" aria-label="Link to this section">#</a></h2>
+<p><code>+</code> joins two words into a new one. <code>+=</code> appends to a word pilot. The book declares such a pilot <code>mut</code>, as it does every pilot that changes.</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_words_concat.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> sorties <span class="c-op">=</span> <span class="c-num">12</span>
+    <span class="c-kw">pilot</span> rating <span class="c-op">=</span> <span class="c-num">4.0</span>
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> log <span class="c-op">=</span> <span class="c-str">&quot;takeoff&quot;</span>
+    log <span class="c-op">+=</span> <span class="c-str">&quot;, climb&quot;</span>
+    log <span class="c-op">=</span> log <span class="c-op">+</span> <span class="c-str">&quot;, cruise&quot;</span>
+    <span class="c-kw">say</span> log
+    <span class="c-kw">say</span> <span class="c-str">&quot;sorties: &quot;</span> <span class="c-op">+</span> sorties.<span class="c-fn">to_word</span>()
+    <span class="c-kw">say</span> <span class="c-str">&quot;rating: &quot;</span> <span class="c-op">+</span> rating.<span class="c-fn">to_word</span>()
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>takeoff, climb, cruise
+sorties: 12
+rating: 4</code></pre>
+  </div>
+</figure>
+<p><code>+</code> takes two words. A number on either side is a type error, as Chapter 3 showed, so convert it with <code>to_word()</code> first. Interpolation is usually the neater way to put a number in a word. <code>to_word()</code> and <code>+</code> are for when the pieces are already words, or when you are building one in a loop.</p>
+<p>A whole num converts without a fraction: <code>4.0</code> becomes <code>4</code>.</p>
+<h2 id="building-a-word-from-many-pieces">Building a word from many pieces<a class="anchor" href="#building-a-word-from-many-pieces" aria-label="Link to this section">#</a></h2>
+<p>Every <code>+</code> makes a new word and copies both sides into it. In a loop that adds a piece each time, that copying grows with the word. For a few pieces it does not matter. For thousands it does, and <code>word_builder</code> is the answer.</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_words_builder.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- word_builder appends into one buffer instead of copying the word each time.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> b <span class="c-op">=</span> word_builder<span class="c-op">::</span><span class="c-fn">new</span>()
+    <span class="c-kw">repeat</span> <span class="c-num">3</span> <span class="c-kw">times</span> with i {
+        word_builder<span class="c-op">::</span><span class="c-fn">append</span>(b, <span class="c-str">&quot;XM&quot;</span>)
+        word_builder<span class="c-op">::</span><span class="c-fn">append_int</span>(b, i <span class="c-op">+</span> <span class="c-num">1</span>)
+        word_builder<span class="c-op">::</span><span class="c-fn">append</span>(b, <span class="c-str">&quot; &quot;</span>)
+    }
+    <span class="c-kw">say</span> word_builder<span class="c-op">::</span><span class="c-fn">length</span>(b)
+    <span class="c-kw">pilot</span> line <span class="c-op">=</span> word_builder<span class="c-op">::</span><span class="c-fn">finish</span>(b)
+    <span class="c-kw">say</span> line.<span class="c-fn">trim</span>()
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>12
+XM1 XM2 XM3</code></pre>
+  </div>
+</figure>
+<p><code>word_builder::new()</code> gives back a <em>handle</em>, a number that stands for a buffer the runtime keeps for you. <code>append</code> adds a word to it, <code>append_int</code> adds a number, and <code>length</code> reports the size so far. <code>finish</code> turns the buffer into a word and frees it, so the handle must not be used again afterwards.</p>
+<div class="tablewrap"><table><thead><tr><th>Call</th><th>Does</th></tr></thead><tbody><tr><td><code>word_builder::new()</code></td><td>a new, empty builder</td></tr><tr><td><code>word_builder::with_capacity(n)</code></td><td>a builder with room for <code>n</code> bytes already reserved</td></tr><tr><td><code>word_builder::append(b, w)</code></td><td>adds the word <code>w</code></td></tr><tr><td><code>word_builder::append_int(b, n)</code></td><td>adds the number <code>n</code> as text</td></tr><tr><td><code>word_builder::append_char(b, code)</code></td><td>adds the character with code <code>code</code></td></tr><tr><td><code>word_builder::length(b)</code></td><td>the size so far, in bytes</td></tr><tr><td><code>word_builder::clear(b)</code></td><td>empties the builder and keeps its memory</td></tr><tr><td><code>word_builder::finish(b)</code></td><td>the finished word; the builder is gone</td></tr><tr><td><code>word_builder::discard(b)</code></td><td>frees the builder without making a word</td></tr></tbody></table></div>
+<h2 id="from-words-to-numbers">From words to numbers<a class="anchor" href="#from-words-to-numbers" aria-label="Link to this section">#</a></h2>
+<p>Text that arrives from a person, a file or the network is a word, even when it holds a number. There are two ways to convert it, and they differ in what they do with bad input.</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_words_parse.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- parse_int() is checked: parse_status() says whether it worked.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-str">&quot;42&quot;</span>.<span class="c-fn">parse_int</span>()
+    <span class="c-kw">say</span> <span class="c-fn">parse_status</span>()
+
+    <span class="c-kw">say</span> <span class="c-str">&quot;4two&quot;</span>.<span class="c-fn">parse_int</span>()
+    <span class="c-kw">say</span> <span class="c-fn">parse_status</span>()
+
+    <span class="c-com">-- The status is sticky: a good parse does not clear it.</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;7&quot;</span>.<span class="c-fn">parse_int</span>()
+    <span class="c-kw">say</span> <span class="c-fn">parse_status</span>()
+    <span class="c-fn">parse_clear_status</span>()
+    <span class="c-kw">say</span> <span class="c-fn">parse_status</span>()
+
+    <span class="c-com">-- to_int() is not checked. It reads a leading number and stops.</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;12abc&quot;</span>.<span class="c-fn">to_int</span>()
+    <span class="c-kw">say</span> <span class="c-str">&quot;abc&quot;</span>.<span class="c-fn">to_int</span>()
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>42
+0
+0
+1
+7
+1
+0
+12
+0</code></pre>
+  </div>
+</figure>
+<p><code>parse_int()</code> reads the whole word as a whole number. If the word is not one, it gives back 0 and sets a <em>parse status</em>, which <code>parse_status()</code> reads: 0 means the last parses all worked, and anything else means one failed. That is how you tell a real <code>&quot;0&quot;</code> from a failure. <code>parse_num()</code> does the same for decimal numbers.</p>
+<p>The status is <em>sticky</em>. Once a parse fails, the status stays failed through any number of later successful parses, until <code>parse_clear_status()</code> resets it. The listing shows a good parse of <code>&quot;7&quot;</code> still reporting the earlier failure. Check the status straight after the parse you care about, and clear it before the next one.</p>
+<p><code>to_int()</code> and <code>to_num()</code> are the unchecked pair. They read as much of a number as they find at the start of the word and ignore the rest. <code>&quot;12abc&quot;</code> becomes 12 and <code>&quot;abc&quot;</code> becomes 0, and nothing records that anything was wrong. Use them only on text you produced yourself.</p>
+<div class="callout note"><div class="callout-title">Note</div><p><code>parse_int()</code> does not trim. <code>&quot; 42 &quot;</code> fails, because a space is not a digit. Call <code>trim()</code> first on anything a person typed, as the guessing game in Chapter 2 did.</p></div>
+<h2 id="the-standard-librarys-word-tasks">The standard library&#x27;s word tasks<a class="anchor" href="#the-standard-librarys-word-tasks" aria-label="Link to this section">#</a></h2>
+<p>The standard library adds more word tasks in <code>std/string.fk</code>. They are ordinary tasks, not methods, so the word is the first argument. They are loaded automatically and need no <code>use</code> line.</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_words_stdlib.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- Tasks from std/string.fk take the word as their first argument.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-fn">string_reverse</span>(<span class="c-str">&quot;Café&quot;</span>)
+    <span class="c-kw">say</span> <span class="c-fn">string_center</span>(<span class="c-str">&quot;TSF&quot;</span>, <span class="c-num">9</span>, <span class="c-str">&quot;*&quot;</span>)
+    <span class="c-kw">say</span> <span class="c-fn">string_pad_left</span>(<span class="c-str">&quot;7&quot;</span>, <span class="c-num">3</span>, <span class="c-str">&quot;0&quot;</span>)
+    <span class="c-kw">say</span> <span class="c-fn">string_strip_prefix</span>(<span class="c-str">&quot;callsign:Valkyrie&quot;</span>, <span class="c-str">&quot;callsign:&quot;</span>)
+    <span class="c-kw">say</span> <span class="c-fn">string_index_of</span>(<span class="c-str">&quot;Valkyrie&quot;</span>, <span class="c-str">&quot;kyr&quot;</span>)
+    <span class="c-kw">say</span> <span class="c-fn">string_index_of</span>(<span class="c-str">&quot;Valkyrie&quot;</span>, <span class="c-str">&quot;xyz&quot;</span>)
+    <span class="c-kw">say</span> <span class="c-fn">string_count</span>(<span class="c-str">&quot;banana&quot;</span>, <span class="c-str">&quot;an&quot;</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>éfaC
+***TSF***
+007
+Valkyrie
+3
+-1
+2</code></pre>
+  </div>
+</figure>
+<div class="tablewrap"><table><thead><tr><th>Task</th><th>Gives back</th></tr></thead><tbody><tr><td><code>string_reverse(s)</code></td><td>the characters in reverse order; UTF-8 safe</td></tr><tr><td><code>string_char_count(s)</code></td><td>the number of characters, not bytes</td></tr><tr><td><code>string_center(s, width, pad)</code></td><td><code>s</code> padded on both sides to <code>width</code></td></tr><tr><td><code>string_pad_left(s, width, pad)</code>, <code>string_pad_right(...)</code></td><td><code>s</code> padded on one side to <code>width</code></td></tr><tr><td><code>string_strip_prefix(s, p)</code>, <code>string_strip_suffix(s, p)</code></td><td><code>s</code> without <code>p</code> at its start or end, if it was there</td></tr><tr><td><code>string_index_of(s, part)</code>, <code>string_last_index_of(s, part)</code></td><td>the byte position of the first or last <code>part</code>, or -1</td></tr><tr><td><code>string_count(s, part)</code></td><td>how many times <code>part</code> appears, overlaps included: <code>&quot;aaaa&quot;</code> holds <code>&quot;aa&quot;</code> three times</td></tr><tr><td><code>string_trim_left(s)</code>, <code>string_trim_right(s)</code></td><td><code>s</code> trimmed on one side</td></tr></tbody></table></div>
+<p>Some of these overlap with methods. Where both exist, prefer the method: it is built into the compiler and works under <code>freak check</code>. One overlap is a trap: <code>string_substring(s, start, end)</code> takes an <em>end</em> position, where the method <code>substring</code> takes a length.</p>
+<p>The <a href="words.html">words reference</a> lists every method and task with its exact signature.</p>
+<h2 id="in-v4">In V4<a class="anchor" href="#in-v4" aria-label="Link to this section">#</a></h2>
+<p>V4&#x27;s words are its own design, and the preview already has the core of them. One difference shows up at once: <code>length()</code> counts characters, not bytes.</p>
+<figure class="example v4">
+  <figcaption>
+    <span class="ex-name">examples-v4/words.fk</span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- In V4, length() counts characters, not bytes.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">pilot</span> accented <span class="c-op">=</span> <span class="c-str">&quot;Café&quot;</span>
+    <span class="c-kw">say</span> accented.<span class="c-fn">length</span>()
+
+    <span class="c-kw">pilot</span> callsign <span class="c-op">=</span> <span class="c-str">&quot;Valkyrie-1&quot;</span>
+    <span class="c-kw">say</span> callsign.<span class="c-fn">contains</span>(<span class="c-str">&quot;kyr&quot;</span>)
+    <span class="c-kw">say</span> callsign.<span class="c-fn">starts_with</span>(<span class="c-str">&quot;Val&quot;</span>)
+    <span class="c-kw">say</span> callsign.<span class="c-fn">substring</span>(<span class="c-num">1</span>, <span class="c-num">3</span>)
+
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> log <span class="c-op">=</span> <span class="c-str">&quot;takeoff&quot;</span>
+    log <span class="c-op">+=</span> <span class="c-str">&quot;, climb&quot;</span>
+    <span class="c-kw">say</span> log
+    <span class="c-kw">say</span> log <span class="c-op">==</span> <span class="c-str">&quot;takeoff, climb&quot;</span>
+    <span class="c-kw">give back</span> <span class="c-num">0</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>4
+true
+true
+alk
+takeoff, climb
+true</code></pre>
+  </div>
+</figure>
+<p><code>contains</code>, <code>starts_with</code>, <code>substring</code>, <code>+=</code> and <code>==</code> work as in V3. Several methods V3 has are not in the preview yet, <code>trim</code> among them:</p>
+<figure class="example v4">
+  <figcaption>
+    <span class="ex-name">examples-v4/word_trim.fk</span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">pilot</span> callsign <span class="c-op">=</span> <span class="c-str">&quot;  Valkyrie-1  &quot;</span>
+    <span class="c-kw">say</span> callsign.<span class="c-fn">trim</span>()
+    <span class="c-kw">give back</span> <span class="c-num">0</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">V4 diagnostic</div>
+    <pre class="stdout err"><code>2|0@66:82|receiver has no matching method|word offers no method trim
+2|0@63:82|say value has no supported display contract|say currently displays word, int, num, or bool; got unknown</code></pre>
+  </div>
+</figure>
+<p><code>to_upper</code>, <code>to_lower</code>, <code>replace</code>, <code>repeated</code>, <code>split</code>, <code>parse_int</code> and <code>char_count</code> are missing the same way. <code>&quot;42&quot;.to_int()</code> exists, and gives back a <code>maybe&lt;int&gt;</code> rather than an int, which Chapter 33 explains.</p>
+<h2 id="planned">Planned<a class="anchor" href="#planned" aria-label="Link to this section">#</a></h2>
+<div class="callout planned"><div class="callout-title">Planned</div><p>The specification describes <code>slice(from, to)</code> with an end position, a <code>chars()</code> iterator over characters, and a <code>char</code> type for one character. V3 has none of these. V4 has <code>char</code> already, as Chapter 3 showed.</p></div>
+<div class="callout planned"><div class="callout-title">Planned</div><p>The specification makes <code>{...}</code> take any expression, so <code>{sorties + 1}</code> would work. 0.16.0 does not accept it; the compiler&#x27;s main branch does, for the next release.</p></div>
+<h2 id="summary">Summary<a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
+<p>A word is UTF-8 text. <code>length()</code> and indexing count bytes, which equal characters only for ASCII, and <code>string_char_count</code> counts characters. Methods never change a word; they give back new values. <code>substring</code> takes a start and a length. <code>split</code> and <code>join</code> convert between a word and a list. <code>==</code> compares contents and <code>&lt;</code> orders byte by byte, with uppercase before lowercase.</p>
+<p>Interpolation takes a name or a <code>.field</code> path of a word, int, num or bool, and nothing else. <code>+</code> joins words only, so convert numbers with <code>to_word()</code>, and use <code>word_builder</code> when you build a long word in a loop. <code>parse_int()</code> and <code>parse_num()</code> are checked through a sticky <code>parse_status()</code>; <code>to_int()</code> and <code>to_num()</code> are not checked at all.</p>
+<p><a href="book-shapes.html">Chapter 7</a> introduces shapes, the types you define yourself.</p>
+    </article>
+    <footer class="pagefoot">
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
+      126/126 examples match their reviewed expected output. Illustrative snippets
+      are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 60/60 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+    </footer>
+  </main>
+  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#writing-a-word">Writing a word</a></li><li><a href="#length-counts-bytes">Length counts bytes</a></li><li><a href="#methods">Methods</a></li><li><a href="#splitting-and-joining">Splitting and joining</a></li><li><a href="#comparing-words">Comparing words</a></li><li><a href="#interpolation-exactly">Interpolation, exactly</a></li><li><a href="#joining-words-with">Joining words with <code>+</code></a></li><li><a href="#building-a-word-from-many-pieces">Building a word from many pieces</a></li><li><a href="#from-words-to-numbers">From words to numbers</a></li><li><a href="#the-standard-librarys-word-tasks">The standard library&#x27;s word tasks</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -159,7 +159,8 @@ That is the entire `math::` namespace. No `log`, `exp`, `asin`, `atan2`, `abs`,
 
 | Call | Signature | Notes |
 |---|---|---|
-| `fs::read(path)` | `word -> word` | Empty word on failure |
+| `fs::read(path)` | `word -> word` | Stops the program with exit code 1 if the file cannot be read |
+| `fs::read_checked(path)` | `word -> checked read` | Inspect only with `check result`, which has an `ok(text)` and an `err(reason)` arm |
 | `fs::write(path, content)` | `word, word -> void` | |
 | `fs::append(path, content)` | `word, word -> void` | |
 | `fs::exists(path)` | `word -> bool` | |
@@ -168,8 +169,9 @@ That is the entire `math::` namespace. No `log`, `exp`, `asin`, `atan2`, `abs`,
 | `fs::make_dir(path)` | `word -> void` | |
 
 There is no `fs::copy`, `fs::move`, `fs::is_file`, `fs::is_dir`,
-`dir::create_all` or `dir::delete`, and no `result<T, E>` — errors surface as
-empty words or `false`.
+`dir::create_all` or `dir::delete`, and no general `result<T, E>`. Most calls
+report failure as `false`; `fs::read` stops the program instead, and
+`fs::read_checked` is the way to handle a missing or unreadable file yourself.
 
 ## `process::` builtins
 

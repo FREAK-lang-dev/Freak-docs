@@ -1,0 +1,20 @@
+-- new has no self, so it is not called on a value.
+shape Fighter {
+    callsign: word
+    fuel: int
+}
+
+impl Fighter {
+    task new(callsign: word) -> Fighter {
+        give back Fighter { callsign: callsign, fuel: 100 }
+    }
+
+    task describe(self) -> word {
+        give back self.callsign
+    }
+}
+
+task main() {
+    pilot jet = Fighter::new("Valkyrie-1")
+    pilot wingman = jet.new("Valkyrie-2")
+}

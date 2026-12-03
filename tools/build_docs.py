@@ -38,6 +38,12 @@ NAV = [
         ("book-pilots-and-types", "3 · Pilots, values and types"),
         ("book-tasks", "4 · Tasks"),
         ("book-control-flow", "5 · Control flow"),
+        ("book-words", "6 · Words"),
+        ("book-shapes", "7 · Shapes"),
+        ("book-methods", "8 · Methods and impl"),
+        ("book-lists", "9 · Lists"),
+        ("book-handling-failure", "14 · Handling failure"),
+        ("book-program-structure", "15 · Program structure"),
     ]),
     ("Start here", [
         ("index", "Overview"),
@@ -237,18 +243,20 @@ def split_row(row: str) -> list[str]:
 def inline(text: str) -> str:
     """`code`, **bold**, *italic*, [label](href) -- escaping everything else."""
     text = text.replace("\\|", "|")
-    parts = re.split(r"(`[^`]+`)", text)
-    rendered = []
-    for part in parts:
-        if part.startswith("`") and part.endswith("`") and len(part) > 1:
-            rendered.append(f"<code>{html.escape(part[1:-1])}</code>")
-            continue
-        seg = html.escape(part)
-        seg = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', seg)
-        seg = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", seg)
-        seg = re.sub(r"(?<![\w*])\*([^*\n]+)\*(?![\w*])", r"<em>\1</em>", seg)
-        rendered.append(seg)
-    return expand_status_pills("".join(rendered))
+    # Code spans are set aside first, so that **bold** and *italic* may
+    # contain them, as in **`-> int` is optional.**
+    codes: list[str] = []
+
+    def stash(match: re.Match) -> str:
+        codes.append(f"<code>{html.escape(match.group(0)[1:-1])}</code>")
+        return f"\x00{len(codes) - 1}\x00"
+
+    seg = html.escape(re.sub(r"`[^`]+`", stash, text))
+    seg = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', seg)
+    seg = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", seg)
+    seg = re.sub(r"(?<![\w*])\*([^*\n]+)\*(?![\w*])", r"<em>\1</em>", seg)
+    seg = re.sub(r"\x00(\d+)\x00", lambda match: codes[int(match.group(1))], seg)
+    return expand_status_pills(seg)
 
 
 def slugify(text: str) -> str:
@@ -259,6 +267,19 @@ def slugify(text: str) -> str:
 # --------------------------------------------------------------------------
 # Example cards
 # --------------------------------------------------------------------------
+
+def listing_html(row: dict, folder: str) -> list[str]:
+    """The program's code: one block, or one block per file of a project."""
+    files = row.get("files")
+    if not files:
+        return [f'  <pre class="code"><code>{highlight_fk(row["source"].rstrip())}</code></pre>']
+    out = []
+    for path, text in files.items():
+        code = highlight_fk(text.rstrip()) if path.endswith(".fk") else html.escape(text.rstrip())
+        out.append(f'  <div class="ex-file">{html.escape(folder + row["file"] + path)}</div>')
+        out.append(f'  <pre class="code"><code>{code}</code></pre>')
+    return out
+
 
 def example_card(name: str, data: dict, mode: str = "full") -> str:
     ex = data["examples"].get(name)
@@ -271,6 +292,8 @@ def example_card(name: str, data: dict, mode: str = "full") -> str:
     ran = ex.get("ran")
     if ok and ran:
         badge += '<span class="badge ok">runs</span>'
+    if ex.get("strict_borrow") is False:
+        badge += '<span class="badge flag">default mode only</span>'
 
     body = [
         '<figure class="example">',
@@ -278,7 +301,7 @@ def example_card(name: str, data: dict, mode: str = "full") -> str:
         f'    <span class="ex-name">examples/{html.escape(ex["file"])}</span>',
         f'    <span class="ex-badges">{badge}</span>',
         '  </figcaption>',
-        f'  <pre class="code"><code>{highlight_fk(ex["source"].rstrip())}</code></pre>',
+        *listing_html(ex, "examples/"),
     ]
 
     if mode == "full" and (ex.get("args") or ex.get("stdin")):
@@ -333,7 +356,7 @@ def diagnostic_card(name: str, data: dict) -> str:
         f'    <span class="ex-name">diagnostics/v3/{html.escape(row["file"])}</span>',
         f'    <span class="ex-badges">{badge}</span>',
         '  </figcaption>',
-        f'  <pre class="code"><code>{highlight_fk(row["source"].rstrip())}</code></pre>',
+        *listing_html(row, "diagnostics/v3/"),
         '  <div class="ex-out">',
         '    <div class="ex-out-head">Compiler diagnostic</div>',
         f'    <pre class="stdout err"><code>{html.escape(row["message"])}</code></pre>',
@@ -347,8 +370,12 @@ def v4_card(name: str, v4: dict | None) -> str:
     row = (v4 or {}).get("examples", {}).get(name)
     if row is None:
         return f'<div class="callout warn"><p>Missing V4 example: {html.escape(name)}</p></div>'
-    short = v4["snapshot"]["commit"][:10]
-    badge = f'<span class="badge v4">V4 snapshot {html.escape(short)}</span>'
+    snap = v4["snapshot"]
+    if snap.get("release"):
+        label = f'V4 preview {snap["release"]} · {snap["commit"][:10]}'
+    else:
+        label = f'V4 snapshot {snap["commit"][:10]}'
+    badge = f'<span class="badge v4">{html.escape(label)}</span>'
     if row["built"]:
         badge += '<span class="badge ok">runs</span>'
     else:
@@ -481,13 +508,22 @@ def render_blocks(lines: list[str], data: dict, headings: list, search_rows: lis
         if stripped == "{{v4-snapshot}}":
             if v4:
                 snap = v4["snapshot"]
+                if snap.get("release"):
+                    title_text = f'V4 notes match the V4 preview in FREAK {snap["release"]}'
+                    detail = (f'Checked with <code>freak v4</code> from the {html.escape(snap["release"])} release, '
+                              f'built from Freak-lang commit <code>{html.escape(snap["commit"][:10])}</code> '
+                              f'({html.escape(snap["commit_date"][:10])}), on {html.escape(v4["generated_utc"])}. '
+                              'V4 has no release of its own; these notes describe that preview and nothing newer.')
+                else:
+                    title_text = 'V4 notes match the pinned development snapshot'
+                    detail = (f'Checked against Freak-lang commit <code>{html.escape(snap["commit"][:10])}</code> '
+                              f'({html.escape(snap["commit_date"][:10])}) on {html.escape(v4["generated_utc"])}. '
+                              'V4 has no release; these notes describe that one commit and nothing newer.')
                 out.append(
                     '<div class="summary-card v4">'
                     f'<div class="sc-num">{v4["passed"]}/{v4["total"]}</div>'
-                    '<div class="sc-body"><strong>V4 notes match the pinned development snapshot</strong>'
-                    f'<span>Checked against Freak-lang commit <code>{html.escape(snap["commit"][:10])}</code> '
-                    f'({html.escape(snap["commit_date"][:10])}) on {html.escape(v4["generated_utc"])}. '
-                    'V4 has no release; these notes describe that one commit and nothing newer.</span></div></div>'
+                    f'<div class="sc-body"><strong>{html.escape(title_text)}</strong>'
+                    f'<span>{detail}</span></div></div>'
                 )
             i += 1
             continue
@@ -764,12 +800,15 @@ def main() -> int:
         body = render_blocks(lines, data, headings, search_rows, slug, title, v4)
         v4_foot = ""
         if v4:
+            snap = v4["snapshot"]
+            where = (f'the V4 preview in {html.escape(snap["release"])}, built from '
+                     if snap.get("release") else "the development snapshot ")
             v4_foot = (
-                "\n      <p>V4 boxes were checked against the development snapshot "
-                f'<strong>{html.escape(v4["snapshot"]["commit"][:10])}</strong> '
-                f'({html.escape(v4["snapshot"]["commit_date"][:10])}); {v4["passed"]}/{v4["total"]} V4 examples '
+                f"\n      <p>V4 boxes were checked against {where}"
+                f'<strong>{html.escape(snap["commit"][:10])}</strong> '
+                f'({html.escape(snap["commit_date"][:10])}); {v4["passed"]}/{v4["total"]} V4 examples '
                 "match their reviewed expectation. Regenerate with "
-                "<code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>")
+                "<code>python tools/refresh.py</code>.</p>")
 
         page = PAGE.format(
             title=html.escape(title),

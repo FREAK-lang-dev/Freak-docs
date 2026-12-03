@@ -23,9 +23,11 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 from pathlib import Path
 
-from evidence import diagnostic_expectations, expectations, file_hash, input_hash
+from evidence import (diagnostic_expectations, expectations, file_hash, input_hash,
+                      program_path, program_record)
 
 # Codenames of stable V3-line releases (0.13-0.15 Maverick, 0.16 Afterburner).
 V3_CODENAMES = ('Maverick', 'Afterburner')
@@ -98,12 +100,33 @@ def diagnostics(text: str) -> list[str]:
     return lines[:6]
 
 
+def stage(src: Path, work: Path) -> tuple[Path, list[str], Path]:
+    """Copy a program into the work folder: (build folder, build arguments, binary path).
+
+    A single file is built by name. A project folder is built from inside it,
+    and its binary sits beside the entry file its hangar.toml names.
+    """
+    if src.is_dir():
+        folder = work / src.name
+        shutil.copytree(src, folder)
+        entry = tomllib.loads((src / "hangar.toml").read_text(encoding="utf-8"))["project"]["entry"]
+        return folder, [], folder / Path(entry).with_suffix("")
+    shutil.copy2(src, work / src.name)
+    return work, [src.name], work / src.stem
+
+
+def built_binary(base: Path) -> Path | None:
+    for candidate in (base.with_name(base.name + ".exe"), base):
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def verify_one(freak: Path, src: Path, run_args: list[str], expectation: dict) -> dict:
     started = time.time()
     result = {
         "name": src.stem,
-        "file": src.name,
-        "source": src.read_text(encoding="utf-8"),
+        **program_record(src),
         "compiled": False,
         "ran": False,
         "stdout": "",
@@ -113,12 +136,10 @@ def verify_one(freak: Path, src: Path, run_args: list[str], expectation: dict) -
     }
 
     with tempfile.TemporaryDirectory(prefix="fkdocs_") as tmp:
-        work = Path(tmp)
-        target = work / src.name
-        shutil.copy2(src, target)
+        work, build_args, binary_base = stage(src, Path(tmp))
 
         try:
-            code, out, err = run([str(freak), "build", src.name], work)
+            code, out, err = run([str(freak), "build", *build_args], work)
         except (subprocess.TimeoutExpired, OSError) as exc:
             result["errors"] = [f"build failed: {type(exc).__name__}"]
             return result
@@ -131,10 +152,8 @@ def verify_one(freak: Path, src: Path, run_args: list[str], expectation: dict) -
 
         result["compiled"] = True
 
-        binary = work / (src.stem + ".exe")
-        if not binary.exists():
-            binary = work / src.stem
-        if binary.exists():
+        binary = built_binary(binary_base)
+        if binary is not None:
             try:
                 wanted_exit = expectation.get("exit_code", 0)
                 options = {"timeout": 60, "keep_ansi": True}
@@ -168,11 +187,22 @@ def verify_one(freak: Path, src: Path, run_args: list[str], expectation: dict) -
             # The claim "also builds under --strict-borrow" is checked, not
             # assumed: the same source must build a second time with the flag.
             try:
-                scode, sout, serr = run([str(freak), "build", src.name, "--strict-borrow"], work)
+                scode, sout, serr = run([str(freak), "build", *build_args, "--strict-borrow"], work)
                 if scode != 0 or "BUILD SUCCESSFUL" not in sout + "\n" + serr:
                     result["errors"].append("build under --strict-borrow failed")
                 else:
                     result["strict_borrow"] = True
+            except (subprocess.TimeoutExpired, OSError) as exc:
+                result["errors"].append(f"strict-borrow build failed: {type(exc).__name__}")
+        elif expectation.get("strict_borrow") is False and not result["errors"]:
+            # "Builds in the default mode only" is a claim as well: the strict
+            # build must refuse the program, or the text has gone stale.
+            try:
+                scode, sout, serr = run([str(freak), "build", *build_args, "--strict-borrow"], work)
+                if scode == 0 or "BUILD SUCCESSFUL" in sout + "\n" + serr:
+                    result["errors"].append("documented as default mode only, but builds under --strict-borrow")
+                else:
+                    result["strict_borrow"] = False
             except (subprocess.TimeoutExpired, OSError) as exc:
                 result["errors"].append(f"strict-borrow build failed: {type(exc).__name__}")
 
@@ -216,8 +246,7 @@ def verify_rejected(freak: Path, src: Path, expectation: dict) -> dict:
     flags = list(expectation.get("flags", []))
     result = {
         "name": src.stem,
-        "file": src.name,
-        "source": src.read_text(encoding="utf-8"),
+        **program_record(src),
         "flags": flags,
         "rejected": False,
         "message": "",
@@ -225,15 +254,14 @@ def verify_rejected(freak: Path, src: Path, expectation: dict) -> dict:
         "passed": False,
     }
     with tempfile.TemporaryDirectory(prefix="fkdocs_") as tmp:
-        work = Path(tmp)
-        shutil.copy2(src, work / src.name)
+        work, build_args, binary_base = stage(src, Path(tmp))
         try:
-            code, out, err = run([str(freak), "build", src.name, *flags], work)
+            code, out, err = run([str(freak), "build", *build_args, *flags], work)
         except (subprocess.TimeoutExpired, OSError) as exc:
             result["errors"] = [f"build failed: {type(exc).__name__}"]
             return result
         combined = out + "\n" + err
-        produced = (work / (src.stem + ".exe")).exists() or (work / src.stem).exists()
+        produced = built_binary(binary_base) is not None
         if "BUILD SUCCESSFUL" in combined or produced:
             result["errors"] = ["the compiler accepted a program documented as rejected"]
             return result
@@ -278,7 +306,7 @@ def main() -> int:
         return 2
     initial_input_hash = input_hash(ROOT)
 
-    sources = sorted(EXAMPLES.glob("*.fk"))
+    sources = [program_path(EXAMPLES, name) for name in sorted(expected)]
     if args.only:
         sources = [s for s in sources if s.stem == args.only]
     if not sources:
@@ -314,7 +342,7 @@ def main() -> int:
     rejected = {}
     if not args.only:
         with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
-            futures = [pool.submit(verify_rejected, freak, REJECTED / f"{name}.fk", rejected_expected[name])
+            futures = [pool.submit(verify_rejected, freak, program_path(REJECTED, name), rejected_expected[name])
                        for name in sorted(rejected_expected)]
             for fut in concurrent.futures.as_completed(futures):
                 res = fut.result()

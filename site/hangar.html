@@ -29,6 +29,12 @@
 <li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
 <li><a href="book-tasks.html">4 · Tasks</a></li>
 <li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -247,7 +253,7 @@ negotiate</code></pre>
 </figure>
 <h2 id="conventions-that-make-it-survivable">Conventions that make it survivable<a class="anchor" href="#conventions-that-make-it-survivable" aria-label="Link to this section">#</a></h2>
 <p>A single file shares one flat namespace with every linked <code>std/</code> file and every library you concatenate. Two tasks of your own with one name are an error, and a task named like a <code>std/</code> task quietly replaces it, so:</p>
-<ul><li><strong>Prefix everything a library exports.</strong> <code>text_count_words</code>, not <code>count_words</code>. The standard library already does this — <code>string_*</code>, <code>std_*</code>, <code>ver_*</code>, <code>json_*</code>, <code>array_*</code>.</li><li>**Watch for <code>std/</code> collisions.** Defining your own <code>array_find</code> or <code>string_trim</code> replaces the standard one for your whole program. A compiler builtin such as <code>ask</code> cannot be redefined at all.</li><li><strong>Remember reserved words are case-insensitive.</strong> A library cannot export anything named <code>Result</code>, <code>Max</code>, <code>Route</code> or <code>Check</code> in any casing. See <a href="language-basics.html#reserved-words-are-case-insensitive">reserved words</a>.</li><li><strong>Keep a build script.</strong> Outside a project, a one-line <code>cat</code> in a <code>.sh</code>/<code>.bat</code> is your build system. Regenerate the combined file every time.</li></ul>
+<ul><li><strong>Prefix everything a library exports.</strong> <code>text_count_words</code>, not <code>count_words</code>. The standard library already does this — <code>string_*</code>, <code>std_*</code>, <code>ver_*</code>, <code>json_*</code>, <code>array_*</code>.</li><li><strong>Watch for <code>std/</code> collisions.</strong> Defining your own <code>array_find</code> or <code>string_trim</code> replaces the standard one for your whole program. A compiler builtin such as <code>ask</code> cannot be redefined at all.</li><li><strong>Remember reserved words are case-insensitive.</strong> A library cannot export anything named <code>Result</code>, <code>Max</code>, <code>Route</code> or <code>Check</code> in any casing. See <a href="language-basics.html#reserved-words-are-case-insensitive">reserved words</a>.</li><li><strong>Keep a build script.</strong> Outside a project, a one-line <code>cat</code> in a <code>.sh</code>/<code>.bat</code> is your build system. Regenerate the combined file every time.</li></ul>
 <h2 id="a-makefile-shaped-example">A Makefile-shaped example<a class="anchor" href="#a-makefile-shaped-example" aria-label="Link to this section">#</a></h2>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>#!/bin/sh
 set -e
@@ -261,9 +267,9 @@ mv build/combined.exe build/app.exe</code></pre></div>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      88/88 examples match their reviewed expected output. Illustrative snippets
+      126/126 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the development snapshot <strong>7c9a1f3c27</strong> (2026-10-04); 46/46 V4 examples match their reviewed expectation. Regenerate with <code>python tools/verify_v4.py --checkout &lt;Freak-lang&gt;</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 60/60 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#a-project">A project</a></li><li><a href="#using-another-project">Using another project</a></li><li><a href="#what-does-get-linked">What does get linked</a></li><li><a href="#commands">Commands</a></li><li><a href="#hangartoml">hangar.toml</a></li><li><a href="#single-files">Single files</a></li><li><a href="#the-concatenated-pattern">The concatenated pattern</a></li><li><a href="#conventions-that-make-it-survivable">Conventions that make it survivable</a></li><li><a href="#a-makefile-shaped-example">A Makefile-shaped example</a></li><li><a href="#what-is-still-missing">What is still missing</a></li></ul></aside>
