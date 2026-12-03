@@ -210,13 +210,14 @@ error: expected an identifier for parameter name, found 'lend'
 No `lend` / `lend mut` parameters, no `'a` lifetimes, no outlives bounds, no
 `Shared<T>` / `Weak<T>`, no `.clone()`, no `trust me`.
 
-Every parameter is by value, and shapes are handles into runtime storage — so a
-task that mutates a shape parameter's field affects the caller. Return a fresh
-shape when you want isolation.
+Every parameter is by value. In default V3, shapes are handles into runtime
+storage, so a mutation made by a task can be visible through the caller's
+handle. Construct a separate shape when you want isolation.
 
-`--strict-borrow` enables a Phase-1 checker for single-owner moves, and
-`fixed` pilots are always immutable; that is the whole of V3's ownership
-story.
+[`--strict-borrow`](cli.html#--strict-borrow) enables Phase-1 move checking at
+bindings and ordinary task calls. Direct mutation through a `fixed pilot`
+is rejected with or without the flag. Neither rule specifies when storage
+is reclaimed.
 
 ## Concurrency
 

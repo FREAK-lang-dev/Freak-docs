@@ -276,5 +276,10 @@
   },
   "wrong_type": {
     "rejected_with": "local declaration type mismatch|sorties expects int but got bool"
+  },
+  "word_argument_lent": {
+    "stdout_any_of": [
+      "cat\ncat"
+    ]
   }
 }

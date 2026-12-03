@@ -123,21 +123,28 @@ The one automatic conversion from Chapter 3 applies here too. In the first
 listing, `area(3, 2.5)` passes the int `3` to a `num` parameter, and that is
 accepted. The opposite, a num where an int is expected, is an error.
 
-## A task gets its own copy
+## What happens to an argument
 
-When you pass a number, a word or a bool to a task, the task receives a copy.
-Changing the parameter inside the task changes the copy. The caller's pilot is
-untouched.
+An `int`, `num` or `bool` is copied into a task. Changing the parameter
+does not change the caller's binding.
 
 {{example:book_by_value}}
 
 This is why `refuel` has to give back the new level. There is no way for it to
 reach into `main` and change `fuel`.
 
-> [!note]
-> Shapes and lists, the larger values introduced in Part II, behave
-> differently: a task that receives one can change the caller's copy. Part III
-> explains why, and what ownership has to do with it.
+For a `word`, V3.5 can pass the bytes without copying them. That is a runtime
+detail, not an ownership rule. In a [default build](tasks.html#parameters-are-by-value),
+the caller can read the word after this call. With
+[`--strict-borrow`](cli.html#--strict-borrow), the call moves it and the last
+`say` is a compile-time error, even though `show` only prints it:
+
+{{diagnostic:book_word_argument_moved}}
+
+A regular by-value task also moves a list or shape under the flag. In the
+default mode, a task mutating a shared list or shape may instead change the
+same value the caller sees. See the [shapes chapter](book-shapes.html) and
+the [lists chapter](book-lists.html) for examples.
 
 ## Order does not matter
 
@@ -275,6 +282,15 @@ of braces and `give back`:
 The pipe works as it does in V3:
 
 {{v4:pipe}}
+
+In this bundled V4 preview, ordinary by-value calls move a word without a
+flag. To let a read-only task use the word and leave it with the caller,
+write `lend` on both the parameter and the argument:
+
+{{v4:word_argument_lent}}
+
+Without the call-site `lend`, the preview rejects the call to that borrowed
+parameter. V3.5 does not parse the borrowed parameter syntax.
 
 ## Planned
 
