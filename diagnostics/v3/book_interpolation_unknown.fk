@@ -1,0 +1,4 @@
+task main() {
+    pilot callsign = "Valkyrie-1"
+    say "Cleared: {calsign}"
+}

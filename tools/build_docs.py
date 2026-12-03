@@ -38,6 +38,9 @@ NAV = [
         ("book-pilots-and-types", "3 · Pilots, values and types"),
         ("book-tasks", "4 · Tasks"),
         ("book-control-flow", "5 · Control flow"),
+        ("book-words", "6 · Words"),
+        ("book-shapes", "7 · Shapes"),
+        ("book-methods", "8 · Methods and impl"),
     ]),
     ("Start here", [
         ("index", "Overview"),

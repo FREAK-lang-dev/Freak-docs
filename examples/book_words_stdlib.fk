@@ -1,0 +1,10 @@
+-- Tasks from std/string.fk take the word as their first argument.
+task main() {
+    say string_reverse("Café")
+    say string_center("TSF", 9, "*")
+    say string_pad_left("7", 3, "0")
+    say string_strip_prefix("callsign:Valkyrie", "callsign:")
+    say string_index_of("Valkyrie", "kyr")
+    say string_index_of("Valkyrie", "xyz")
+    say string_count("banana", "an")
+}

@@ -1,0 +1,4 @@
+task main() {
+    pilot names = "Hayase,Kagami".split(",")
+    say "Pilots: {names}"
+}

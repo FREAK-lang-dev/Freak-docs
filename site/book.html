@@ -29,6 +29,9 @@
 <li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
 <li><a href="book-tasks.html">4 · Tasks</a></li>
 <li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
@@ -67,8 +70,8 @@
 <p class="lede">Learn FREAK from the first program to the compiler&#x27;s insides, with every listing compiled and run before it was printed.</p>
 <p>This is a book you read in order. It starts by installing the compiler and printing one line, and it ends inside the compiler that printed it. Along the way it teaches the language that ships today, shows where the next compiler already behaves differently, and marks clearly the parts of FREAK that exist only on paper so far.</p>
 <p>If you want to look something up instead, the reference pages in the sidebar are organised by topic. This book is organised by what you need to know next.</p>
-<div class="summary-card"><div class="sc-num">88/88</div><div class="sc-body"><strong>executable examples compile and pass</strong><span>Verified with freak 0.16.0 (Afterburner) on 2026-12-03T16:43:21Z. Every code block on this site marked <em>compiles</em> was built, executed, and checked against its reviewed expected output.</span></div></div>
-<div class="summary-card v4"><div class="sc-num">47/47</div><div class="sc-body"><strong>V4 notes match the V4 preview in FREAK v0.16.0</strong><span>Checked with <code>freak v4</code> from the v0.16.0 release, built from Freak-lang commit <code>6704b88562</code> (2026-11-30), on 2026-12-03T16:43:40Z. V4 has no release of its own; these notes describe that preview and nothing newer.</span></div></div>
+<div class="summary-card"><div class="sc-num">106/106</div><div class="sc-body"><strong>executable examples compile and pass</strong><span>Verified with freak 0.16.0 (Afterburner) on 2026-12-03T17:00:32Z. Every code block on this site marked <em>compiles</em> was built, executed, and checked against its reviewed expected output.</span></div></div>
+<div class="summary-card v4"><div class="sc-num">54/54</div><div class="sc-body"><strong>V4 notes match the V4 preview in FREAK v0.16.0</strong><span>Checked with <code>freak v4</code> from the v0.16.0 release, built from Freak-lang commit <code>6704b88562</code> (2026-11-30), on 2026-12-03T17:00:51Z. V4 has no release of its own; these notes describe that preview and nothing newer.</span></div></div>
 <h2 id="three-kinds-of-statement">Three kinds of statement<a class="anchor" href="#three-kinds-of-statement" aria-label="Link to this section">#</a></h2>
 <p>FREAK has two compilers and one specification, and they do not agree yet. The book never blurs them.</p>
 <div class="tablewrap"><table><thead><tr><th>Mark</th><th>Means</th><th>Checked against</th></tr></thead><tbody><tr><td>Ordinary text and listings</td><td>It works in <strong>V3</strong>, the compiler you can install</td><td>The released V3 compiler: each listing was built, run, and its output compared</td></tr><tr><td><strong>In V4</strong> sections and boxes</td><td>The next compiler, <strong>V4</strong>, behaves this way</td><td>The V4 preview bundled in that same release (<code>freak v4</code>), named on every page</td></tr><tr><td><strong>Planned</strong> boxes</td><td>The specification describes it; no compiler runs it yet</td><td>The specification only. Treat it as a plan, not a promise</td></tr></tbody></table></div>
@@ -82,9 +85,9 @@
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      88/88 examples match their reviewed expected output. Illustrative snippets
+      106/106 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 47/47 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 54/54 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#three-kinds-of-statement">Three kinds of statement</a></li><li><a href="#part-i-first-sortie">Part I: First sortie</a></li><li><a href="#still-to-be-written">Still to be written</a></li></ul></aside>

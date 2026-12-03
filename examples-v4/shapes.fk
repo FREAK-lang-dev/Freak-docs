@@ -1,0 +1,23 @@
+-- V4 takes the fields in any order.
+shape Engine {
+    model: word
+    thrust: int
+}
+
+shape Fighter {
+    callsign: word
+    fuel: int
+    engine: Engine
+}
+
+task main() -> int {
+    pilot jet = Fighter {
+        fuel: 40,
+        engine: Engine { thrust: 9, model: "FE-108" },
+        callsign: "Valkyrie-1"
+    }
+    jet.fuel += 15
+    jet.engine.thrust += 1
+    say "{jet.callsign}: fuel {jet.fuel}, {jet.engine.model} at {jet.engine.thrust}"
+    give back 0
+}

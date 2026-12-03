@@ -1,0 +1,10 @@
+task main() {
+    pilot sorties = 12
+    pilot rating = 4.0
+    pilot mut log = "takeoff"
+    log += ", climb"
+    log = log + ", cruise"
+    say log
+    say "sorties: " + sorties.to_word()
+    say "rating: " + rating.to_word()
+}

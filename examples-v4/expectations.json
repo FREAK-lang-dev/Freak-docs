@@ -84,6 +84,14 @@
       "Hello, FREAK!"
     ]
   },
+  "method_without_type": {
+    "rejected_with": "native type not yet supported: unknown"
+  },
+  "methods": {
+    "stdout_any_of": [
+      "Valkyrie-1 (70 fuel)"
+    ]
+  },
   "missing_return": {
     "rejected_with": "missing return|rank_for must give back int on every route"
   },
@@ -107,6 +115,11 @@
       ""
     ],
     "exit_code": 3
+  },
+  "operator_add": {
+    "stdout_any_of": [
+      "11, 22"
+    ]
   },
   "overflow_wraps": {
     "stdout_any_of": [
@@ -154,6 +167,14 @@
       ""
     ],
     "exit_code": 50
+  },
+  "shape_moved": {
+    "rejected_with": "Meiya remembers the field you already moved|lead was moved at statement 1"
+  },
+  "shapes": {
+    "stdout_any_of": [
+      "Valkyrie-1: fuel 55, FE-108 at 10"
+    ]
   },
   "task_void": {
     "stdout_any_of": [
@@ -211,6 +232,14 @@
   "word_pilot": {
     "stdout_any_of": [
       "Valkyrie-1, guess a number between 1 and 100."
+    ]
+  },
+  "word_trim": {
+    "rejected_with": "receiver has no matching method|word offers no method trim"
+  },
+  "words": {
+    "stdout_any_of": [
+      "4\ntrue\ntrue\nalk\ntakeoff, climb\ntrue"
     ]
   },
   "wrong_arg_count": {

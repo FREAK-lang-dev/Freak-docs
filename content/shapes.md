@@ -34,7 +34,7 @@ comma before `}` all work.
 pilot v: Vector2 = Vector2 { x: 3, y: 4 }
 ```
 
-Every field must be supplied, by name, in any order. Field labels are checked
+Every field must be supplied, by name, in declaration order. Field labels are checked
 against the declaration; an unknown or missing field is a compile error.
 
 > [!note]

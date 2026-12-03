@@ -1,0 +1,17 @@
+shape Ace {
+    callsign: word
+    sorties: int
+}
+
+task main() {
+    pilot callsign = "Valkyrie-1"
+    pilot sorties = 12
+    pilot rating = 4.5
+    pilot ready = true
+    say "{callsign}: {sorties} sorties, rating {rating}, ready: {ready}"
+
+    pilot lead = Ace { callsign: "Hayase", sorties: 31 }
+    say "{lead.callsign} leads with {lead.sorties}"
+
+    say "Braces: \{callsign\}, {} and } print as they are."
+}

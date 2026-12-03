@@ -1,0 +1,12 @@
+-- word_builder appends into one buffer instead of copying the word each time.
+task main() {
+    pilot b = word_builder::new()
+    repeat 3 times with i {
+        word_builder::append(b, "XM")
+        word_builder::append_int(b, i + 1)
+        word_builder::append(b, " ")
+    }
+    say word_builder::length(b)
+    pilot line = word_builder::finish(b)
+    say line.trim()
+}

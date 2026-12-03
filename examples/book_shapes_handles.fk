@@ -1,0 +1,25 @@
+-- A shape value is a handle. Passing it or assigning it does not copy it.
+shape Fighter {
+    callsign: word
+    fuel: int
+}
+
+task refuel(jet: Fighter, amount: int) {
+    jet.fuel += amount
+}
+
+task main() {
+    pilot lead = Fighter { callsign: "Valkyrie-1", fuel: 40 }
+    refuel(lead, 20)
+    say lead.fuel
+
+    pilot also_lead = lead
+    also_lead.fuel = 5
+    say lead.fuel
+
+    -- == asks whether two handles are the same shape, not whether
+    -- their fields are equal.
+    pilot twin = Fighter { callsign: "Valkyrie-1", fuel: 5 }
+    say lead == also_lead
+    say lead == twin
+}

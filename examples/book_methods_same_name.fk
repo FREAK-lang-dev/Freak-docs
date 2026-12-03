@@ -1,0 +1,28 @@
+-- Two shapes can each have a method with the same name.
+shape Fighter {
+    callsign: word
+}
+
+shape Carrier {
+    name: word
+    deck: int
+}
+
+impl Fighter {
+    task describe(self) -> word {
+        give back "fighter {self.callsign}"
+    }
+}
+
+impl Carrier {
+    task describe(self) -> word {
+        give back "carrier {self.name}, {self.deck} on deck"
+    }
+}
+
+task main() {
+    pilot jet = Fighter { callsign: "Valkyrie-1" }
+    pilot ship = Carrier { name: "Shinano", deck: 24 }
+    say jet.describe()
+    say ship.describe()
+}

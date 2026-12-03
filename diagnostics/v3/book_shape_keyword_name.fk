@@ -1,0 +1,8 @@
+-- Pilot is a keyword in any letter case, so it cannot name a shape.
+shape Pilot {
+    callsign: word
+}
+
+task main() {
+    say "unreachable"
+}

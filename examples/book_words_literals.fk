@@ -1,0 +1,8 @@
+-- Escapes inside a word literal.
+task main() {
+    say "Squadron:\tValkyries"
+    say "Line one\nLine two"
+    say "She said \"launch\" and meant it."
+    say "A backslash: \\"
+    say "Hex escapes: \x46\x52\x45\x41\x4b"
+}
