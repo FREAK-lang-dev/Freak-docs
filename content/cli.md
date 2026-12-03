@@ -251,8 +251,10 @@ Both backends write the same binary name. `freak run hello.fk` and
 `freak run hello.fk --c` therefore write the same `hello` (and the same
 `hello.freak-run-cache`). If you start them at the same time, each one can
 replace the other's binary before it launches. `freak run` checks the binary
-again just before starting it and refuses one it did not just verify, so you
-get a `RUN ABORTED` message instead of the wrong program.
+again just before starting it and refuses one it did not just verify, so most
+collisions end in a `RUN ABORTED` message. The check cannot cover the last
+instant between it and the launch, so a replacement that lands exactly then can
+still start the other build's program. Separate outputs avoid the race.
 
 To build side by side, give each build its own output:
 

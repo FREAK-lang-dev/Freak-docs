@@ -112,8 +112,22 @@ yourself:
 | macOS | `xcode-select --install`, or `brew install llvm` |
 | Windows | `winget install --id MartinStorsjo.LLVM-MinGW.UCRT -e`, then open a new terminal |
 
-`lld` is optional; Clang can link without it. FREAK looks for `clang` on your
-`PATH`, then for versioned names such as `clang-19`, then for Homebrew's LLVM.
+Ubuntu 22.04's plain `clang` package is Clang 14, which is too old. There,
+install the versioned package and point FREAK at it:
+
+```sh
+sudo apt install clang-15 lld-15
+export FREAK_CLANG=clang-15
+```
+
+`lld` is optional; Clang can link without it. When `FREAK_CLANG` is not set,
+FREAK picks the first Clang it finds in this order:
+
+- **Linux and macOS:** `clang` on your `PATH`, then Homebrew's LLVM, then
+  versioned names from `clang-21` down to `clang-15`.
+- **Windows:** the LLVM-MinGW toolchain installed by `winget`, then `clang` on
+  your `PATH`, then the standard LLVM install folders.
+
 To use one particular Clang, set `FREAK_CLANG` to the path of its executable.
 `freak doctor`, described next, tells you which Clang it found and whether it
 can build with it. `freak check` does not need Clang at all, so you can type

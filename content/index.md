@@ -36,7 +36,7 @@ One release ships two compilers. Use the stable one unless you are trying V4 on 
 
 | | Stable: V3.5 | Preview: V4 |
 |---|---|---|
-| Command | `freak build`, `freak run`, `freak check` | `freak v4 check\|build FILE.fk --output=ABS`, absolute paths |
+| Command | `freak build`, `freak run`, `freak check` | `freak v4 check FILE.fk`, `freak v4 build FILE.fk --output=ABS`, absolute paths |
 | Hangar packages and `use pkg::{...}` | Yes | No |
 | Standard library (`fs`, `process`, `time`, `json`, `http`, ...) | Yes | Not yet |
 | Generics, closures, `maybe`/`result` and `?`, Map/Set | No, see [Not in V3](not-in-v3.html) | Yes, partly |
