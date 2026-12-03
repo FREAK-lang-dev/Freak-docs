@@ -259,8 +259,11 @@ control: `hangar install` fills it again. On a fresh clone:
 
 ```sh
 hangar install
-freak build src/main.fk
+freak build
 ```
+
+Inside a project, `freak build` with no file name builds the entry that
+`hangar.toml` names.
 
 When `hangar.lock` exists, `hangar install` says *"Using versions from
 hangar.lock"* and installs the versions the lock names. It does not compare the

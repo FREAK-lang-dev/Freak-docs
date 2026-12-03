@@ -155,7 +155,8 @@ project.version = &quot;0.1.0&quot;</code></pre></div>
 <h3 id="from-a-clean-checkout">From a clean checkout<a class="anchor" href="#from-a-clean-checkout" aria-label="Link to this section">#</a></h3>
 <p>Commit <code>hangar.toml</code> and <code>hangar.lock</code>. Leave <code>hangar_modules/</code> out of version control: <code>hangar install</code> fills it again. On a fresh clone:</p>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>hangar install
-freak build src/main.fk</code></pre></div>
+freak build</code></pre></div>
+<p>Inside a project, <code>freak build</code> with no file name builds the entry that <code>hangar.toml</code> names.</p>
 <p>When <code>hangar.lock</code> exists, <code>hangar install</code> says <em>&quot;Using versions from hangar.lock&quot;</em> and installs the versions the lock names. It does not compare the fetched package with the checksum stored in the lock, and it records the checksum of what it fetched, so a tag moved to new content at the same version installs without an error. <code>hangar update</code> is the command that moves to newer versions, and <code>hangar outdated</code> shows what it would change.</p>
 <h2 id="single-files">Single files<a class="anchor" href="#single-files" aria-label="Link to this section">#</a></h2>
 <p>A file built on its own, outside any project, is still one translation unit in one flat global namespace. There a &quot;library&quot; is just source you concatenate ahead of your program:</p>
