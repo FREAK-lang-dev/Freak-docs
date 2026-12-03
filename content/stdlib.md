@@ -159,7 +159,8 @@ That is the entire `math::` namespace. No `log`, `exp`, `asin`, `atan2`, `abs`,
 
 | Call | Signature | Notes |
 |---|---|---|
-| `fs::read(path)` | `word -> word` | Empty word on failure |
+| `fs::read(path)` | `word -> word` | Stops the program with exit code 1 if the file cannot be read |
+| `fs::read_checked(path)` | `word -> checked read` | Inspect only with `check result`, which has an `ok(text)` and an `err(reason)` arm |
 | `fs::write(path, content)` | `word, word -> void` | |
 | `fs::append(path, content)` | `word, word -> void` | |
 | `fs::exists(path)` | `word -> bool` | |
@@ -168,9 +169,9 @@ That is the entire `math::` namespace. No `log`, `exp`, `asin`, `atan2`, `abs`,
 | `fs::make_dir(path)` | `word -> void` | |
 
 There is no `fs::copy`, `fs::move`, `fs::is_file`, `fs::is_dir`,
-`dir::create_all` or `dir::delete`, and no `result<T, E>`. The calls above report
-failure as an empty word or `false`, which cannot tell a missing file from an
-empty one.
+`dir::create_all` or `dir::delete`, and no general `result<T, E>`. Most calls
+report failure as `false`; `fs::read` stops the program instead, and
+`fs::read_checked` is the way to handle a missing or unreadable file yourself.
 
 ### Checked calls and cleanup
 
@@ -184,11 +185,14 @@ program ends.
 | `fs::read_ticket(path)` | `word -> int` | Read a whole file |
 | `fs::write_checked(path, text)` | `word, word -> int` | |
 | `fs::append_checked(path, text)` | `word, word -> int` | |
-| `fs::stat_checked(path)` | `word -> int` | Kind and size; no modification time |
+| `fs::stat_checked(path)` | `word -> int` | Look up a path; read the answer with the three calls below |
 | `fs::result_ok(h)` | `int -> bool` | |
 | `fs::result_missing(h)` | `int -> bool` | The path does not exist |
 | `fs::result_error(h)` | `int -> word` | Readable reason when it failed |
 | `fs::result_word(h)` | `int -> word` | The value of a successful read |
+| `fs::result_kind(h)` | `int -> int` | After a stat: 1 file, 2 directory, 3 link, 4 other |
+| `fs::result_size(h)` | `int -> int` | After a stat: size in bytes |
+| `fs::result_modified_ms(h)` | `int -> int` | After a stat: last modification, ms since 1970 |
 | `fs::result_release(h)` | `int -> void` | Release the handle |
 
 {{example:files_checked}}

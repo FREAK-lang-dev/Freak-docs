@@ -1,0 +1,17 @@
+-- A task with no arrow is void, but a method with no arrow does not build yet.
+shape Fighter {
+    callsign: word
+    fuel: int
+}
+
+impl Fighter {
+    task burn(lend mut self, amount: int) {
+        self.fuel -= amount
+    }
+}
+
+task main() -> int {
+    pilot jet = Fighter { callsign: "Valkyrie-1", fuel: 100 }
+    jet.burn(30)
+    give back jet.fuel
+}

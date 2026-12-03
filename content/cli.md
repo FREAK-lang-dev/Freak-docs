@@ -106,18 +106,27 @@ normally have nothing to change; these knobs exist for the rare case:
 
 ## `--strict-borrow`
 
-Without this flag V3 does no ownership checking. With it, a Phase-1 checker
-runs after type checking and enforces two rules:
+In V3.5 (FREAK 0.16.0), `--strict-borrow` enables the Phase-1 move checker.
+It applies to the C and LLVM backends. You can try it without producing
+a binary: `freak check app.fk --strict-borrow`.
 
-- **Single-owner moves** for `word`, arrays and user shapes. Use after move
-  reports *"Shirogane. You gave this away."*
-- **Copy primitives.** `int`, `num` and `bool` are copied on assignment; both
-  bindings stay valid.
+| Rule | V3.5 default | V3.5 with `--strict-borrow` |
+|---|---|---|
+| Use either name after copying an `int`, `num` or `bool` | Allowed | Allowed |
+| Reuse a `word`, `List<T>` or shape after moving it to another binding or passing it by value to a task | Not rejected by the move checker | Rejected at compile time |
+| Reassign a `fixed pilot`, write its list element or shape field, or call a list mutator through it | Rejected | Rejected |
 
-Mutability is not part of this flag. `fixed` and `grounded` pilots are always
-enforced, and plain pilots can always be reassigned. Nominal member validation
-— checking that a field or method you name actually exists on the shape —
-also always runs, flag or not.
+A plain `pilot` remains reassignable in both modes. A fixed binding prevents
+the direct mutations shown here; it does not establish deep immutability.
+The flag is not an allocator or leak detector, and a passing build is not
+a guarantee about reclamation or the lifetime of manually managed resources.
+Follow each runtime API's ownership and release rules, especially at the
+[native FFI boundary](ffi.html).
+
+[Tasks in the Freak Book](book-tasks.html) shows an ordinary word argument
+that moves and a separate V4 preview example that lends instead. The bundled
+V4 preview checks ownership without this switch; do not pass it to
+`freak v4`.
 
 ## Backends compared
 

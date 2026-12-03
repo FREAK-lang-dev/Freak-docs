@@ -499,44 +499,33 @@ Hello, Ada!
 ## In V4
 
 Since 0.16.0 every release archive carries a V4 preview compiler, which you
-reach through `freak v4` with absolute paths:
+reach through `freak v4`. It wants absolute paths:
 
 ```sh
 freak v4 build /abs/path/hello.fk --output=/abs/path/hello
+/abs/path/hello
 ```
 
-The V4 notes in this book are pinned to one development commit rather than to
-that preview. To reproduce them exactly you need a copy of the compiler
-repository at that commit and Python, and you build programs with a script
-from that repository:
+The V4 notes in this book are checked with exactly that preview, the one inside
+the release the book is pinned to, so you can rerun every V4 listing with the
+compiler you just installed. The badge on a V4 listing names the commit the
+preview was built from.
 
-```sh
-python src/compiler/v4/build_v4.py hello.fk -o hello
-./hello
-```
-
-At the commit this book is pinned to, V4 builds and runs this version of the
-first program:
+V4 builds and runs this version of the first program:
 
 {{v4:hello}}
 
 It is not quite the program you wrote for V3. The differences are the first
 concrete things to know about V4.
 
-**A task must state what it gives back.** `-> int` after the parentheses says
-that `main` gives back a whole number, and `give back 0` does it. That number
+**`-> int` on `main` is optional.** The arrow after the parentheses says that
+`main` gives back a whole number, and `give back 0` does it. That number
 becomes the program's exit code, the value the operating system receives when
-the program ends. Zero means success. V4 also accepts `-> void`, meaning
-nothing is given back. The form with no arrow at all, which V3 accepts, is
-turned away. This is true of every task at this commit, and `main` is where
-you meet it first:
+the program ends. Zero means success. Many V4 listings in this book use it to
+report a result. A task with no arrow gives nothing back, as in V3, so the
+program you wrote for V3 builds unchanged:
 
 {{v4:main_without_type}}
-
-A line beginning `v4-native-contract-error=` comes from the last stage of V4,
-the one that generates code. It is how that stage says it has met something it
-cannot build yet. The message is worded as "not yet supported": it marks a
-gap in this commit, not a rule of the language.
 
 **Statements must be inside a task.** The specification says that only
 declarations may appear at the top level of a file, and V4 enforces it. A
@@ -550,16 +539,13 @@ come the message and a detail or hint. V4 is built to hand these to an editor,
 which turns the positions into underlines. A readable command-line presentation
 is still to come.
 
-**`say` accepts a literal word only.** This commit can print text written
-directly in the program, and nothing else yet. The listing creates a named
-value with `pilot`, which Chapter 2 introduces, and tries to print it:
+**`say` prints values.** Like V3, V4 prints a word, a whole number, a decimal
+number or a truth value, and fills in `{name}` inside a word. The listing
+creates a named value with `pilot`, which Chapter 2 introduces, and prints it:
 
-{{v4:say_needs_literal}}
+{{v4:say_value}}
 
-That limits what the V4 listings in the next few chapters can show on screen.
-Most of them report their result through the exit code instead.
-
-**A semicolon is accepted**, as it is in V3 and in the specification:
+**A semicolon is accepted** as a statement separator:
 
 {{v4:semicolon}}
 
@@ -572,8 +558,8 @@ Clang. You know three commands: `freak run` to build and run, `freak build` to
 build only, and `freak check` to look for errors quickly without the standard
 library. You created a project with `freak init`.
 
-You also met V4 for the first time, and saw that it insists on tasks with a
-declared result and on keeping statements inside tasks.
+You also met V4 for the first time through `freak v4`, and saw that it runs
+the same first program and insists on keeping statements inside tasks.
 
 [Chapter 2](book-guessing-game.html) puts these pieces to work in a real
 program: a number-guessing game that reads what you type.

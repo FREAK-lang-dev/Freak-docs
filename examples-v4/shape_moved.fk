@@ -1,0 +1,11 @@
+shape Fighter {
+    callsign: word
+    fuel: int
+}
+
+task main() -> int {
+    pilot lead = Fighter { callsign: "Valkyrie-1", fuel: 40 }
+    pilot also_lead = lead
+    say lead.fuel
+    give back 0
+}

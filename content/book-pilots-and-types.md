@@ -374,14 +374,13 @@ inside a word. Reach for `to_word()` when you are building a word with `+`.
 
 ## In V4
 
-V4 agrees with V3 on the basics, and the following all hold at the pinned
-commit: ints and nums are 64 bits, int division drops the fraction, and mixed
-arithmetic produces a num.
+V4 agrees with V3 on the basics: ints and nums are 64 bits, int division drops
+the fraction, and mixed arithmetic produces a num.
 
 {{v4:int_and_num}}
 
-Int arithmetic wraps at the limits at this commit. V3 stops the program
-instead, as the specification says V4 will:
+Int arithmetic wraps at the limits in V4 today. V3 stops the program instead,
+as the specification says V4 will:
 
 {{v4:overflow_wraps}}
 
@@ -391,7 +390,33 @@ V4 also refuses a bool in an int pilot, and a duplicate name in one block:
 
 {{v4:duplicate_local}}
 
-The rest of this section is what differs.
+**Pilots follow the same rules as V3's default mode.** A pilot can be
+reassigned, and `pilot mut` is accepted as another way of saying so:
+
+{{v4:reassign}}
+
+A `fixed pilot` cannot be reassigned. V4 enforces this in its borrow checker,
+so the message comes from the last checking stage:
+
+{{v4:fixed_reassigned}}
+
+**A num is never stored in an int by accident.** Like V3, V4 refuses to store
+a num in an int pilot, to assign one, or to pass one to an int parameter, and
+its message says what to do instead:
+
+{{v4:num_into_int}}
+
+The fix is `.to_int()`, which keeps the whole part. `to_word()` turns a number
+into a word, as in V3:
+
+{{v4:num_to_int}}
+
+Not every conversion in this chapter's table is there yet. `to_num()` on an
+int is one that is missing:
+
+{{v4:conversion_methods}}
+
+The rest of this section is what differs from V3.
 
 **Keywords are reserved in lowercase only.** V4 matches a keyword by its exact
 lowercase spelling. The capitalised names that V3 refuses are ordinary names in
@@ -405,58 +430,35 @@ what it says:
 
 {{v4:truth_literal_case}}
 
-**Every pilot can be reassigned, and `mut` is not accepted.** Chapter 2 showed
-`pilot mut` being rejected. Assignment to a plain pilot works:
-
-{{v4:reassign}}
-
-That much agrees with the specification's section on pilots and with V3, both
-of which let a pilot be reassigned by default. The same section says a `fixed
-pilot` cannot be, which V3 enforces and this commit does not yet:
-
-{{v4:fixed_reassigned}}
-
-**A num is accepted where an int is required.** V3 refuses to store a num in an
-int pilot, to assign one, or to pass one to an int parameter. This commit
-accepts all three and drops the fraction without a message:
-
-{{v4:num_into_int}}
-
-**The conversion methods are missing.** `to_num()`, `to_int()` and the others
-in this chapter's table are not there yet:
-
-{{v4:conversion_methods}}
-
-**Pilots cannot be declared outside a task.** A plain top-level pilot is a
-syntax error. The specification allows only declarations and constants at the
-top level:
+**Pilots cannot be declared outside a task.** The specification allows only
+declarations and constants at the top level of a file. V4 refuses a plain
+top-level pilot and names the rule:
 
 {{v4:toplevel_pilot}}
 
-A top-level `fixed pilot` is such a constant. This commit reads it and cannot
-build it yet:
+A top-level `fixed pilot` is such a constant. V4 reads it and cannot build it
+yet:
 
 {{v4:toplevel_fixed}}
 
-**A hexadecimal literal is misread silently.** V3 reports `0xFF` as an unknown
-binding. This commit takes the leading `0` as the value and carries on:
+**There are no hexadecimal literals.** V3 reports `0xFF` as an unknown binding.
+V4 names the problem: FREAK numbers are written in decimal.
 
 {{v4:hex_literal}}
 
-**A misspelled name is not reported well yet.** V4 notices that something is
-wrong only when it tries to generate code, and says so in terms of types
-instead of naming the pilot:
+**A misspelled name is reported by name.** V4 says which name it could not
+find and how to fix it:
 
 {{v4:unknown_name}}
 
-**An inner block cannot shadow.** A second `pilot` with the same name inside a
-nested block is reported as a duplicate, where V3 allows it:
+**An inner block can shadow.** A second `pilot` with the same name inside a
+nested block is a new pilot that ends with the block, as in V3:
 
 {{v4:shadow_inner}}
 
 **V4 has more basic types.** The specification defines several that V3 lacks,
-and this commit already builds programs that use five of them. Three have a
-literal suffix, and a `char` is written in single quotes:
+and V4 already builds programs that use five of them. Three have a literal
+suffix, and a `char` is written in single quotes:
 
 {{v4:numeric_types}}
 
@@ -469,7 +471,7 @@ single character.
 > [!planned]
 > The specification defines `big`, a whole number of any size, which cannot
 > overflow, with literals written like `999b`. V3 does not have it, and the
-> pinned V4 commit recognises the type and cannot build it yet.
+> V4 preview recognises the type and cannot build it yet.
 
 {{v4:big_type}}
 

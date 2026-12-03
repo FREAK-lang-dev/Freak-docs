@@ -1,0 +1,9 @@
+-- ok is a keyword, so it cannot name a field.
+shape Reading {
+    ok: bool
+    value: int
+}
+task main() {
+    pilot r = Reading { ok: true, value: 1 }
+    say r.value
+}

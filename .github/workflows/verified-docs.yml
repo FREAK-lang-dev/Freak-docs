@@ -40,7 +40,7 @@ jobs:
       - name: Require an up-to-date committed publication
         if: github.event_name == 'pull_request'
         run: python tools/check_publication.py
-      - name: Compile, execute, check expected output, and render
+      - name: Compile, execute, check expected output (V3 and the bundled V4 preview), and render
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ inputs.release }}
@@ -58,42 +58,9 @@ jobs:
           name: docs-v3-source-update
           path: |
             examples/verified.json
+            examples-v4/verified.json
             site/
           if-no-files-found: error
-          retention-days: 30
-
-  verify-v4:
-    # The V4 notes describe one pinned development commit. This job rebuilds
-    # every examples-v4 program with that commit and fails on any difference.
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Read the pinned V4 snapshot
-        id: pin
-        run: echo "commit=$(cat v4-snapshot.txt)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
-        with:
-          repository: FREAK-lang-dev/Freak-lang
-          ref: ${{ steps.pin.outputs.commit }}
-          path: .work/freak-lang
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install native linker toolchain
-        run: sudo apt-get update && sudo apt-get install -y clang
-      - name: Build, run and check every V4 example against the pinned commit
-        run: python tools/verify_v4.py --checkout .work/freak-lang --output .work/v4-verified.json
-      - name: Upload fresh V4 evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: docs-v4-snapshot-evidence
-          path: .work/v4-verified.json
-          if-no-files-found: warn
           retention-days: 30
 
   propose-update:
@@ -125,4 +92,5 @@ jobs:
             before merging. A failing example blocks generation and upload.
           add-paths: |
             examples/verified.json
+            examples-v4/verified.json
             site/

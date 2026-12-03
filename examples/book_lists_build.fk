@@ -1,0 +1,19 @@
+task main() {
+    -- An empty list needs its element type written down.
+    pilot names: List<word> = List::new()
+    names.push("Hayase")
+    names.push("Kagami")
+    say names.length()
+
+    -- n copies of one value.
+    pilot scores = List::filled(0, 4)
+    say scores.join(" ")
+
+    -- Room for 100 elements, and still no elements.
+    pilot readings: List<int> = List::with_capacity(100)
+    say readings.capacity()
+    say readings.length()
+
+    names.clear()
+    say names.length()
+}

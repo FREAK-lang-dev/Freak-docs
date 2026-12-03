@@ -1,0 +1,11 @@
+[project]
+name = "wing"
+version = "0.1.0"
+kind = "app"
+entry = "src/main.fk"
+
+[modules]
+fuel = "src/fuel.fk"
+radio = "src/radio.fk"
+
+[dependencies]

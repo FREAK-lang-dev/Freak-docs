@@ -1,0 +1,14 @@
+shape Fighter {
+    callsign: word
+    fuel: int
+}
+
+task refuel(jet: Fighter, amount: int) {
+    jet.fuel += amount
+}
+
+task main() {
+    pilot lead = Fighter { callsign: "Valkyrie-1", fuel: 40 }
+    refuel(lead, 20)
+    say lead.fuel
+}

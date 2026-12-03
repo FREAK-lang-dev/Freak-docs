@@ -1,0 +1,10 @@
+use self::roster::{squadron_size, callsign_for}
+
+task main() {
+    pilot mut slot = 0
+    repeat squadron_size() times {
+        pilot callsign = callsign_for(slot)
+        say "slot {slot}: {callsign}"
+        slot += 1
+    }
+}

@@ -1,0 +1,9 @@
+shape Fighter {
+    callsign: word
+    fuel: int
+}
+
+-- Fields are given in the order they were declared.
+task main() {
+    pilot jet = Fighter { fuel: 40, callsign: "Valkyrie-1" }
+}

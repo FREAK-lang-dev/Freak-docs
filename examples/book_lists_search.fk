@@ -1,0 +1,10 @@
+task main() {
+    pilot squad = ["Hayase", "Kagami", "Mitsurugi"]
+    say squad.contains("Kagami")
+    say squad.contains("Shirogane")
+    say squad.join(", ")
+
+    pilot again = "Hayase,Kagami,Mitsurugi".split(",")
+    say squad == again
+    say [1, 2, 3] == [1, 2]
+}

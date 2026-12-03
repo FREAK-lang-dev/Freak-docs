@@ -4,13 +4,15 @@
   "channel": "development",
   "snapshot": {
     "repository": "FREAK-lang-dev/Freak-lang",
-    "commit": "7c9a1f3c2778e2fb23dbfd12132ade16b0a2c16d",
-    "commit_date": "2026-10-04T12:28:44+03:00"
+    "commit": "6704b88562108f0511901662053b81d4aee59b12",
+    "commit_date": "2026-11-30T19:33:57Z",
+    "release": "v0.16.0",
+    "v4_source_input_sha256": "c47ac582b3cc7e4a4700b361eaa2fcd811beb7e71844c99b913b783fc51a21e7"
   },
-  "input_sha256": "28f2536e5dffc1c113f21702a5b3d29b3902402f824162afeef6384418ee8e5b",
-  "generated_utc": "2026-10-13T16:14:34Z",
-  "total": 46,
-  "passed": 46,
+  "input_sha256": "e671b5cd1cc97cc9e54c41d6eeff48382c03e3a588c06b324d1938f786c5f11e",
+  "generated_utc": "2026-12-03T19:15:31Z",
+  "total": 61,
+  "passed": 61,
   "examples": {
     "arrow_task": {
       "name": "arrow_task",
@@ -21,7 +23,7 @@
       "errors": [],
       "exit_code": 25,
       "stdout": "",
-      "elapsed_ms": 14767
+      "elapsed_ms": 2410
     },
     "ask": {
       "name": "ask",
@@ -30,8 +32,8 @@
       "built": false,
       "passed": true,
       "errors": [],
-      "diagnostic": "v4-native-contract-error=native type not yet supported: unknown",
-      "elapsed_ms": 4006
+      "diagnostic": "2|0@38:41|unknown task: ask|no task called ask is declared or imported; check the spelling, or declare it with task",
+      "elapsed_ms": 1104
     },
     "big_type": {
       "name": "big_type",
@@ -41,7 +43,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "v4-native-contract-error=native type not yet supported: big",
-      "elapsed_ms": 4132
+      "elapsed_ms": 890
     },
     "conversion_methods": {
       "name": "conversion_methods",
@@ -51,7 +53,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "2|0@69:86|receiver has no matching method|int offers no method to_num",
-      "elapsed_ms": 4135
+      "elapsed_ms": 1085
     },
     "declared_later": {
       "name": "declared_later",
@@ -62,7 +64,7 @@
       "errors": [],
       "exit_code": 42,
       "stdout": "",
-      "elapsed_ms": 5424
+      "elapsed_ms": 4351
     },
     "duplicate_local": {
       "name": "duplicate_local",
@@ -72,17 +74,18 @@
       "passed": true,
       "errors": [],
       "diagnostic": "2|0@45:60|duplicate local declaration|fuel already exists in this scope",
-      "elapsed_ms": 4120
+      "elapsed_ms": 1113
     },
     "else_if_give_back": {
       "name": "else_if_give_back",
       "file": "else_if_give_back.fk",
       "source": "-- Every branch gives back, so nothing follows the chain.\ntask sign(n: int) -> int {\n    if n > 0 {\n        give back 1\n    } else if n < 0 {\n        give back 2\n    } else {\n        give back 3\n    }\n}\n\ntask main() -> int {\n    give back sign(5)\n}\n",
-      "built": false,
+      "built": true,
       "passed": true,
       "errors": [],
-      "diagnostic": "2|0@58:202|mir cfg unreachable live block|sign block 5 has no predecessors but still carries live statements or control flow",
-      "elapsed_ms": 4132
+      "exit_code": 1,
+      "stdout": "",
+      "elapsed_ms": 5538
     },
     "else_if_trailing": {
       "name": "else_if_trailing",
@@ -93,28 +96,50 @@
       "errors": [],
       "exit_code": 123,
       "stdout": "",
-      "elapsed_ms": 5331
+      "elapsed_ms": 5287
+    },
+    "failure_maybe": {
+      "name": "failure_maybe",
+      "file": "failure_maybe.fk",
+      "source": "-- V4 preview: maybe<T> for a value that may be missing.\ntask find_slot(wanted: word) -> maybe<int> {\n    if wanted == \"Black-6\" { give back some(2) }\n    give back nobody\n}\n\ntask main() {\n    pilot slot = find_slot(\"Storm-3\") or else -1\n    say slot\n    check find_slot(\"Black-6\") {\n        got s -> say \"slot {s}\"\n        nobody -> say \"not found\"\n    }\n}\n",
+      "built": true,
+      "passed": true,
+      "errors": [],
+      "exit_code": 0,
+      "stdout": "-1\nslot 2",
+      "elapsed_ms": 3746
+    },
+    "failure_result": {
+      "name": "failure_result",
+      "file": "failure_result.fk",
+      "source": "-- V4 preview: a task can give back a result, and `?` passes an err up.\ntask fuel_reading(text: word) -> result<int, word> {\n    if text == \"75\" { give back ok(75) }\n    give back err(\"not a number\")\n}\n\ntask doubled(text: word) -> result<int, word> {\n    pilot amount = fuel_reading(text)?\n    give back ok(amount * 2)\n}\n\ntask main() {\n    check result doubled(\"75\") {\n        ok(v) -> say \"doubled {v}\"\n        err(e) -> say \"failed: {e}\"\n    }\n    check result doubled(\"lots\") {\n        ok(v) -> say \"doubled {v}\"\n        err(e) -> say \"failed: {e}\"\n    }\n}\n",
+      "built": true,
+      "passed": true,
+      "errors": [],
+      "exit_code": 0,
+      "stdout": "doubled 150\nfailed: not a number",
+      "elapsed_ms": 4705
     },
     "fixed_reassigned": {
       "name": "fixed_reassigned",
       "file": "fixed_reassigned.fk",
-      "source": "-- `fixed` is accepted, and not enforced at this commit.\ntask main() -> int {\n    fixed pilot fuel = 50\n    fuel = 75\n    give back fuel\n}\n",
-      "built": true,
+      "source": "task main() -> int {\n    fixed pilot fuel = 50\n    fuel = 75\n    give back fuel\n}\n",
+      "built": false,
       "passed": true,
       "errors": [],
-      "exit_code": 75,
-      "stdout": "",
-      "elapsed_ms": 5230
+      "diagnostic": "2|0@51:60|fixed pilot cannot be modified|fuel belongs to an immutable binding",
+      "elapsed_ms": 1236
     },
     "for_each": {
       "name": "for_each",
       "file": "for_each.fk",
       "source": "task main() -> int {\n    pilot total = 0\n    for each reading in [12, 7, 30] {\n        total += reading\n    }\n    give back total\n}\n",
-      "built": false,
+      "built": true,
       "passed": true,
       "errors": [],
-      "diagnostic": "v4-native-contract-error=native rvalue not yet supported: List",
-      "elapsed_ms": 3976
+      "exit_code": 49,
+      "stdout": "",
+      "elapsed_ms": 4910
     },
     "guess_logic": {
       "name": "guess_logic",
@@ -125,29 +150,28 @@
       "errors": [],
       "exit_code": 7,
       "stdout": "",
-      "elapsed_ms": 5410
+      "elapsed_ms": 4924
     },
     "hello": {
       "name": "hello",
       "file": "hello.fk",
-      "source": "-- The V4 snapshot wants an explicit return type on `main`.\n-- An int given back from `main` becomes the exit code.\ntask main() -> int {\n    say \"Hello, FREAK!\"\n    give back 0\n}\n",
+      "source": "-- `-> int` on `main` is optional in V4; this listing uses it.\n-- An int given back from `main` becomes the exit code.\ntask main() -> int {\n    say \"Hello, FREAK!\"\n    give back 0\n}\n",
       "built": true,
       "passed": true,
       "errors": [],
       "exit_code": 0,
       "stdout": "Hello, FREAK!",
-      "elapsed_ms": 5221
+      "elapsed_ms": 5243
     },
     "hex_literal": {
       "name": "hex_literal",
       "file": "hex_literal.fk",
-      "source": "-- V3 rejects this literal. This V4 commit reads it as 0 and carries on.\ntask main() -> int {\n    pilot mask = 0xFF\n    give back mask + 7\n}\n",
-      "built": true,
+      "source": "-- V3 rejects this literal, and V4 rejects it too, with a named diagnostic.\ntask main() -> int {\n    pilot mask = 0xFF\n    give back mask + 7\n}\n",
+      "built": false,
       "passed": true,
       "errors": [],
-      "exit_code": 7,
-      "stdout": "",
-      "elapsed_ms": 5372
+      "diagnostic": "2|0@114:118|hexadecimal literals are not part of FREAK: 0xFF|write the value in decimal; FREAK numbers are decimal only",
+      "elapsed_ms": 1304
     },
     "if_needs_bool": {
       "name": "if_needs_bool",
@@ -157,7 +181,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "2|0@45:68|if condition must be bool|got int",
-      "elapsed_ms": 3976
+      "elapsed_ms": 973
     },
     "int_and_num": {
       "name": "int_and_num",
@@ -168,7 +192,7 @@
       "errors": [],
       "exit_code": 36,
       "stdout": "",
-      "elapsed_ms": 5284
+      "elapsed_ms": 2851
     },
     "keyword_case": {
       "name": "keyword_case",
@@ -179,7 +203,28 @@
       "errors": [],
       "exit_code": 7,
       "stdout": "",
-      "elapsed_ms": 5175
+      "elapsed_ms": 4759
+    },
+    "list_pop": {
+      "name": "list_pop",
+      "file": "list_pop.fk",
+      "source": "task main() -> int {\n    pilot fuel = [40, 75, 20]\n    say fuel.pop()\n    give back 0\n}\n",
+      "built": false,
+      "passed": true,
+      "errors": [],
+      "diagnostic": "2|0@58:69|receiver has no matching method|List<int> offers no method pop\n2|0@55:69|say value has no supported display contract|say currently displays word, int, num, or bool; got unknown",
+      "elapsed_ms": 628
+    },
+    "lists": {
+      "name": "lists",
+      "file": "lists.fk",
+      "source": "task main() -> int {\n    pilot fuel = [40, 75, 20]\n    fuel.push(90)\n    say fuel.length()\n    say fuel[1]\n    fuel[2] = 25\n    pilot mut total = 0\n    for each f in fuel {\n        total += f\n    }\n    say total\n    give back 0\n}\n",
+      "built": true,
+      "passed": true,
+      "errors": [],
+      "exit_code": 0,
+      "stdout": "4\n75\n230",
+      "elapsed_ms": 5612
     },
     "loops": {
       "name": "loops",
@@ -190,17 +235,39 @@
       "errors": [],
       "exit_code": 51,
       "stdout": "",
-      "elapsed_ms": 5228
+      "elapsed_ms": 3693
     },
     "main_without_type": {
       "name": "main_without_type",
       "file": "main_without_type.fk",
       "source": "task main() {\n    say \"Hello, FREAK!\"\n}\n",
+      "built": true,
+      "passed": true,
+      "errors": [],
+      "exit_code": 0,
+      "stdout": "Hello, FREAK!",
+      "elapsed_ms": 5112
+    },
+    "method_without_type": {
+      "name": "method_without_type",
+      "file": "method_without_type.fk",
+      "source": "-- A task with no arrow is void, but a method with no arrow does not build yet.\nshape Fighter {\n    callsign: word\n    fuel: int\n}\n\nimpl Fighter {\n    task burn(lend mut self, amount: int) {\n        self.fuel -= amount\n    }\n}\n\ntask main() -> int {\n    pilot jet = Fighter { callsign: \"Valkyrie-1\", fuel: 100 }\n    jet.burn(30)\n    give back jet.fuel\n}\n",
       "built": false,
       "passed": true,
       "errors": [],
       "diagnostic": "v4-native-contract-error=native type not yet supported: unknown",
-      "elapsed_ms": 3911
+      "elapsed_ms": 805
+    },
+    "methods": {
+      "name": "methods",
+      "file": "methods.fk",
+      "source": "shape Fighter {\n    callsign: word\n    fuel: int\n}\n\nimpl Fighter {\n    task new(callsign: word) -> Fighter {\n        give back Fighter { callsign: callsign, fuel: 100 }\n    }\n    task describe(lend self) -> word {\n        give back \"{self.callsign} ({self.fuel} fuel)\"\n    }\n    task burn(lend mut self, amount: int) -> void {\n        self.fuel -= amount\n    }\n}\n\ntask main() -> int {\n    pilot jet = Fighter::new(\"Valkyrie-1\")\n    jet.burn(30)\n    say jet.describe()\n    give back 0\n}\n",
+      "built": true,
+      "passed": true,
+      "errors": [],
+      "exit_code": 0,
+      "stdout": "Valkyrie-1 (70 fuel)",
+      "elapsed_ms": 4172
     },
     "missing_return": {
       "name": "missing_return",
@@ -210,7 +277,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "2|0@0:75|missing return|rank_for must give back int on every route",
-      "elapsed_ms": 3993
+      "elapsed_ms": 921
     },
     "named_arguments": {
       "name": "named_arguments",
@@ -221,18 +288,39 @@
       "errors": [],
       "exit_code": 11,
       "stdout": "",
-      "elapsed_ms": 5175
+      "elapsed_ms": 3643
+    },
+    "nested_lists": {
+      "name": "nested_lists",
+      "file": "nested_lists.fk",
+      "source": "-- V3 cannot nest lists. V4 can.\ntask main() -> int {\n    pilot grid = [[1, 2], [3, 4, 5]]\n    say grid.length()\n    say grid[1].length()\n    say grid[1][2]\n    give back 0\n}\n",
+      "built": true,
+      "passed": true,
+      "errors": [],
+      "exit_code": 0,
+      "stdout": "2\n3\n5",
+      "elapsed_ms": 4087
     },
     "num_into_int": {
       "name": "num_into_int",
       "file": "num_into_int.fk",
-      "source": "-- V3 refuses all three of these. This V4 commit drops the fraction\n-- and says nothing.\ntask whole(n: int) -> int {\n    give back n\n}\n\ntask main() -> int {\n    pilot sorties: int = 2.5                    -- becomes 2\n    pilot fuel = 10\n    fuel = 7.9                                  -- becomes 7\n    give back sorties * 10 + fuel + whole(3.99) -- 20 + 7 + 3\n}\n",
+      "source": "-- V3 refuses all three of these, and so does V4.\ntask whole(n: int) -> int {\n    give back n\n}\n\ntask main() -> int {\n    pilot sorties: int = 2.5\n    pilot fuel = 10\n    fuel = 7.9\n    give back sorties * 10 + fuel + whole(3.99)\n}\n",
+      "built": false,
+      "passed": true,
+      "errors": [],
+      "diagnostic": "2|0@122:146|local declaration type mismatch|sorties expects int but got num; FREAK never drops a fraction silently; convert explicitly with .to_int(), which traps if the value does not fit\n2|0@171:181|assignment type mismatch|cannot assign num into int; FREAK never drops a fraction silently; convert explicitly with .to_int(), which traps if the value does not fit\n2|0@217:229|call argument type mismatch|whole argument 1 expects int but got num; FREAK never drops a fraction silently; convert explicitly with .to_int(), which traps if the value does not fit",
+      "elapsed_ms": 1105
+    },
+    "num_to_int": {
+      "name": "num_to_int",
+      "file": "num_to_int.fk",
+      "source": "task main() -> int {\n    pilot average = 7.9\n    pilot whole: int = average.to_int()\n    pilot label = \"whole part: \" + whole.to_word()\n    say label\n    give back whole\n}\n",
       "built": true,
       "passed": true,
       "errors": [],
-      "exit_code": 30,
-      "stdout": "",
-      "elapsed_ms": 5247
+      "exit_code": 7,
+      "stdout": "whole part: 7",
+      "elapsed_ms": 4171
     },
     "numeric_types": {
       "name": "numeric_types",
@@ -243,7 +331,18 @@
       "errors": [],
       "exit_code": 3,
       "stdout": "",
-      "elapsed_ms": 6095
+      "elapsed_ms": 4697
+    },
+    "operator_add": {
+      "name": "operator_add",
+      "file": "operator_add.fk",
+      "source": "shape Vec2 {\n    x: int\n    y: int\n}\n\nimpl Add for Vec2 {\n    task add(self, other: Vec2) -> Vec2 {\n        give back Vec2 { x: self.x + other.x, y: self.y + other.y }\n    }\n}\n\ntask main() -> int {\n    pilot a = Vec2 { x: 1, y: 2 }\n    pilot b = Vec2 { x: 10, y: 20 }\n    pilot c = a + b\n    say \"{c.x}, {c.y}\"\n    give back 0\n}\n",
+      "built": true,
+      "passed": true,
+      "errors": [],
+      "exit_code": 0,
+      "stdout": "11, 22",
+      "elapsed_ms": 3472
     },
     "overflow_wraps": {
       "name": "overflow_wraps",
@@ -254,39 +353,40 @@
       "errors": [],
       "exit_code": 1,
       "stdout": "",
-      "elapsed_ms": 6219
+      "elapsed_ms": 3625
     },
     "pilot_mut": {
       "name": "pilot_mut",
       "file": "pilot_mut.fk",
       "source": "task main() -> int {\n    pilot mut fuel = 50\n    fuel = 75\n    give back fuel\n}\n",
-      "built": false,
-      "passed": true,
-      "errors": [],
-      "diagnostic": "2|0@25:44|unsupported local pattern|use a single name, (a, b, ...), or [a, b, ...]",
-      "elapsed_ms": 3936
-    },
-    "pipe_ignored": {
-      "name": "pipe_ignored",
-      "file": "pipe_ignored.fk",
-      "source": "-- V3 gives 11 for this: double(5) is 10, offset(10, 1) is 11.\n-- This V4 snapshot accepts the pipes and ignores them, leaving 5.\ntask double(n: int) -> int { give back n * 2 }\ntask offset(n: int, by: int) -> int { give back n + by }\n\ntask main() -> int {\n    give back 5 |> double() |> offset(1)\n}\n",
       "built": true,
       "passed": true,
       "errors": [],
-      "exit_code": 5,
+      "exit_code": 75,
       "stdout": "",
-      "elapsed_ms": 6016
+      "elapsed_ms": 2027
+    },
+    "pipe": {
+      "name": "pipe",
+      "file": "pipe.fk",
+      "source": "-- double(5) is 10, then offset(10, 1) is 11, as in V3.\ntask double(n: int) -> int { give back n * 2 }\ntask offset(n: int, by: int) -> int { give back n + by }\n\ntask main() -> int {\n    give back 5 |> double() |> offset(1)\n}\n",
+      "built": true,
+      "passed": true,
+      "errors": [],
+      "exit_code": 11,
+      "stdout": "",
+      "elapsed_ms": 1927
     },
     "reassign": {
       "name": "reassign",
       "file": "reassign.fk",
-      "source": "-- At this snapshot every pilot can be reassigned; `mut` is not accepted yet.\ntask main() -> int {\n    pilot fuel = 50\n    fuel = 75\n    fuel += 5\n    give back fuel\n}\n",
+      "source": "-- A plain pilot can be reassigned in V4, as in V3; `fixed pilot` cannot.\ntask main() -> int {\n    pilot fuel = 50\n    fuel = 75\n    fuel += 5\n    give back fuel\n}\n",
       "built": true,
       "passed": true,
       "errors": [],
       "exit_code": 80,
       "stdout": "",
-      "elapsed_ms": 6208
+      "elapsed_ms": 1854
     },
     "recursion": {
       "name": "recursion",
@@ -297,17 +397,18 @@
       "errors": [],
       "exit_code": 55,
       "stdout": "",
-      "elapsed_ms": 6153
+      "elapsed_ms": 1919
     },
-    "say_needs_literal": {
-      "name": "say_needs_literal",
-      "file": "say_needs_literal.fk",
+    "say_value": {
+      "name": "say_value",
+      "file": "say_value.fk",
       "source": "task main() -> int {\n    pilot sorties = 12\n    say sorties\n    give back 0\n}\n",
-      "built": false,
+      "built": true,
       "passed": true,
       "errors": [],
-      "diagnostic": "2|0@48:59|say nonliteral is not yet supported|W1 say requires exactly one static word literal; word values, expressions, and methods need the later word runtime slices",
-      "elapsed_ms": 4953
+      "exit_code": 0,
+      "stdout": "12",
+      "elapsed_ms": 2343
     },
     "semicolon": {
       "name": "semicolon",
@@ -318,17 +419,49 @@
       "errors": [],
       "exit_code": 50,
       "stdout": "",
-      "elapsed_ms": 5445
+      "elapsed_ms": 2407
     },
     "shadow_inner": {
       "name": "shadow_inner",
       "file": "shadow_inner.fk",
       "source": "task main() -> int {\n    pilot fuel = 50\n    if fuel > 25 {\n        pilot fuel = 75\n    }\n    give back fuel\n}\n",
+      "built": true,
+      "passed": true,
+      "errors": [],
+      "exit_code": 50,
+      "stdout": "",
+      "elapsed_ms": 3868
+    },
+    "shape_moved": {
+      "name": "shape_moved",
+      "file": "shape_moved.fk",
+      "source": "shape Fighter {\n    callsign: word\n    fuel: int\n}\n\ntask main() -> int {\n    pilot lead = Fighter { callsign: \"Valkyrie-1\", fuel: 40 }\n    pilot also_lead = lead\n    say lead.fuel\n    give back 0\n}\n",
       "built": false,
       "passed": true,
       "errors": [],
-      "diagnostic": "2|0@68:83|duplicate local declaration|fuel already exists in this scope",
-      "elapsed_ms": 4109
+      "diagnostic": "2|0@166:179|Meiya remembers the field you already moved|lead was moved at statement 1, so statement 2 cannot use lead.fuel yet",
+      "elapsed_ms": 383
+    },
+    "shapes": {
+      "name": "shapes",
+      "file": "shapes.fk",
+      "source": "-- V4 takes the fields in any order.\nshape Engine {\n    model: word\n    thrust: int\n}\n\nshape Fighter {\n    callsign: word\n    fuel: int\n    engine: Engine\n}\n\ntask main() -> int {\n    pilot jet = Fighter {\n        fuel: 40,\n        engine: Engine { thrust: 9, model: \"FE-108\" },\n        callsign: \"Valkyrie-1\"\n    }\n    jet.fuel += 15\n    jet.engine.thrust += 1\n    say \"{jet.callsign}: fuel {jet.fuel}, {jet.engine.model} at {jet.engine.thrust}\"\n    give back 0\n}\n",
+      "built": true,
+      "passed": true,
+      "errors": [],
+      "exit_code": 0,
+      "stdout": "Valkyrie-1: fuel 55, FE-108 at 10",
+      "elapsed_ms": 3766
+    },
+    "structure_launch": {
+      "name": "structure_launch",
+      "file": "structure_launch.fk",
+      "source": "-- V4 preview: one file at a time, and no launch yet.\nlaunch task low(amount: int) -> bool {\n    give back amount < 20\n}\n\ntask main() {\n    say low(12)\n}\n",
+      "built": false,
+      "passed": true,
+      "errors": [],
+      "diagnostic": "2|0@54:60|launch visibility is not supported by V4 yet|remove launch; V4 builds one file, so every task is already visible inside it\n2|0@54:120|unexpected token at top level|launch",
+      "elapsed_ms": 1199
     },
     "task_void": {
       "name": "task_void",
@@ -339,17 +472,18 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "Valkyrie-1, cleared for launch.",
-      "elapsed_ms": 5466
+      "elapsed_ms": 4252
     },
     "task_without_type": {
       "name": "task_without_type",
       "file": "task_without_type.fk",
       "source": "-- `greet` has no arrow. V3 reads that as a task that gives nothing back.\ntask greet() {\n    say \"Valkyrie-1, cleared for launch.\"\n}\n\ntask main() -> int {\n    greet()\n    give back 0\n}\n",
-      "built": false,
+      "built": true,
       "passed": true,
       "errors": [],
-      "diagnostic": "v4-native-contract-error=native type not yet supported: unknown",
-      "elapsed_ms": 4222
+      "exit_code": 0,
+      "stdout": "Valkyrie-1, cleared for launch.",
+      "elapsed_ms": 3416
     },
     "toplevel_fixed": {
       "name": "toplevel_fixed",
@@ -359,7 +493,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "v4-native-contract-error=native symbol values currently support only task pointers",
-      "elapsed_ms": 4209
+      "elapsed_ms": 690
     },
     "toplevel_pilot": {
       "name": "toplevel_pilot",
@@ -368,8 +502,8 @@
       "built": false,
       "passed": true,
       "errors": [],
-      "diagnostic": "2|0@0:19|unexpected token at top level|pilot",
-      "elapsed_ms": 4107
+      "diagnostic": "2|0@0:18|root pilot needs bootstrap mode|strict root scope allows declarations and fixed pilot constants only (bible 17.4); use fixed pilot, or build this file with bootstrap mode",
+      "elapsed_ms": 631
     },
     "toplevel_statement": {
       "name": "toplevel_statement",
@@ -379,18 +513,18 @@
       "passed": true,
       "errors": [],
       "diagnostic": "2|0@68:88|unexpected token at top level|say",
-      "elapsed_ms": 4046
+      "elapsed_ms": 475
     },
     "training_arc_cap": {
       "name": "training_arc_cap",
       "file": "training_arc_cap.fk",
-      "source": "-- The condition here needs eleven passes; the cap allows three.\n-- V3 stops at 3. This V4 snapshot checks the cap's type but does not\n-- enforce it, so the loop runs until the condition is true.\ntask main() -> int {\n    pilot drills = 0\n    training arc until drills > 10 max 3 sessions {\n        drills += 1\n    }\n    give back drills\n}\n",
+      "source": "-- The condition here needs eleven passes; the cap allows three.\ntask main() -> int {\n    pilot drills = 0\n    training arc until drills > 10 max 3 sessions {\n        drills += 1\n    }\n    give back drills\n}\n",
       "built": true,
       "passed": true,
       "errors": [],
-      "exit_code": 11,
+      "exit_code": 3,
       "stdout": "",
-      "elapsed_ms": 5160
+      "elapsed_ms": 3416
     },
     "truth_literal_case": {
       "name": "truth_literal_case",
@@ -401,7 +535,7 @@
       "errors": [],
       "exit_code": 7,
       "stdout": "",
-      "elapsed_ms": 5246
+      "elapsed_ms": 4384
     },
     "unknown_name": {
       "name": "unknown_name",
@@ -410,8 +544,8 @@
       "built": false,
       "passed": true,
       "errors": [],
-      "diagnostic": "v4-native-contract-error=native type not yet supported: unknown",
-      "elapsed_ms": 3689
+      "diagnostic": "2|0@35:43|unknown name: altitude|nothing called altitude is in scope here; declare it with pilot, or check the spelling",
+      "elapsed_ms": 673
     },
     "when_default_first": {
       "name": "when_default_first",
@@ -421,7 +555,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "2|0@106:120|unreachable when arm|an earlier arm already matches every remaining value\n2|0@0:147|mir cfg unreachable live block|main block 3 has no predecessors but still carries live statements or control flow",
-      "elapsed_ms": 3675
+      "elapsed_ms": 423
     },
     "when_int": {
       "name": "when_int",
@@ -432,7 +566,7 @@
       "errors": [],
       "exit_code": 119,
       "stdout": "",
-      "elapsed_ms": 5204
+      "elapsed_ms": 3889
     },
     "with_growth": {
       "name": "with_growth",
@@ -443,7 +577,7 @@
       "errors": [],
       "exit_code": 100,
       "stdout": "",
-      "elapsed_ms": 5020
+      "elapsed_ms": 4648
     },
     "with_growth_stalled": {
       "name": "with_growth_stalled",
@@ -453,17 +587,50 @@
       "passed": true,
       "errors": [],
       "diagnostic": "2|0@67:155|training arc with growth must mutate condition subject|Yuuko found no progress for power",
-      "elapsed_ms": 3729
+      "elapsed_ms": 763
+    },
+    "word_argument_lent": {
+      "name": "word_argument_lent",
+      "file": "word_argument_lent.fk",
+      "source": "task show(lend x: word) {\n    say x\n}\ntask main() {\n    pilot a = \"cat\"\n    show(lend a)\n    say a\n}\n",
+      "built": true,
+      "passed": true,
+      "errors": [],
+      "exit_code": 0,
+      "stdout": "cat\ncat",
+      "elapsed_ms": 4785
     },
     "word_pilot": {
       "name": "word_pilot",
       "file": "word_pilot.fk",
-      "source": "task main() -> int {\n    pilot callsign = \"Valkyrie-1\"\n    give back 0\n}\n",
+      "source": "task main() -> int {\n    pilot callsign = \"Valkyrie-1\"\n    say \"{callsign}, guess a number between 1 and 100.\"\n    give back 0\n}\n",
+      "built": true,
+      "passed": true,
+      "errors": [],
+      "exit_code": 0,
+      "stdout": "Valkyrie-1, guess a number between 1 and 100.",
+      "elapsed_ms": 4149
+    },
+    "word_trim": {
+      "name": "word_trim",
+      "file": "word_trim.fk",
+      "source": "task main() -> int {\n    pilot callsign = \"  Valkyrie-1  \"\n    say callsign.trim()\n    give back 0\n}\n",
       "built": false,
       "passed": true,
       "errors": [],
-      "diagnostic": "v4-native-contract-error=native words currently support only literal say operands",
-      "elapsed_ms": 3854
+      "diagnostic": "2|0@66:82|receiver has no matching method|word offers no method trim\n2|0@63:82|say value has no supported display contract|say currently displays word, int, num, or bool; got unknown",
+      "elapsed_ms": 1124
+    },
+    "words": {
+      "name": "words",
+      "file": "words.fk",
+      "source": "-- In V4, length() counts characters, not bytes.\ntask main() -> int {\n    pilot accented = \"Caf\u00e9\"\n    say accented.length()\n\n    pilot callsign = \"Valkyrie-1\"\n    say callsign.contains(\"kyr\")\n    say callsign.starts_with(\"Val\")\n    say callsign.substring(1, 3)\n\n    pilot mut log = \"takeoff\"\n    log += \", climb\"\n    say log\n    say log == \"takeoff, climb\"\n    give back 0\n}\n",
+      "built": true,
+      "passed": true,
+      "errors": [],
+      "exit_code": 0,
+      "stdout": "4\ntrue\ntrue\nalk\ntakeoff, climb\ntrue",
+      "elapsed_ms": 4042
     },
     "wrong_arg_count": {
       "name": "wrong_arg_count",
@@ -473,7 +640,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "2|0@91:99|call arity mismatch|add expects 2 arguments but got 1",
-      "elapsed_ms": 3760
+      "elapsed_ms": 1187
     },
     "wrong_arg_type": {
       "name": "wrong_arg_type",
@@ -483,7 +650,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "2|0@91:105|call argument type mismatch|add argument 2 expects int but got bool",
-      "elapsed_ms": 3722
+      "elapsed_ms": 829
     },
     "wrong_type": {
       "name": "wrong_type",
@@ -493,7 +660,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "2|0@25:50|local declaration type mismatch|sorties expects int but got bool",
-      "elapsed_ms": 3125
+      "elapsed_ms": 569
     }
   }
 }

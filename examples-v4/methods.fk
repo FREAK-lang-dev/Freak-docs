@@ -1,0 +1,23 @@
+shape Fighter {
+    callsign: word
+    fuel: int
+}
+
+impl Fighter {
+    task new(callsign: word) -> Fighter {
+        give back Fighter { callsign: callsign, fuel: 100 }
+    }
+    task describe(lend self) -> word {
+        give back "{self.callsign} ({self.fuel} fuel)"
+    }
+    task burn(lend mut self, amount: int) -> void {
+        self.fuel -= amount
+    }
+}
+
+task main() -> int {
+    pilot jet = Fighter::new("Valkyrie-1")
+    jet.burn(30)
+    say jet.describe()
+    give back 0
+}

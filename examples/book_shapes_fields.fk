@@ -1,0 +1,22 @@
+shape Engine {
+    model: word
+    thrust: int
+}
+
+shape Fighter {
+    callsign: word
+    fuel: int
+    engine: Engine
+}
+
+task main() {
+    pilot mut jet = Fighter {
+        callsign: "Valkyrie-1",
+        fuel: 40,
+        engine: Engine { model: "FE-108", thrust: 9 }
+    }
+    jet.fuel = 50
+    jet.fuel += 5
+    jet.engine.thrust += 1
+    say "{jet.callsign}: fuel {jet.fuel}, {jet.engine.model} at {jet.engine.thrust}"
+}

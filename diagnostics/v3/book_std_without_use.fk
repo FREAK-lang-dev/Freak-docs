@@ -1,0 +1,5 @@
+-- No `use std::math3d` line, so the math3d tasks are not linked in.
+task main() {
+    pilot east = math3d_vec3(1.0, 0.0, 0.0)
+    say east.x
+}

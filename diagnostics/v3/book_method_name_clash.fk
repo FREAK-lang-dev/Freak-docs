@@ -1,0 +1,15 @@
+shape Fighter {
+    callsign: word
+}
+impl Fighter {
+    task describe(self) -> word {
+        give back "fighter {self.callsign}"
+    }
+}
+task Fighter_describe(f: Fighter) -> word {
+    give back "a task of my own"
+}
+task main() {
+    pilot jet = Fighter { callsign: "V" }
+    say jet.describe()
+}

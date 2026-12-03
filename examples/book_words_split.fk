@@ -1,0 +1,9 @@
+task main() {
+    pilot roster = "Hayase,Kagami,Mitsurugi"
+    pilot names = roster.split(",")
+    say names.length()
+    for each name in names {
+        say "- {name}"
+    }
+    say names.join(" / ")
+}

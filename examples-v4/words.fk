@@ -1,0 +1,16 @@
+-- In V4, length() counts characters, not bytes.
+task main() -> int {
+    pilot accented = "Café"
+    say accented.length()
+
+    pilot callsign = "Valkyrie-1"
+    say callsign.contains("kyr")
+    say callsign.starts_with("Val")
+    say callsign.substring(1, 3)
+
+    pilot mut log = "takeoff"
+    log += ", climb"
+    say log
+    say log == "takeoff, climb"
+    give back 0
+}

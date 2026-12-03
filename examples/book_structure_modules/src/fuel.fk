@@ -1,0 +1,17 @@
+shape Tank {
+    amount: int
+}
+
+impl Tank {
+    task describe(self) -> word {
+        give back "fuel {self.amount}"
+    }
+}
+
+task full_tank() -> Tank {
+    give back Tank { amount: 100 }
+}
+
+task low(amount: int) -> bool {
+    give back amount < 20
+}

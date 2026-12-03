@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methods and `impl` &middot; FREAK V3</title>
+<meta name="description" content="Attach tasks to a shape, so that a value carries the operations that belong to it.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <div class="searchbox">
+    <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav">
+<div class="nav-group"><div class="nav-group-title">The Freak Book</div><ul>
+<li><a href="book.html">Contents</a></li>
+<li><a href="book-introduction.html">Introduction</a></li>
+<li><a href="book-getting-started.html">1 · Getting started</a></li>
+<li><a href="book-guessing-game.html">2 · A guessing game</a></li>
+<li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
+<li><a href="book-tasks.html">4 · Tasks</a></li>
+<li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html" class="active">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Start here</div><ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="cli.html">Compiler CLI</a></li>
+<li><a href="hangar.html">Hangar & packages</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Tutorials</div><ul>
+<li><a href="tutorial-first-program.html">1 · Your first program</a></li>
+<li><a href="tutorial-cli-tool.html">2 · A command-line tool</a></li>
+<li><a href="tutorial-data.html">3 · Modelling data</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Language</div><ul>
+<li><a href="language-basics.html">Bindings & types</a></li>
+<li><a href="tasks.html">Tasks</a></li>
+<li><a href="control-flow.html">Control flow</a></li>
+<li><a href="operators.html">Operators</a></li>
+<li><a href="words.html">Words & interpolation</a></li>
+<li><a href="shapes.html">Shapes & impl</a></li>
+<li><a href="arrays.html">Lists & arrays</a></li>
+<li><a href="console.html">Coloured output</a></li>
+<li><a href="anime-layer.html">Anime layer</a></li>
+<li><a href="ffi.html">extern & FFI</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Reference</div><ul>
+<li><a href="stdlib.html">Standard library</a></li>
+<li><a href="grammar.html">Grammar</a></li>
+<li><a href="conformance.html">Bible vs V3</a></li>
+<li><a href="not-in-v3.html">Not in V3</a></li>
+<li><a href="examples.html">Verified examples</a></li>
+</ul></div>
+</nav></aside>
+  <main id="main">
+    <article class="prose">
+<h1 id="methods-and-impl">Methods and <code>impl</code><a class="anchor" href="#methods-and-impl" aria-label="Link to this section">#</a></h1>
+<p class="lede">Attach tasks to a shape, so that a value carries the operations that belong to it.</p>
+<p>Chapter 7 built fighters and then wrote tasks beside them that took a fighter as an argument. That works, but the tasks float free of the type they are about. An <code>impl</code> block puts them with the shape. This chapter covers:</p>
+<ul><li><code>impl</code> blocks, methods and <code>self</code></li><li>associated tasks such as <code>Fighter::new</code>, and constructors by convention</li><li>methods that change the value they are called on</li><li>copying a shape with a method</li><li>two shapes with methods of the same name</li><li><code>impl Doctrine for Shape</code>, and what it does and does not do in V3</li></ul>
+<h2 id="methods">Methods<a class="anchor" href="#methods" aria-label="Link to this section">#</a></h2>
+<p>An <code>impl</code> block names a shape and holds tasks for it:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_methods.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">shape</span> <span class="c-type">Fighter</span> {
+    callsign<span class="c-op">:</span> <span class="c-type">word</span>
+    fuel<span class="c-op">:</span> <span class="c-type">int</span>
+}
+
+<span class="c-kw">impl</span> <span class="c-type">Fighter</span> {
+    <span class="c-com">-- An associated task: no self, called as Fighter::new(...).</span>
+    <span class="c-kw">task</span> <span class="c-fn">new</span>(callsign<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">Fighter</span> {
+        <span class="c-kw">give back</span> <span class="c-type">Fighter</span> { callsign<span class="c-op">:</span> callsign, fuel<span class="c-op">:</span> <span class="c-num">100</span> }
+    }
+
+    <span class="c-com">-- Methods: self is the value the method was called on.</span>
+    <span class="c-kw">task</span> <span class="c-fn">describe</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+        <span class="c-kw">give back</span> <span class="c-str">&quot;<span class="c-interp">{self.callsign}</span> (<span class="c-interp">{self.fuel}</span> fuel)&quot;</span>
+    }
+
+    <span class="c-kw">task</span> <span class="c-fn">can_fly</span>(<span class="c-type">self</span>, distance<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">bool</span> {
+        <span class="c-kw">give back</span> <span class="c-type">self</span>.fuel <span class="c-op">&gt;=</span> distance
+    }
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> jet <span class="c-op">=</span> <span class="c-type">Fighter</span><span class="c-op">::</span><span class="c-fn">new</span>(<span class="c-str">&quot;Valkyrie-1&quot;</span>)
+    <span class="c-kw">say</span> jet.<span class="c-fn">describe</span>()
+    <span class="c-kw">say</span> jet.<span class="c-fn">can_fly</span>(<span class="c-num">150</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>Valkyrie-1 (100 fuel)
+false</code></pre>
+  </div>
+</figure>
+<p>There are two kinds of task in the block, told apart by their first parameter.</p>
+<p>A task whose first parameter is <code>self</code> is a <em>method</em>. You call it on a value with a dot, <code>jet.describe()</code>, and inside the method <code>self</code> is that value. <code>self</code> is written alone, without a type: it is always the shape the <code>impl</code> block names. Any further parameters come after it and are passed in the parentheses, as <code>jet.can_fly(150)</code> passes 150 as <code>distance</code>.</p>
+<p>A task without <code>self</code> is an <em>associated task</em>. It belongs to the shape, but not to any particular value of it, so you call it on the shape&#x27;s name with two colons: <code>Fighter::new(&quot;Valkyrie-1&quot;)</code>.</p>
+<h3 id="constructors">Constructors<a class="anchor" href="#constructors" aria-label="Link to this section">#</a></h3>
+<p><code>new</code> is an associated task that builds a value. FREAK has no special constructor syntax. By convention, an associated task named <code>new</code> gives back a fresh value with sensible defaults, so that code using the shape does not need to know every field. Here every fighter starts with 100 fuel. You can have as many of these as you like, with any names: <code>Fighter::new</code>, <code>Fighter::training_jet</code>, <code>Fighter::from_line</code>.</p>
+<h3 id="calling-the-right-way">Calling the right way<a class="anchor" href="#calling-the-right-way" aria-label="Link to this section">#</a></h3>
+<p>A method needs a value, and an associated task does not take one. Mixing the two up is caught. Calling a method on the shape&#x27;s name, with no value to be <code>self</code>, finds nothing to call:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_method_without_value.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">shape</span> <span class="c-type">Fighter</span> {
+    callsign<span class="c-op">:</span> <span class="c-type">word</span>
+    fuel<span class="c-op">:</span> <span class="c-type">int</span>
+}
+
+<span class="c-kw">impl</span> <span class="c-type">Fighter</span> {
+    <span class="c-kw">task</span> <span class="c-fn">new</span>(callsign<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">Fighter</span> {
+        <span class="c-kw">give back</span> <span class="c-type">Fighter</span> { callsign<span class="c-op">:</span> callsign, fuel<span class="c-op">:</span> <span class="c-num">100</span> }
+    }
+
+    <span class="c-kw">task</span> <span class="c-fn">describe</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+        <span class="c-kw">give back</span> <span class="c-type">self</span>.callsign
+    }
+}
+
+<span class="c-com">-- describe needs a fighter to describe.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-type">Fighter</span><span class="c-op">::</span><span class="c-fn">describe</span>()
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>type error: unknown callable &#x27;Fighter::describe&#x27; (line 18)
+ --&gt; book_method_without_value.fk:18:1
+18 |     say Fighter::describe()
+  | ^</code></pre>
+  </div>
+</figure>
+<p>And calling an associated task on a value does not work either, because <code>new</code> is not a method of fighters:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_associated_on_value.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- new has no self, so it is not called on a value.</span>
+<span class="c-kw">shape</span> <span class="c-type">Fighter</span> {
+    callsign<span class="c-op">:</span> <span class="c-type">word</span>
+    fuel<span class="c-op">:</span> <span class="c-type">int</span>
+}
+
+<span class="c-kw">impl</span> <span class="c-type">Fighter</span> {
+    <span class="c-kw">task</span> <span class="c-fn">new</span>(callsign<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">Fighter</span> {
+        <span class="c-kw">give back</span> <span class="c-type">Fighter</span> { callsign<span class="c-op">:</span> callsign, fuel<span class="c-op">:</span> <span class="c-num">100</span> }
+    }
+
+    <span class="c-kw">task</span> <span class="c-fn">describe</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+        <span class="c-kw">give back</span> <span class="c-type">self</span>.callsign
+    }
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> jet <span class="c-op">=</span> <span class="c-type">Fighter</span><span class="c-op">::</span><span class="c-fn">new</span>(<span class="c-str">&quot;Valkyrie-1&quot;</span>)
+    <span class="c-kw">pilot</span> wingman <span class="c-op">=</span> jet.<span class="c-fn">new</span>(<span class="c-str">&quot;Valkyrie-2&quot;</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>type error: shape &#x27;Fighter&#x27; has no method &#x27;new&#x27; (line 19)
+ --&gt; book_associated_on_value.fk:19:1
+19 |     pilot wingman = jet.new(&quot;Valkyrie-2&quot;)
+  | ^</code></pre>
+  </div>
+</figure>
+<p>A misspelled method gets the same kind of message:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_method_missing.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">shape</span> <span class="c-type">Fighter</span> {
+    callsign<span class="c-op">:</span> <span class="c-type">word</span>
+    fuel<span class="c-op">:</span> <span class="c-type">int</span>
+}
+
+<span class="c-kw">impl</span> <span class="c-type">Fighter</span> {
+    <span class="c-kw">task</span> <span class="c-fn">new</span>(callsign<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">Fighter</span> {
+        <span class="c-kw">give back</span> <span class="c-type">Fighter</span> { callsign<span class="c-op">:</span> callsign, fuel<span class="c-op">:</span> <span class="c-num">100</span> }
+    }
+
+    <span class="c-kw">task</span> <span class="c-fn">describe</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+        <span class="c-kw">give back</span> <span class="c-type">self</span>.callsign
+    }
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> jet <span class="c-op">=</span> <span class="c-type">Fighter</span><span class="c-op">::</span><span class="c-fn">new</span>(<span class="c-str">&quot;Valkyrie-1&quot;</span>)
+    <span class="c-kw">say</span> jet.<span class="c-fn">land</span>()
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>type error: shape &#x27;Fighter&#x27; has no method &#x27;land&#x27; (line 18)
+ --&gt; book_method_missing.fk:18:1
+18 |     say jet.land()
+  | ^</code></pre>
+  </div>
+</figure>
+<h2 id="methods-that-change-self">Methods that change <code>self</code><a class="anchor" href="#methods-that-change-self" aria-label="Link to this section">#</a></h2>
+<p>A method can assign to the fields of <code>self</code>. Because a shape is a handle, as Chapter 7 explained, the change lands in the value the method was called on:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_methods_change.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">shape</span> <span class="c-type">Fighter</span> {
+    callsign<span class="c-op">:</span> <span class="c-type">word</span>
+    fuel<span class="c-op">:</span> <span class="c-type">int</span>
+}
+
+<span class="c-kw">impl</span> <span class="c-type">Fighter</span> {
+    <span class="c-kw">task</span> <span class="c-fn">new</span>(callsign<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">Fighter</span> {
+        <span class="c-kw">give back</span> <span class="c-type">Fighter</span> { callsign<span class="c-op">:</span> callsign, fuel<span class="c-op">:</span> <span class="c-num">100</span> }
+    }
+
+    <span class="c-kw">task</span> <span class="c-fn">describe</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+        <span class="c-kw">give back</span> <span class="c-str">&quot;<span class="c-interp">{self.callsign}</span> (<span class="c-interp">{self.fuel}</span> fuel)&quot;</span>
+    }
+
+    <span class="c-com">-- A method can change the fields of self.</span>
+    <span class="c-kw">task</span> <span class="c-fn">burn</span>(<span class="c-type">self</span>, amount<span class="c-op">:</span> <span class="c-type">int</span>) {
+        <span class="c-type">self</span>.fuel <span class="c-op">-=</span> amount
+    }
+
+    <span class="c-com">-- A new fighter with the same field values: an independent copy.</span>
+    <span class="c-kw">task</span> <span class="c-fn">copy_of</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">Fighter</span> {
+        <span class="c-kw">give back</span> <span class="c-type">Fighter</span> { callsign<span class="c-op">:</span> <span class="c-type">self</span>.callsign, fuel<span class="c-op">:</span> <span class="c-type">self</span>.fuel }
+    }
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> lead <span class="c-op">=</span> <span class="c-type">Fighter</span><span class="c-op">::</span><span class="c-fn">new</span>(<span class="c-str">&quot;Valkyrie-1&quot;</span>)
+    lead.<span class="c-fn">burn</span>(<span class="c-num">30</span>)
+    <span class="c-kw">say</span> lead.<span class="c-fn">describe</span>()
+
+    <span class="c-kw">pilot</span> spare <span class="c-op">=</span> lead.<span class="c-fn">copy_of</span>()
+    spare.<span class="c-fn">burn</span>(<span class="c-num">70</span>)
+    <span class="c-kw">say</span> lead.<span class="c-fn">describe</span>()
+    <span class="c-kw">say</span> spare.<span class="c-fn">describe</span>()
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>Valkyrie-1 (70 fuel)
+Valkyrie-1 (70 fuel)
+Valkyrie-1 (0 fuel)</code></pre>
+  </div>
+</figure>
+<p><code>lead.burn(30)</code> takes 30 from <code>lead.fuel</code>. <code>lead</code> is a plain <code>pilot</code>, not <code>pilot mut</code>, and that is allowed: <code>mut</code> is about giving the pilot a different fighter, not about changing the fields of the fighter it has. The listing builds under <code>--strict-borrow</code> too.</p>
+<h3 id="copying-with-a-method">Copying with a method<a class="anchor" href="#copying-with-a-method" aria-label="Link to this section">#</a></h3>
+<p><code>copy_of</code> is the usual way to get an independent copy. It builds a new fighter from the fields of <code>self</code>, so the copy and the original share nothing. <code>spare.burn(70)</code> changes the spare and leaves <code>lead</code> alone.</p>
+<p>This works under <code>--strict-borrow</code> where the free-standing tasks of Chapter 7 did not. Calling a method on a value does not move the value into the method, so <code>lead</code> stays usable after <code>lead.copy_of()</code>. When a task needs to look at a shape without taking it, making that task a method is often the simplest fix.</p>
+<h2 id="methods-with-the-same-name">Methods with the same name<a class="anchor" href="#methods-with-the-same-name" aria-label="Link to this section">#</a></h2>
+<p>Each shape&#x27;s methods are its own. Two shapes can both have a <code>describe</code>, and the compiler picks the right one from the type of the value:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_methods_same_name.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- Two shapes can each have a method with the same name.</span>
+<span class="c-kw">shape</span> <span class="c-type">Fighter</span> {
+    callsign<span class="c-op">:</span> <span class="c-type">word</span>
+}
+
+<span class="c-kw">shape</span> <span class="c-type">Carrier</span> {
+    name<span class="c-op">:</span> <span class="c-type">word</span>
+    deck<span class="c-op">:</span> <span class="c-type">int</span>
+}
+
+<span class="c-kw">impl</span> <span class="c-type">Fighter</span> {
+    <span class="c-kw">task</span> <span class="c-fn">describe</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+        <span class="c-kw">give back</span> <span class="c-str">&quot;fighter <span class="c-interp">{self.callsign}</span>&quot;</span>
+    }
+}
+
+<span class="c-kw">impl</span> <span class="c-type">Carrier</span> {
+    <span class="c-kw">task</span> <span class="c-fn">describe</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+        <span class="c-kw">give back</span> <span class="c-str">&quot;carrier <span class="c-interp">{self.name}</span>, <span class="c-interp">{self.deck}</span> on deck&quot;</span>
+    }
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> jet <span class="c-op">=</span> <span class="c-type">Fighter</span> { callsign<span class="c-op">:</span> <span class="c-str">&quot;Valkyrie-1&quot;</span> }
+    <span class="c-kw">pilot</span> ship <span class="c-op">=</span> <span class="c-type">Carrier</span> { name<span class="c-op">:</span> <span class="c-str">&quot;Shinano&quot;</span>, deck<span class="c-op">:</span> <span class="c-num">24</span> }
+    <span class="c-kw">say</span> jet.<span class="c-fn">describe</span>()
+    <span class="c-kw">say</span> ship.<span class="c-fn">describe</span>()
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>fighter Valkyrie-1
+carrier Shinano, 24 on deck</code></pre>
+  </div>
+</figure>
+<p>Behind the scenes, V3 turns each method into an ordinary task named after the shape and the method, here <code>Fighter_describe</code> and <code>Carrier_describe</code>. That is why the names do not clash. It also means a task of your own called <code>Fighter_describe</code> does:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_method_name_clash.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">shape</span> <span class="c-type">Fighter</span> {
+    callsign<span class="c-op">:</span> <span class="c-type">word</span>
+}
+<span class="c-kw">impl</span> <span class="c-type">Fighter</span> {
+    <span class="c-kw">task</span> <span class="c-fn">describe</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+        <span class="c-kw">give back</span> <span class="c-str">&quot;fighter <span class="c-interp">{self.callsign}</span>&quot;</span>
+    }
+}
+<span class="c-kw">task</span> <span class="c-fn">Fighter_describe</span>(f<span class="c-op">:</span> <span class="c-type">Fighter</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">give back</span> <span class="c-str">&quot;a task of my own&quot;</span>
+}
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> jet <span class="c-op">=</span> <span class="c-type">Fighter</span> { callsign<span class="c-op">:</span> <span class="c-str">&quot;V&quot;</span> }
+    <span class="c-kw">say</span> jet.<span class="c-fn">describe</span>()
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>error: callable &#x27;Fighter_describe&#x27; conflicts with another task or extern declaration
+ --&gt; book_method_name_clash.fk:9:6
+  |
+9 | task Fighter_describe(f: Fighter) -&gt; word {
+  |      ^ declare a direct dependency and a supported manifest export</code></pre>
+  </div>
+</figure>
+<h2 id="impl-doctrine-for-shape"><code>impl Doctrine for Shape</code><a class="anchor" href="#impl-doctrine-for-shape" aria-label="Link to this section">#</a></h2>
+<p>The specification has <em>doctrines</em>: named sets of methods a type promises to provide, which other languages call traits or interfaces. <code>Add</code> is the doctrine for <code>+</code>. V3 does not have doctrines yet, but it accepts the form of an <code>impl</code> that names one:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_methods_doctrine.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- impl Add for Vec2 compiles, and add is an ordinary method.</span>
+<span class="c-kw">shape</span> <span class="c-type">Vec2</span> {
+    x<span class="c-op">:</span> <span class="c-type">int</span>
+    y<span class="c-op">:</span> <span class="c-type">int</span>
+}
+
+<span class="c-kw">impl</span> <span class="c-type">Add</span> <span class="c-kw">for</span> <span class="c-type">Vec2</span> {
+    <span class="c-kw">task</span> <span class="c-fn">add</span>(<span class="c-type">self</span>, other<span class="c-op">:</span> <span class="c-type">Vec2</span>) <span class="c-op">-&gt;</span> <span class="c-type">Vec2</span> {
+        <span class="c-kw">give back</span> <span class="c-type">Vec2</span> { x<span class="c-op">:</span> <span class="c-type">self</span>.x <span class="c-op">+</span> other.x, y<span class="c-op">:</span> <span class="c-type">self</span>.y <span class="c-op">+</span> other.y }
+    }
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> a <span class="c-op">=</span> <span class="c-type">Vec2</span> { x<span class="c-op">:</span> <span class="c-num">1</span>, y<span class="c-op">:</span> <span class="c-num">2</span> }
+    <span class="c-kw">pilot</span> b <span class="c-op">=</span> <span class="c-type">Vec2</span> { x<span class="c-op">:</span> <span class="c-num">10</span>, y<span class="c-op">:</span> <span class="c-num">20</span> }
+    <span class="c-kw">pilot</span> c <span class="c-op">=</span> a.<span class="c-fn">add</span>(b)
+    <span class="c-kw">say</span> <span class="c-str">&quot;<span class="c-interp">{c.x}</span>, <span class="c-interp">{c.y}</span>&quot;</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>11, 22</code></pre>
+  </div>
+</figure>
+<p>The methods inside are ordinary methods, and <code>a.add(b)</code> calls one. What V3 does not do is connect the doctrine to anything. Implementing <code>Add</code> does not make <code>+</code> work on your shape:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_operator_not_dispatched.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">shape</span> <span class="c-type">Vec2</span> {
+    x<span class="c-op">:</span> <span class="c-type">int</span>
+    y<span class="c-op">:</span> <span class="c-type">int</span>
+}
+
+<span class="c-kw">impl</span> <span class="c-type">Add</span> <span class="c-kw">for</span> <span class="c-type">Vec2</span> {
+    <span class="c-kw">task</span> <span class="c-fn">add</span>(<span class="c-type">self</span>, other<span class="c-op">:</span> <span class="c-type">Vec2</span>) <span class="c-op">-&gt;</span> <span class="c-type">Vec2</span> {
+        <span class="c-kw">give back</span> <span class="c-type">Vec2</span> { x<span class="c-op">:</span> <span class="c-type">self</span>.x <span class="c-op">+</span> other.x, y<span class="c-op">:</span> <span class="c-type">self</span>.y <span class="c-op">+</span> other.y }
+    }
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> a <span class="c-op">=</span> <span class="c-type">Vec2</span> { x<span class="c-op">:</span> <span class="c-num">1</span>, y<span class="c-op">:</span> <span class="c-num">2</span> }
+    <span class="c-kw">pilot</span> b <span class="c-op">=</span> <span class="c-type">Vec2</span> { x<span class="c-op">:</span> <span class="c-num">10</span>, y<span class="c-op">:</span> <span class="c-num">20</span> }
+    <span class="c-kw">pilot</span> c <span class="c-op">=</span> a <span class="c-op">+</span> b
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>type error: operator &#x27;+&#x27; does not accept Vec2 and Vec2 (line 15)
+ --&gt; book_operator_not_dispatched.fk:15:1
+15 |     pilot c = a + b
+  | ^</code></pre>
+  </div>
+</figure>
+<p>V3 also does not check the doctrine. It does not have to exist, its methods do not have to be the right ones, and any name compiles. A <code>doctrine</code> declaration itself does not parse in V3. Until doctrines arrive, treat <code>impl Add for Vec2</code> as a comment that says which doctrine you mean to implement, and call the methods by name.</p>
+<div class="callout note"><div class="callout-title">Note</div><p>Writing <code>impl Add for Vec2</code> anyway is still worth it. When V4 replaces V3, those blocks will start to mean what they say, and <code>a + b</code> will work.</p></div>
+<h2 id="in-v4">In V4<a class="anchor" href="#in-v4" aria-label="Link to this section">#</a></h2>
+<p>V4 has methods, associated tasks and constructors as V3 has them. It adds a choice V3 does not offer: how a method receives <code>self</code>. <code>lend self</code> borrows the value to read it, <code>lend mut self</code> borrows it to change it, and plain <code>self</code> takes the value over, moving it into the method.</p>
+<figure class="example v4">
+  <figcaption>
+    <span class="ex-name">examples-v4/methods.fk</span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">shape</span> <span class="c-type">Fighter</span> {
+    callsign<span class="c-op">:</span> <span class="c-type">word</span>
+    fuel<span class="c-op">:</span> <span class="c-type">int</span>
+}
+
+<span class="c-kw">impl</span> <span class="c-type">Fighter</span> {
+    <span class="c-kw">task</span> <span class="c-fn">new</span>(callsign<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">Fighter</span> {
+        <span class="c-kw">give back</span> <span class="c-type">Fighter</span> { callsign<span class="c-op">:</span> callsign, fuel<span class="c-op">:</span> <span class="c-num">100</span> }
+    }
+    <span class="c-kw">task</span> <span class="c-fn">describe</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+        <span class="c-kw">give back</span> <span class="c-str">&quot;<span class="c-interp">{self.callsign}</span> (<span class="c-interp">{self.fuel}</span> fuel)&quot;</span>
+    }
+    <span class="c-kw">task</span> <span class="c-fn">burn</span>(<span class="c-kw">lend</span> <span class="c-kw">mut</span> <span class="c-type">self</span>, amount<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
+        <span class="c-type">self</span>.fuel <span class="c-op">-=</span> amount
+    }
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">pilot</span> jet <span class="c-op">=</span> <span class="c-type">Fighter</span><span class="c-op">::</span><span class="c-fn">new</span>(<span class="c-str">&quot;Valkyrie-1&quot;</span>)
+    jet.<span class="c-fn">burn</span>(<span class="c-num">30</span>)
+    <span class="c-kw">say</span> jet.<span class="c-fn">describe</span>()
+    <span class="c-kw">give back</span> <span class="c-num">0</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>Valkyrie-1 (70 fuel)</code></pre>
+  </div>
+</figure>
+<p>A method that only reads, like <code>describe</code>, takes <code>lend self</code>. A method that changes fields, like <code>burn</code>, takes <code>lend mut self</code>, and the caller keeps its fighter afterwards. Chapter 13 explains lending in full.</p>
+<p>There is one rough edge. A task with no arrow is <code>void</code> in V4, as Chapter 4 showed, but a method with no arrow does not build yet. Write <code>-&gt; void</code> on methods that give nothing back:</p>
+<figure class="example v4">
+  <figcaption>
+    <span class="ex-name">examples-v4/method_without_type.fk</span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- A task with no arrow is void, but a method with no arrow does not build yet.</span>
+<span class="c-kw">shape</span> <span class="c-type">Fighter</span> {
+    callsign<span class="c-op">:</span> <span class="c-type">word</span>
+    fuel<span class="c-op">:</span> <span class="c-type">int</span>
+}
+
+<span class="c-kw">impl</span> <span class="c-type">Fighter</span> {
+    <span class="c-kw">task</span> <span class="c-fn">burn</span>(<span class="c-kw">lend</span> <span class="c-kw">mut</span> <span class="c-type">self</span>, amount<span class="c-op">:</span> <span class="c-type">int</span>) {
+        <span class="c-type">self</span>.fuel <span class="c-op">-=</span> amount
+    }
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">pilot</span> jet <span class="c-op">=</span> <span class="c-type">Fighter</span> { callsign<span class="c-op">:</span> <span class="c-str">&quot;Valkyrie-1&quot;</span>, fuel<span class="c-op">:</span> <span class="c-num">100</span> }
+    jet.<span class="c-fn">burn</span>(<span class="c-num">30</span>)
+    <span class="c-kw">give back</span> jet.fuel
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">V4 diagnostic</div>
+    <pre class="stdout err"><code>v4-native-contract-error=native type not yet supported: unknown</code></pre>
+  </div>
+</figure>
+<p>And in V4 doctrines are real. <code>impl Add for Vec2</code> makes <code>+</code> work:</p>
+<figure class="example v4">
+  <figcaption>
+    <span class="ex-name">examples-v4/operator_add.fk</span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">shape</span> <span class="c-type">Vec2</span> {
+    x<span class="c-op">:</span> <span class="c-type">int</span>
+    y<span class="c-op">:</span> <span class="c-type">int</span>
+}
+
+<span class="c-kw">impl</span> <span class="c-type">Add</span> <span class="c-kw">for</span> <span class="c-type">Vec2</span> {
+    <span class="c-kw">task</span> <span class="c-fn">add</span>(<span class="c-type">self</span>, other<span class="c-op">:</span> <span class="c-type">Vec2</span>) <span class="c-op">-&gt;</span> <span class="c-type">Vec2</span> {
+        <span class="c-kw">give back</span> <span class="c-type">Vec2</span> { x<span class="c-op">:</span> <span class="c-type">self</span>.x <span class="c-op">+</span> other.x, y<span class="c-op">:</span> <span class="c-type">self</span>.y <span class="c-op">+</span> other.y }
+    }
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">pilot</span> a <span class="c-op">=</span> <span class="c-type">Vec2</span> { x<span class="c-op">:</span> <span class="c-num">1</span>, y<span class="c-op">:</span> <span class="c-num">2</span> }
+    <span class="c-kw">pilot</span> b <span class="c-op">=</span> <span class="c-type">Vec2</span> { x<span class="c-op">:</span> <span class="c-num">10</span>, y<span class="c-op">:</span> <span class="c-num">20</span> }
+    <span class="c-kw">pilot</span> c <span class="c-op">=</span> a <span class="c-op">+</span> b
+    <span class="c-kw">say</span> <span class="c-str">&quot;<span class="c-interp">{c.x}</span>, <span class="c-interp">{c.y}</span>&quot;</span>
+    <span class="c-kw">give back</span> <span class="c-num">0</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>11, 22</code></pre>
+  </div>
+</figure>
+<p>Chapter 35 covers doctrines, generic tasks and <code>dyn</code> dispatch, which V4 already runs.</p>
+<h2 id="planned">Planned<a class="anchor" href="#planned" aria-label="Link to this section">#</a></h2>
+<div class="callout planned"><div class="callout-title">Planned</div><p>The specification lets a method be declared in a doctrine with a default body, and lets a generic task require a doctrine of its type parameter, as in <code>task show&lt;T: Display&gt;(item: T)</code>. V3 has neither. V4 has both.</p></div>
+<h2 id="summary">Summary<a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
+<p>An <code>impl Shape { ... }</code> block holds tasks for a shape. A task whose first parameter is <code>self</code> is a method, called on a value with a dot. A task without <code>self</code> is an associated task, called on the shape&#x27;s name with <code>::</code>, and an associated <code>new</code> is the usual constructor.</p>
+<p>Methods can change the fields of <code>self</code>, and the change is visible to the caller. A <code>copy_of</code> method gives an independent copy. Method calls do not move the value, so methods keep shapes usable under <code>--strict-borrow</code>. Shapes can share method names. <code>impl Doctrine for Shape</code> compiles in V3 but connects to nothing: call the methods by name.</p>
+<p><a href="book-lists.html">Chapter 9</a> collects values into lists.</p>
+    </article>
+    <footer class="pagefoot">
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
+      127/127 examples match their reviewed expected output. Illustrative snippets
+      are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+    </footer>
+  </main>
+  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#methods">Methods</a></li><li><a href="#methods-that-change-self">Methods that change <code>self</code></a></li><li><a href="#methods-with-the-same-name">Methods with the same name</a></li><li><a href="#impl-doctrine-for-shape"><code>impl Doctrine for Shape</code></a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

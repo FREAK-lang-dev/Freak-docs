@@ -1,0 +1,12 @@
+task main() {
+    pilot callsign = "  Valkyrie-1  ".trim()
+    say "[" + callsign + "]"
+    say callsign.to_upper()
+    say callsign.to_lower()
+    say callsign.contains("kyr")
+    say callsign.starts_with("Val")
+    say callsign.ends_with("-2")
+    say callsign.replace("-", " ")
+    say callsign.substring(3, 4)
+    say "=".repeated(12)
+}

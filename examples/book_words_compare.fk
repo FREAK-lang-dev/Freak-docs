@@ -1,0 +1,9 @@
+-- == compares contents. < and > compare byte by byte.
+task main() {
+    pilot a = "Valkyrie"
+    pilot b = "Valk" + "yrie"
+    say a == b
+    say "abc" < "abd"
+    say "b" < "abc"
+    say "Zulu" < "alpha"
+}

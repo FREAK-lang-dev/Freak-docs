@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program structure &middot; FREAK V3</title>
+<meta name="description" content="Know which names a program can see, how the standard library gets in, and how to split a program across several files.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <div class="searchbox">
+    <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav">
+<div class="nav-group"><div class="nav-group-title">The Freak Book</div><ul>
+<li><a href="book.html">Contents</a></li>
+<li><a href="book-introduction.html">Introduction</a></li>
+<li><a href="book-getting-started.html">1 · Getting started</a></li>
+<li><a href="book-guessing-game.html">2 · A guessing game</a></li>
+<li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
+<li><a href="book-tasks.html">4 · Tasks</a></li>
+<li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html" class="active">15 · Program structure</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Start here</div><ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="cli.html">Compiler CLI</a></li>
+<li><a href="hangar.html">Hangar & packages</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Tutorials</div><ul>
+<li><a href="tutorial-first-program.html">1 · Your first program</a></li>
+<li><a href="tutorial-cli-tool.html">2 · A command-line tool</a></li>
+<li><a href="tutorial-data.html">3 · Modelling data</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Language</div><ul>
+<li><a href="language-basics.html">Bindings & types</a></li>
+<li><a href="tasks.html">Tasks</a></li>
+<li><a href="control-flow.html">Control flow</a></li>
+<li><a href="operators.html">Operators</a></li>
+<li><a href="words.html">Words & interpolation</a></li>
+<li><a href="shapes.html">Shapes & impl</a></li>
+<li><a href="arrays.html">Lists & arrays</a></li>
+<li><a href="console.html">Coloured output</a></li>
+<li><a href="anime-layer.html">Anime layer</a></li>
+<li><a href="ffi.html">extern & FFI</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Reference</div><ul>
+<li><a href="stdlib.html">Standard library</a></li>
+<li><a href="grammar.html">Grammar</a></li>
+<li><a href="conformance.html">Bible vs V3</a></li>
+<li><a href="not-in-v3.html">Not in V3</a></li>
+<li><a href="examples.html">Verified examples</a></li>
+</ul></div>
+</nav></aside>
+  <main id="main">
+    <article class="prose">
+<h1 id="program-structure">Program structure<a class="anchor" href="#program-structure" aria-label="Link to this section">#</a></h1>
+<p class="lede">Know which names a program can see, how the standard library gets in, and how to split a program across several files.</p>
+<p>Every program so far has been one file. That works for a long time, but at some point a program wants to be several files, each about one thing. This chapter covers:</p>
+<ul><li>the single namespace of a one-file program</li><li>how the standard library reaches your program, and what <code>use std::</code> does</li><li>naming conventions that keep a flat namespace tidy</li><li>projects: a <code>hangar.toml</code>, modules, and <code>use self::</code></li><li>what a module can share, and the mistakes the compiler catches</li></ul>
+<h2 id="one-file-one-namespace">One file, one namespace<a class="anchor" href="#one-file-one-namespace" aria-label="Link to this section">#</a></h2>
+<p>In a program built from one file, every task and shape at the top level of the file shares one <em>namespace</em>, one set of names. The standard library is in it too. Its tasks are reachable by name, with no import line:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_structure_namespace.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- One file, one namespace: your tasks and the standard library&#x27;s tasks</span>
+<span class="c-com">-- are all reachable by name, with no imports.</span>
+<span class="c-kw">task</span> <span class="c-fn">roster_line</span>(callsign<span class="c-op">:</span> <span class="c-type">word</span>, fuel<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">pilot</span> padded <span class="c-op">=</span> <span class="c-fn">string_pad_right</span>(callsign, <span class="c-num">12</span>, <span class="c-str">&quot;.&quot;</span>)
+    <span class="c-kw">give back</span> <span class="c-str">&quot;<span class="c-interp">{padded}</span> <span class="c-interp">{fuel}</span>&quot;</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">roster_total</span>(fuel<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> total <span class="c-op">=</span> <span class="c-num">0</span>
+    <span class="c-kw">for each</span> amount <span class="c-kw">in</span> fuel {
+        total <span class="c-op">+=</span> amount
+    }
+    <span class="c-kw">give back</span> total
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-fn">roster_line</span>(<span class="c-str">&quot;Valkyrie-1&quot;</span>, <span class="c-num">75</span>)
+    <span class="c-kw">say</span> <span class="c-fn">roster_line</span>(<span class="c-str">&quot;Black-6&quot;</span>, <span class="c-num">40</span>)
+    <span class="c-kw">say</span> <span class="c-fn">roster_total</span>([<span class="c-num">75</span>, <span class="c-num">40</span>])
+    <span class="c-kw">say</span> <span class="c-fn">string_reverse</span>(<span class="c-str">&quot;Black-6&quot;</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>Valkyrie-1.. 75
+Black-6..... 40
+115
+6-kcalB</code></pre>
+  </div>
+</figure>
+<p><code>string_pad_right</code> and <code>string_reverse</code> come from <code>std/string.fk</code>, which the compiler adds to every build. <code>roster_line</code> and <code>roster_total</code> are this file&#x27;s own. Nothing in the call tells them apart, and nothing has to.</p>
+<p>Because there is one namespace, a name can mean only one thing. Two tasks of your own with the same name do not build, even with different parameters:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_task_name_twice.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">describe</span>(fuel<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">give back</span> <span class="c-str">&quot;fuel <span class="c-interp">{fuel}</span>&quot;</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">describe</span>(callsign<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">give back</span> <span class="c-str">&quot;callsign <span class="c-interp">{callsign}</span>&quot;</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-fn">describe</span>(<span class="c-num">40</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>error: callable &#x27;describe&#x27; conflicts with another task or extern declaration
+ --&gt; book_task_name_twice.fk:5:6
+  |
+5 | task describe(callsign: word) -&gt; word {
+  |      ^ declare a direct dependency and a supported manifest export</code></pre>
+  </div>
+</figure>
+<p>FREAK has no <em>overloading</em>, choosing between tasks of one name by their argument types. Give each task its own name: <code>describe_fuel</code> and <code>describe_callsign</code>.</p>
+<p>The compiler&#x27;s <em>builtins</em>, such as <code>say</code>, <code>word_from_int</code>, <code>parse_status</code> and the <code>fs::</code> calls, are reserved in the same way. A task of yours cannot take one of their names:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_builtin_name_clash.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">word_from_int</span>(n<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">give back</span> <span class="c-str">&quot;a number&quot;</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-num">4</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>error: callable &#x27;word_from_int&#x27; conflicts with a compiler builtin
+ --&gt; book_builtin_name_clash.fk:1:6
+  |
+1 | task word_from_int(n: int) -&gt; word {
+  |      ^ declare a direct dependency and a supported manifest export</code></pre>
+  </div>
+</figure>
+<h3 id="a-standard-library-task-can-be-replaced">A standard library task can be replaced<a class="anchor" href="#a-standard-library-task-can-be-replaced" aria-label="Link to this section">#</a></h3>
+<p>The standard library&#x27;s tasks are different. They are ordinary FREAK code, and a task of yours with the same name takes the place of the library&#x27;s, without a word from the compiler:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_structure_std_replaced.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- A task with the name of a standard library task takes its place.</span>
+<span class="c-kw">task</span> <span class="c-fn">string_reverse</span>(text<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">give back</span> <span class="c-str">&quot;not reversed: <span class="c-interp">{text}</span>&quot;</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-fn">string_reverse</span>(<span class="c-str">&quot;Black-6&quot;</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>not reversed: Black-6</code></pre>
+  </div>
+</figure>
+<p>The call reaches your <code>string_reverse</code>, not the library&#x27;s. That can be useful on purpose, but it is easy to do by accident, since the library has hundreds of tasks. The <a href="stdlib.html">standard library reference</a> lists them, and the next section shows the naming habit that avoids collisions.</p>
+<h2 id="names-with-prefixes">Names with prefixes<a class="anchor" href="#names-with-prefixes" aria-label="Link to this section">#</a></h2>
+<p>Look at the standard library&#x27;s names: <code>string_reverse</code>, <code>string_pad_right</code>, <code>list_sort_int</code>, <code>json_parse</code>, <code>math3d_cross</code>. Each starts with the name of the file it comes from. In a flat namespace, the prefix does the job a module name does in other languages. It says where a task lives, and it keeps <code>json_parse</code> and a future <code>toml_parse</code> from colliding.</p>
+<p>Do the same in a one-file program once it grows past a screen or two. Group the tasks about the roster as <code>roster_line</code>, <code>roster_total</code>, <code>roster_find</code>, as the listing above does, and the tasks about fuel as <code>fuel_burn</code> and <code>fuel_low</code>. The convention is also the first step towards splitting the file: each prefix is a module waiting to happen.</p>
+<p>Shapes have their own way to group names. A method is called on a value, and two shapes can both have a <code>describe</code>, as Chapter 8 showed.</p>
+<h2 id="how-the-standard-library-gets-in">How the standard library gets in<a class="anchor" href="#how-the-standard-library-gets-in" aria-label="Link to this section">#</a></h2>
+<p>The standard library is a folder of <code>.fk</code> files that ships beside the compiler, with a manifest, <code>std/std.toml</code>, that lists them. Each module in the manifest has a <em>load mode</em>:</p>
+<div class="tablewrap"><table><thead><tr><th>Mode</th><th>Linked into</th></tr></thead><tbody><tr><td><code>always</code></td><td>every build: <code>math</code>, <code>string</code>, <code>convert</code>, <code>algorithm</code>, <code>json</code>, <code>version</code></td></tr><tr><td><code>llvm</code></td><td>every build with the default LLVM backend: <code>runtime</code>, <code>http</code></td></tr><tr><td><code>use</code></td><td>only programs that ask for it with a <code>use std::</code> line</td></tr></tbody></table></div>
+<p>The <code>use</code> modules are the larger, more specialised ones: <code>math3d</code>, <code>zip</code>, <code>test</code>, <code>json_document</code>, <code>ui</code>, <code>http_server</code>, <code>random</code>, <code>crypto</code> and <code>tls</code>. Asking for one is a line at the top of the file:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_structure_use_std.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">use</span> std<span class="c-op">::</span>math3d
+
+<span class="c-com">-- math3d is only linked in because of the line above.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> up <span class="c-op">=</span> <span class="c-fn">math3d_cross</span>(<span class="c-fn">math3d_vec3</span>(<span class="c-num">1.0</span>, <span class="c-num">0.0</span>, <span class="c-num">0.0</span>), <span class="c-fn">math3d_vec3</span>(<span class="c-num">0.0</span>, <span class="c-num">1.0</span>, <span class="c-num">0.0</span>))
+    <span class="c-kw">say</span> up.z
+    <span class="c-kw">say</span> <span class="c-fn">math3d_dot3</span>(<span class="c-fn">math3d_vec3</span>(<span class="c-num">1.0</span>, <span class="c-num">0.0</span>, <span class="c-num">0.0</span>), <span class="c-fn">math3d_vec3</span>(<span class="c-num">0.0</span>, <span class="c-num">1.0</span>, <span class="c-num">0.0</span>))
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>1
+0</code></pre>
+  </div>
+</figure>
+<p><code>use std::math3d</code> links <code>std/math3d.fk</code> into the build, and its tasks and shapes join the namespace, prefixed with <code>math3d_</code> like the rest. <code>math3d_vec3</code> builds a vector, <code>math3d_cross</code> gives the vector at right angles to two others, and <code>math3d_dot3</code> multiplies two vectors into one number. Without the line they are not there:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_std_without_use.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- No `use std::math3d` line, so the math3d tasks are not linked in.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> east <span class="c-op">=</span> <span class="c-fn">math3d_vec3</span>(<span class="c-num">1.0</span>, <span class="c-num">0.0</span>, <span class="c-num">0.0</span>)
+    <span class="c-kw">say</span> east.x
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>type error: unknown callable &#x27;math3d_vec3&#x27; (line 3)
+ --&gt; book_std_without_use.fk:3:1
+3 |     pilot east = math3d_vec3(1.0, 0.0, 0.0)
+  | ^
+type error: cannot infer a value type for binding &#x27;east&#x27; (line 3)
+ --&gt; book_std_without_use.fk:3:1
+3 |     pilot east = math3d_vec3(1.0, 0.0, 0.0)
+  | ^
+type error: cannot resolve the receiver type for field &#x27;x&#x27; (line 4)
+ --&gt; book_std_without_use.fk:4:1
+4 |     say east.x
+  | ^</code></pre>
+  </div>
+</figure>
+<p>A <code>use std::</code> line does not import names one by one. It switches the whole module on, and its names arrive in the one namespace with everything else. The module has to be one the manifest lists:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_std_unknown_module.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">use</span> std<span class="c-op">::</span>radar
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-str">&quot;scanning&quot;</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>error: unsupported standard module &#x27;radar&#x27;
+ --&gt; book_std_unknown_module.fk:1:1
+  |
+1 | use std::radar
+  | ^ declare a direct dependency and a supported manifest export
+
+Package binding error: unsupported standard module &#x27;radar&#x27;
+Code generation skipped due to source admission errors.</code></pre>
+  </div>
+</figure>
+<h2 id="projects">Projects<a class="anchor" href="#projects" aria-label="Link to this section">#</a></h2>
+<p>A program of several files is a <em>project</em>: a folder with a <code>hangar.toml</code> manifest at the top, which names the files. <code>freak init NAME</code> makes one, with a <code>hangar.toml</code>, a <code>src/</code> folder and a test. Here is a small one, by hand:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_structure_project/</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <div class="ex-file">examples/book_structure_project/hangar.toml</div>
+  <pre class="code"><code>[project]
+name = &quot;squadron&quot;
+version = &quot;0.1.0&quot;
+kind = &quot;app&quot;
+entry = &quot;src/main.fk&quot;
+
+[modules]
+roster = &quot;src/roster.fk&quot;
+
+[dependencies]</code></pre>
+  <div class="ex-file">examples/book_structure_project/src/main.fk</div>
+  <pre class="code"><code><span class="c-kw">use</span> <span class="c-type">self</span><span class="c-op">::</span>roster<span class="c-op">::</span>{squadron_size, callsign_for}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> slot <span class="c-op">=</span> <span class="c-num">0</span>
+    <span class="c-kw">repeat</span> <span class="c-fn">squadron_size</span>() <span class="c-kw">times</span> {
+        <span class="c-kw">pilot</span> callsign <span class="c-op">=</span> <span class="c-fn">callsign_for</span>(slot)
+        <span class="c-kw">say</span> <span class="c-str">&quot;slot <span class="c-interp">{slot}</span>: <span class="c-interp">{callsign}</span>&quot;</span>
+        slot <span class="c-op">+=</span> <span class="c-num">1</span>
+    }
+}</code></pre>
+  <div class="ex-file">examples/book_structure_project/src/roster.fk</div>
+  <pre class="code"><code><span class="c-com">-- The roster module: who flies in which slot.</span>
+<span class="c-kw">task</span> <span class="c-fn">squadron_size</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">give back</span> <span class="c-num">3</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">callsign_for</span>(slot<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">when</span> slot {
+        <span class="c-num">0</span> <span class="c-op">-&gt;</span> <span class="c-kw">give back</span> <span class="c-str">&quot;Valkyrie-1&quot;</span>
+        <span class="c-num">1</span> <span class="c-op">-&gt;</span> <span class="c-kw">give back</span> <span class="c-str">&quot;Valkyrie-2&quot;</span>
+        _ <span class="c-op">-&gt;</span> <span class="c-kw">give back</span> <span class="c-str">&quot;Valkyrie-3&quot;</span>
+    }
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>slot 0: Valkyrie-1
+slot 1: Valkyrie-2
+slot 2: Valkyrie-3</code></pre>
+  </div>
+</figure>
+<p>The <code>[project]</code> table gives the project a name and a version, says it is an <code>app</code>, a program to run, rather than a <code>lib</code>, a library for other projects, and names its <code>entry</code>, the file that holds <code>main</code>. The <code>[modules]</code> table lists the project&#x27;s other files, each under a <em>module name</em>. <code>roster</code> is the module in <code>src/roster.fk</code>.</p>
+<p>To build it, run <code>freak build</code> or <code>freak run</code> inside the folder, with no file name. The compiler reads the manifest, and the binary lands beside the entry file, here <code>src/main</code>.</p>
+<h3 id="use-self"><code>use self::</code><a class="anchor" href="#use-self" aria-label="Link to this section">#</a></h3>
+<p>Inside a project, each file has its own namespace. <code>src/main.fk</code> cannot see the tasks of <code>src/roster.fk</code> until it imports them:</p>
+<p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
+<div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code><span class="c-kw">use</span> <span class="c-type">self</span><span class="c-op">::</span>roster<span class="c-op">::</span>{squadron_size, callsign_for}</code></pre></div>
+<p><code>self</code> means this project, <code>roster</code> is the module name from the manifest, and the braces list the names to bring in. Leave the line out, and <code>callsign_for</code> is unknown in <code>main.fk</code>:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_module_not_imported/</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <div class="ex-file">diagnostics/v3/book_module_not_imported/hangar.toml</div>
+  <pre class="code"><code>[project]
+name = &quot;squadron&quot;
+version = &quot;0.1.0&quot;
+kind = &quot;app&quot;
+entry = &quot;src/main.fk&quot;
+
+[modules]
+roster = &quot;src/roster.fk&quot;
+
+[dependencies]</code></pre>
+  <div class="ex-file">diagnostics/v3/book_module_not_imported/src/main.fk</div>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-fn">callsign_for</span>(<span class="c-num">0</span>)
+}</code></pre>
+  <div class="ex-file">diagnostics/v3/book_module_not_imported/src/roster.fk</div>
+  <pre class="code"><code><span class="c-com">-- The roster module: who flies in which slot.</span>
+<span class="c-kw">task</span> <span class="c-fn">squadron_size</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">give back</span> <span class="c-num">3</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">callsign_for</span>(slot<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">when</span> slot {
+        <span class="c-num">0</span> <span class="c-op">-&gt;</span> <span class="c-kw">give back</span> <span class="c-str">&quot;Valkyrie-1&quot;</span>
+        <span class="c-num">1</span> <span class="c-op">-&gt;</span> <span class="c-kw">give back</span> <span class="c-str">&quot;Valkyrie-2&quot;</span>
+        _ <span class="c-op">-&gt;</span> <span class="c-kw">give back</span> <span class="c-str">&quot;Valkyrie-3&quot;</span>
+    }
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>type error: unknown callable &#x27;callsign_for&#x27; (line 2)
+ --&gt; /build/src/main.fk:2:1
+2 |     say callsign_for(0)
+  | ^</code></pre>
+  </div>
+</figure>
+<p>The braces are required. There is no <code>*</code> that brings in a whole module:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_import_glob/</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <div class="ex-file">diagnostics/v3/book_import_glob/hangar.toml</div>
+  <pre class="code"><code>[project]
+name = &quot;squadron&quot;
+version = &quot;0.1.0&quot;
+kind = &quot;app&quot;
+entry = &quot;src/main.fk&quot;
+
+[modules]
+roster = &quot;src/roster.fk&quot;
+
+[dependencies]</code></pre>
+  <div class="ex-file">diagnostics/v3/book_import_glob/src/main.fk</div>
+  <pre class="code"><code><span class="c-kw">use</span> <span class="c-type">self</span><span class="c-op">::</span>roster<span class="c-op">::*</span>
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-fn">callsign_for</span>(<span class="c-num">0</span>)
+}</code></pre>
+  <div class="ex-file">diagnostics/v3/book_import_glob/src/roster.fk</div>
+  <pre class="code"><code><span class="c-com">-- The roster module: who flies in which slot.</span>
+<span class="c-kw">task</span> <span class="c-fn">squadron_size</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">give back</span> <span class="c-num">3</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">callsign_for</span>(slot<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">when</span> slot {
+        <span class="c-num">0</span> <span class="c-op">-&gt;</span> <span class="c-kw">give back</span> <span class="c-str">&quot;Valkyrie-1&quot;</span>
+        <span class="c-num">1</span> <span class="c-op">-&gt;</span> <span class="c-kw">give back</span> <span class="c-str">&quot;Valkyrie-2&quot;</span>
+        _ <span class="c-op">-&gt;</span> <span class="c-kw">give back</span> <span class="c-str">&quot;Valkyrie-3&quot;</span>
+    }
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>error: import requires {symbol, symbol as alias}
+ --&gt; /build/src/main.fk:1:19
+  |
+1 | use self::roster::*
+  |                   ^ declare a direct dependency and a supported manifest export
+
+Package binding error: import requires {symbol, symbol as alias}
+Code generation skipped due to source admission errors.</code></pre>
+  </div>
+</figure>
+<p>Naming each import is more typing, but it means every name in a file is either declared there or listed at the top. You never have to search the project to find where a task comes from.</p>
+<h3 id="modules-have-their-own-names">Modules have their own names<a class="anchor" href="#modules-have-their-own-names" aria-label="Link to this section">#</a></h3>
+<p>Because each module has its own namespace, the prefixes of a one-file program are no longer needed. Two modules can both have a <code>describe</code>, and a file that wants both renames one as it imports it, with <code>as</code>:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_structure_modules/</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <div class="ex-file">examples/book_structure_modules/hangar.toml</div>
+  <pre class="code"><code>[project]
+name = &quot;wing&quot;
+version = &quot;0.1.0&quot;
+kind = &quot;app&quot;
+entry = &quot;src/main.fk&quot;
+
+[modules]
+fuel = &quot;src/fuel.fk&quot;
+radio = &quot;src/radio.fk&quot;
+
+[dependencies]</code></pre>
+  <div class="ex-file">examples/book_structure_modules/src/fuel.fk</div>
+  <pre class="code"><code><span class="c-kw">shape</span> <span class="c-type">Tank</span> {
+    amount<span class="c-op">:</span> <span class="c-type">int</span>
+}
+
+<span class="c-kw">impl</span> <span class="c-type">Tank</span> {
+    <span class="c-kw">task</span> <span class="c-fn">describe</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+        <span class="c-kw">give back</span> <span class="c-str">&quot;fuel <span class="c-interp">{self.amount}</span>&quot;</span>
+    }
+}
+
+<span class="c-kw">task</span> <span class="c-fn">full_tank</span>() <span class="c-op">-&gt;</span> <span class="c-type">Tank</span> {
+    <span class="c-kw">give back</span> <span class="c-type">Tank</span> { amount<span class="c-op">:</span> <span class="c-num">100</span> }
+}
+
+<span class="c-kw">task</span> <span class="c-fn">low</span>(amount<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">bool</span> {
+    <span class="c-kw">give back</span> amount <span class="c-op">&lt;</span> <span class="c-num">20</span>
+}</code></pre>
+  <div class="ex-file">examples/book_structure_modules/src/main.fk</div>
+  <pre class="code"><code><span class="c-kw">use</span> <span class="c-type">self</span><span class="c-op">::</span>fuel<span class="c-op">::</span>{<span class="c-type">Tank</span>, full_tank}
+<span class="c-kw">use</span> <span class="c-type">self</span><span class="c-op">::</span>radio<span class="c-op">::</span>{describe <span class="c-kw">as</span> radio_line, status}
+
+<span class="c-kw">task</span> <span class="c-fn">describe</span>(slot<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">give back</span> <span class="c-str">&quot;slot <span class="c-interp">{slot}</span>&quot;</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> tank <span class="c-op">=</span> <span class="c-fn">full_tank</span>()
+    <span class="c-kw">say</span> tank.<span class="c-fn">describe</span>()
+
+    <span class="c-kw">pilot</span> reserve <span class="c-op">=</span> <span class="c-type">Tank</span> { amount<span class="c-op">:</span> <span class="c-num">15</span> }
+    <span class="c-kw">say</span> reserve.<span class="c-fn">describe</span>()
+
+    <span class="c-kw">say</span> <span class="c-fn">radio_line</span>(<span class="c-str">&quot;Valkyrie-1&quot;</span>)
+    <span class="c-kw">say</span> <span class="c-fn">status</span>(<span class="c-str">&quot;Valkyrie-1&quot;</span>, reserve.amount)
+    <span class="c-kw">say</span> <span class="c-fn">describe</span>(<span class="c-num">2</span>)
+}</code></pre>
+  <div class="ex-file">examples/book_structure_modules/src/radio.fk</div>
+  <pre class="code"><code><span class="c-kw">use</span> <span class="c-type">self</span><span class="c-op">::</span>fuel<span class="c-op">::</span>{low}
+
+<span class="c-kw">task</span> <span class="c-fn">describe</span>(callsign<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">give back</span> <span class="c-str">&quot;<span class="c-interp">{callsign}</span> on channel 4&quot;</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">status</span>(callsign<span class="c-op">:</span> <span class="c-type">word</span>, amount<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">if</span> <span class="c-fn">low</span>(amount) {
+        <span class="c-kw">give back</span> <span class="c-str">&quot;<span class="c-interp">{callsign}</span>: bingo fuel&quot;</span>
+    }
+    <span class="c-kw">give back</span> <span class="c-str">&quot;<span class="c-interp">{callsign}</span>: fuel fine&quot;</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>fuel 100
+fuel 15
+Valkyrie-1 on channel 4
+Valkyrie-1: bingo fuel
+slot 2</code></pre>
+  </div>
+</figure>
+<p>This project shows the rest of what modules can do.</p>
+<ul><li><strong>Shapes cross modules.</strong> <code>fuel</code> declares <code>Tank</code> and its methods. <code>main.fk</code> imports <code>Tank</code> to build one with <code>Tank { amount: 15 }</code>, and calls the <code>describe</code> method on it. The value from <code>full_tank()</code> has its methods whether or not the shape&#x27;s name is imported. The name is only needed to write the shape&#x27;s type or build a value of it.</li><li><strong>Modules import from each other.</strong> <code>radio</code> imports <code>low</code> from <code>fuel</code>, with the same <code>use self::</code> line a main file uses.</li><li><strong><code>as</code> renames an import.</strong> <code>describe as radio_line</code> brings in radio&#x27;s <code>describe</code> under a new name, so that <code>main.fk</code> can keep its own <code>describe</code>.</li></ul>
+<p>An import may not take a name the file already declares:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_import_name_clash/</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <div class="ex-file">diagnostics/v3/book_import_name_clash/hangar.toml</div>
+  <pre class="code"><code>[project]
+name = &quot;squadron&quot;
+version = &quot;0.1.0&quot;
+kind = &quot;app&quot;
+entry = &quot;src/main.fk&quot;
+
+[modules]
+roster = &quot;src/roster.fk&quot;
+
+[dependencies]</code></pre>
+  <div class="ex-file">diagnostics/v3/book_import_name_clash/src/main.fk</div>
+  <pre class="code"><code><span class="c-kw">use</span> <span class="c-type">self</span><span class="c-op">::</span>roster<span class="c-op">::</span>{callsign_for}
+
+<span class="c-kw">task</span> <span class="c-fn">callsign_for</span>(slot<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">give back</span> <span class="c-str">&quot;Black-6&quot;</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-fn">callsign_for</span>(<span class="c-num">0</span>)
+}</code></pre>
+  <div class="ex-file">diagnostics/v3/book_import_name_clash/src/roster.fk</div>
+  <pre class="code"><code><span class="c-com">-- The roster module: who flies in which slot.</span>
+<span class="c-kw">task</span> <span class="c-fn">squadron_size</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">give back</span> <span class="c-num">3</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">callsign_for</span>(slot<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">when</span> slot {
+        <span class="c-num">0</span> <span class="c-op">-&gt;</span> <span class="c-kw">give back</span> <span class="c-str">&quot;Valkyrie-1&quot;</span>
+        <span class="c-num">1</span> <span class="c-op">-&gt;</span> <span class="c-kw">give back</span> <span class="c-str">&quot;Valkyrie-2&quot;</span>
+        _ <span class="c-op">-&gt;</span> <span class="c-kw">give back</span> <span class="c-str">&quot;Valkyrie-3&quot;</span>
+    }
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>error: import alias conflicts with module declaration &#x27;callsign_for&#x27;
+ --&gt; /build/src/main.fk:1:20
+  |
+1 | use self::roster::{callsign_for}
+  |                    ^</code></pre>
+  </div>
+</figure>
+<p>Rename the import with <code>as</code>, or rename your own task.</p>
+<p>A <code>use self::</code> line only works inside a project. In a file built on its own there are no modules to import from:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">diagnostics/v3/book_self_outside_project.fk</span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">use</span> <span class="c-type">self</span><span class="c-op">::</span>roster<span class="c-op">::</span>{callsign_for}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-fn">callsign_for</span>(<span class="c-num">0</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Compiler diagnostic</div>
+    <pre class="stdout err"><code>error: self import requires a project module
+ --&gt; book_self_outside_project.fk:1:1
+  |
+1 | use self::roster::{callsign_for}
+  | ^ declare a direct dependency and a supported manifest export
+
+Package binding error: self import requires a project module
+Code generation skipped due to source admission errors.</code></pre>
+  </div>
+</figure>
+<div class="callout note"><div class="callout-title">Note</div><p>The standard library is not split up by modules. Its tasks are visible in every file of a project, and a <code>use std::math3d</code> line in any one file switches <code>math3d</code> on for all of them.</p></div>
+<h3 id="other-projects">Other projects<a class="anchor" href="#other-projects" aria-label="Link to this section">#</a></h3>
+<p>A project can also use another project, a library, as a <em>dependency</em>. The library lists what it offers under <code>[exports]</code> in its manifest, and the project that uses it names it under <code>[dependencies]</code> and imports through that name, as in <code>use greeter::{greet}</code>. The <a href="hangar.html">Hangar page</a> covers the manifest in full, and Chapter 23 will cover Hangar and packages.</p>
+<h2 id="in-v4">In V4<a class="anchor" href="#in-v4" aria-label="Link to this section">#</a></h2>
+<p>The V4 preview builds one file at a time: <code>freak v4 build SOURCE.fk</code>. It reads no <code>hangar.toml</code>, so it has no modules yet. Within the one file, every task is visible everywhere, as in V3.</p>
+<p>The specification&#x27;s <code>launch</code> marks a task as public, visible outside its module. The preview refuses it, and says why:</p>
+<figure class="example v4">
+  <figcaption>
+    <span class="ex-name">examples-v4/structure_launch.fk</span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- V4 preview: one file at a time, and no launch yet.</span>
+<span class="c-kw">launch</span> <span class="c-kw">task</span> <span class="c-fn">low</span>(amount<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">bool</span> {
+    <span class="c-kw">give back</span> amount <span class="c-op">&lt;</span> <span class="c-num">20</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-fn">low</span>(<span class="c-num">12</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">V4 diagnostic</div>
+    <pre class="stdout err"><code>2|0@54:60|launch visibility is not supported by V4 yet|remove launch; V4 builds one file, so every task is already visible inside it
+2|0@54:120|unexpected token at top level|launch</code></pre>
+  </div>
+</figure>
+<h2 id="planned">Planned<a class="anchor" href="#planned" aria-label="Link to this section">#</a></h2>
+<div class="callout planned"><div class="callout-title">Planned</div><p>The specification makes each file a module whose declarations are private unless marked <code>launch</code>, with <code>launch(package)</code> for names shared only inside a project, glob imports with <code>use module::*</code>, and re-exports with <code>launch use</code>. V3 has projects and <code>use</code> with named imports, but everything in a module is visible to any file that imports it, and <code>launch</code> and <code>*</code> do not parse. The V4 preview builds one file and has none of these yet.</p></div>
+<h2 id="summary">Summary<a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
+<p>A one-file program has one namespace, shared with the standard library&#x27;s tasks. Two tasks cannot share a name, and a task cannot take a builtin&#x27;s name, but a task of yours silently replaces a standard library task of the same name. Prefixes such as <code>roster_</code> keep a flat namespace tidy.</p>
+<p>The standard library is listed in <code>std/std.toml</code>. Most of it is linked into every build. <code>use std::math3d</code> and the other <code>use</code> lines switch on the larger modules, whole.</p>
+<p>A project is a folder with a <code>hangar.toml</code> that names an entry file and the other files as modules. <code>freak build</code> inside the folder builds it. Each file has its own namespace, and <code>use self::module::{name, other as alias}</code> imports what it needs. Shapes and their methods cross modules, and modules can import from each other. There is no <code>*</code> import.</p>
+<p>Part II continues with the chapters still to be written: <a href="book.html">the book&#x27;s contents</a> lists them.</p>
+    </article>
+    <footer class="pagefoot">
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
+      127/127 examples match their reviewed expected output. Illustrative snippets
+      are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+    </footer>
+  </main>
+  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#one-file-one-namespace">One file, one namespace</a></li><li><a href="#names-with-prefixes">Names with prefixes</a></li><li><a href="#how-the-standard-library-gets-in">How the standard library gets in</a></li><li><a href="#projects">Projects</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

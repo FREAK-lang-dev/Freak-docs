@@ -1,0 +1,14 @@
+-- A shape names a group of fields. Declare it at the top level.
+shape Fighter {
+    callsign: word
+    model: word
+    fuel: int
+    ready: bool
+}
+
+task main() {
+    pilot jet = Fighter { callsign: "Valkyrie-1", model: "F-4J", fuel: 80, ready: true }
+    say jet.callsign
+    say jet.fuel
+    say "{jet.callsign} flies a {jet.model}. Ready: {jet.ready}"
+}

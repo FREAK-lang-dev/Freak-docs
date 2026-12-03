@@ -1,0 +1,14 @@
+-- Like a shape, a list is a handle. Default mode only.
+task add_contact(ranges: List<int>, range: int) {
+    ranges.push(range)
+}
+
+task main() {
+    pilot ranges = [40, 12]
+    add_contact(ranges, 27)
+    say ranges.length()
+
+    pilot same = ranges
+    same.push(5)
+    say ranges.join(" ")
+}

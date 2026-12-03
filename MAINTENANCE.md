@@ -10,14 +10,17 @@ compiler exit alone does not prove a runnable example works.
   compiler commit, binary SHA-256 and release archive SHA-256. Do not substitute
   a development binary with the same printed version number.
 - **V4 notes follow one explicitly labelled development snapshot.** The pin is
-  an immutable Freak-lang commit in `v4-snapshot.txt`. V4 programs live in
+  an immutable Freak-lang commit in `v4-snapshot.txt`: normally the commit the
+  pinned V3 release was built from, so that the V4 preview bundled in that
+  release (`freak v4`) is the compiler that checks the notes. V4 programs live in
   `examples-v4/` with their own expectations and their own report,
   `examples-v4/verified.json`, labelled `generation: v4`, `channel: development`.
   Every V4 card shows the commit, and every page footer shows the commit and its
   date. V3 evidence cannot certify V4, or vice versa; `evidence.validate` and
   `evidence.validate_v4` each reject the other's report.
 - The V4 lane is implemented by `tools/verify_v4.py`, which builds with the
-  pinned commit's own `src/compiler/v4/build_v4.py`. It covers the V4 notes in
+  release's `freak v4` (or, between releases, with a checkout's own
+  `src/compiler/v4/build_v4.py`), and `tools/refresh.py` runs it. It covers the V4 notes in
   The Freak Book only. There are no standalone V4 documentation pages yet, and
   a V4 note is a statement about that one commit, never about a finished V4.
 - A V4 expectation may record behaviour that is wrong by the specification (a
@@ -95,7 +98,7 @@ to the default branch. They do not auto-merge or deploy.
 
 ```sh
 python tools/refresh.py --release v0.16.0 --jobs 6
-python tools/verify_v4.py --checkout ../Freak-lang   # checked out at v4-snapshot.txt
+# refresh.py also runs tools/verify_v4.py with the release's bundled `freak v4`.
 python -m unittest discover -s tests -v
 # After committing regenerated files, check the exact static publication:
 python tools/check_publication.py

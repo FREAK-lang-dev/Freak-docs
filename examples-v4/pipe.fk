@@ -1,5 +1,4 @@
--- V3 gives 11 for this: double(5) is 10, offset(10, 1) is 11.
--- This V4 snapshot accepts the pipes and ignores them, leaving 5.
+-- double(5) is 10, then offset(10, 1) is 11, as in V3.
 task double(n: int) -> int { give back n * 2 }
 task offset(n: int, by: int) -> int { give back n + by }
 

@@ -1,0 +1,12 @@
+use self::fuel::{low}
+
+task describe(callsign: word) -> word {
+    give back "{callsign} on channel 4"
+}
+
+task status(callsign: word, amount: int) -> word {
+    if low(amount) {
+        give back "{callsign}: bingo fuel"
+    }
+    give back "{callsign}: fuel fine"
+}

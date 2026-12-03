@@ -170,5 +170,166 @@
     "contains": [
       "when arm is unreachable after '_'"
     ]
+  },
+  "book_nul_escape": {
+    "contains": [
+      "embedded NUL escape is not supported"
+    ]
+  },
+  "book_interpolation_unknown": {
+    "contains": [
+      "unknown interpolation binding 'calsign'"
+    ]
+  },
+  "book_word_no_method": {
+    "contains": [
+      "non-shape value has no method 'reverse'"
+    ]
+  },
+  "book_interpolation_list": {
+    "contains": [
+      "interpolation path must end in word, int, num, or bool, got List<word>"
+    ]
+  },
+  "book_shape_missing_field": {
+    "contains": [
+      "shape constructor 'Fighter' expects 2 argument(s), got 1"
+    ]
+  },
+  "book_shape_field_order": {
+    "contains": [
+      "shape constructor 'Fighter' field 1 must be 'callsign', got 'fuel'"
+    ]
+  },
+  "book_shape_no_field": {
+    "contains": [
+      "shape 'Fighter' has no field 'ammo'"
+    ]
+  },
+  "book_say_shape": {
+    "contains": [
+      "say expects a scalar value, got Fighter"
+    ]
+  },
+  "book_shape_keyword_name": {
+    "contains": [
+      "expected an identifier for shape name, found 'Pilot'"
+    ]
+  },
+  "book_shape_moved": {
+    "contains": [
+      "Shirogane. You gave this away. It no longer belongs to you. 'lead'"
+    ],
+    "flags": [
+      "--strict-borrow"
+    ]
+  },
+  "book_method_missing": {
+    "contains": [
+      "shape 'Fighter' has no method 'land'"
+    ]
+  },
+  "book_method_without_value": {
+    "contains": [
+      "unknown callable 'Fighter::describe'"
+    ]
+  },
+  "book_associated_on_value": {
+    "contains": [
+      "shape 'Fighter' has no method 'new'"
+    ]
+  },
+  "book_operator_not_dispatched": {
+    "contains": [
+      "operator '+' does not accept Vec2 and Vec2"
+    ]
+  },
+  "book_method_name_clash": {
+    "contains": [
+      "callable 'Fighter_describe' conflicts with another task or extern declaration"
+    ]
+  },
+  "book_list_mixed": {
+    "contains": [
+      "list element expects int, got word"
+    ]
+  },
+  "book_list_nested": {
+    "contains": [
+      "list element expects List<int>, got List<int>"
+    ]
+  },
+  "book_list_in_shape": {
+    "contains": [
+      "V3 owned shape fields do not yet support List values"
+    ]
+  },
+  "book_check_result_other": {
+    "contains": [
+      "check result target must be a checked read result"
+    ]
+  },
+  "book_checked_read_given_back": {
+    "contains": [
+      "got CheckedReadResult"
+    ]
+  },
+  "book_question_mark": {
+    "contains": [
+      "unexpected '?'"
+    ]
+  },
+  "book_ok_field": {
+    "contains": [
+      "expected an identifier for shape field name, found 'ok'"
+    ]
+  },
+  "book_std_without_use": {
+    "contains": [
+      "unknown callable 'math3d_vec3'"
+    ]
+  },
+  "book_task_name_twice": {
+    "contains": [
+      "callable 'describe' conflicts with another task"
+    ]
+  },
+  "book_builtin_name_clash": {
+    "contains": [
+      "callable 'word_from_int' conflicts with a compiler builtin"
+    ]
+  },
+  "book_std_unknown_module": {
+    "contains": [
+      "unsupported standard module 'radar'"
+    ]
+  },
+  "book_self_outside_project": {
+    "contains": [
+      "self import requires a project module"
+    ]
+  },
+  "book_module_not_imported": {
+    "contains": [
+      "unknown callable 'callsign_for'"
+    ]
+  },
+  "book_import_glob": {
+    "contains": [
+      "import requires {symbol, symbol as alias}"
+    ]
+  },
+  "book_import_name_clash": {
+    "contains": [
+      "import alias conflicts with module declaration 'callsign_for'"
+    ]
+  },
+  "book_word_argument_moved": {
+    "contains": [
+      "Shirogane. You gave this away. It no longer belongs to you. 'a'"
+    ],
+    "flags": [
+      "--strict-borrow"
+    ]
   }
 }

@@ -277,11 +277,74 @@ class ReviewedInputTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.expect({'stdout_any_of': ['x'], 'strict_borrow': 'yes'})
 
-    def test_every_book_listing_claims_the_strict_build(self):
+    def test_every_book_listing_states_its_strict_build(self):
         reviewed = json.loads((Path(__file__).resolve().parents[1] / 'examples/expectations.json').read_text(encoding='utf-8'))
         book = {name: row for name, row in reviewed.items() if name.startswith('book_')}
         self.assertTrue(book)
-        self.assertEqual([name for name, row in book.items() if row.get('strict_borrow') is not True], [])
+        # True: also builds under --strict-borrow. False: the text says it
+        # builds in the default mode only, and the strict build must refuse it.
+        self.assertEqual([name for name, row in book.items() if not isinstance(row.get('strict_borrow'), bool)], [])
+        # Part I promises that every listing builds both ways.
+        content = Path(__file__).resolve().parents[1] / 'content'
+        part_one = set()
+        for page in ['introduction', 'getting-started', 'guessing-game', 'pilots-and-types', 'tasks', 'control-flow']:
+            part_one |= set(evidence.EXAMPLE_REF.findall((content / f'book-{page}.md').read_text(encoding='utf-8')))
+        self.assertTrue(part_one)
+        self.assertEqual(sorted(name for name in part_one if book[name]['strict_borrow'] is not True), [])
+
+    def test_project_folder_is_one_program_built_from_inside(self):
+        project = self.root / 'examples/wing'
+        (project / 'src').mkdir(parents=True)
+        (project / 'hangar.toml').write_text('[project]\nname = "wing"\nentry = "src/main.fk"\n')
+        (project / 'src/main.fk').write_text('use self::fuel::{low}\n')
+        (project / 'src/fuel.fk').write_text('task low() {}\n')
+        (project / 'notes.txt').write_text('not a source')
+        (self.root / 'examples/expectations.json').write_text(json.dumps(
+            {'game': {'stdout_any_of': ['x']}, 'wing': {'stdout_any_of': ['x']}}))
+        self.assertEqual(set(evidence.expectations(self.root)), {'game', 'wing'})
+        record = evidence.program_record(project)
+        self.assertEqual(record['file'], 'wing/')
+        self.assertEqual(list(record['files']), ['hangar.toml', 'src/fuel.fk', 'src/main.fk'])
+        before = evidence.input_hash(self.root)
+        (project / 'src/fuel.fk').write_text('task low() { say 1 }\n')
+        self.assertNotEqual(evidence.input_hash(self.root), before)
+
+        seen = []
+        def run(command, work, **kwargs):
+            seen.append((command, work))
+            if command[1:2] == ['build']:
+                (work / 'src/main').touch()
+                return 0, 'BUILD SUCCESSFUL', ''
+            return 0, 'x\n', ''
+        with patch.object(verify, 'run', side_effect=run):
+            result = verify.verify_one(Path('freak'), project, [], {'stdout_any_of': ['x']})
+        self.assertTrue(result['passed'], result['errors'])
+        self.assertEqual(seen[0][0], ['freak', 'build'])
+        self.assertEqual(seen[0][1].name, 'wing')
+        self.assertEqual(Path(seen[1][0][0]).relative_to(seen[0][1]).as_posix(), 'src/main')
+        self.assertEqual(result['files'], evidence.program_record(project)['files'])
+
+    def test_default_mode_only_listing_must_be_refused_by_the_strict_build(self):
+        def outcome(strict_builds):
+            with tempfile.TemporaryDirectory() as tmp:
+                source = Path(tmp) / 'game.fk'
+                source.write_text('say ask("? ")')
+                def run(command, work, **kwargs):
+                    if command[1:2] == ['build']:
+                        if '--strict-borrow' in command and not strict_builds:
+                            return 1, 'BUILD FAILED', ''
+                        (work / 'game').touch()
+                        return 0, 'BUILD SUCCESSFUL', ''
+                    return 0, '? 7\n', ''
+                with patch.object(verify, 'run', side_effect=run):
+                    return verify.verify_one(Path('freak'), source, [],
+                                             {'stdout_any_of': ['? 7'], 'strict_borrow': False})
+        refused = outcome(strict_builds=False)
+        self.assertTrue(refused['passed'])
+        self.assertIs(refused['strict_borrow'], False)
+        accepted = outcome(strict_builds=True)
+        self.assertFalse(accepted['passed'])
+        self.assertNotIn('strict_borrow', accepted)
 
     def test_reviewed_input_and_arguments_reach_the_program(self):
         result, seen = self.run_example({'stdout_any_of': ['? 7'], 'stdin': '7\n', 'args': ['42']})
@@ -427,6 +490,23 @@ class BookEvidenceTests(unittest.TestCase):
         evidence.validate_v4(self.v4, self.root)
         self.assertTrue(evidence.uses_v4(self.root))
 
+    def test_v4_preview_evidence_must_come_from_the_pinned_release(self):
+        preview = copy.deepcopy(self.v4)
+        preview['snapshot'].update({'release': 'v0.14.2', 'v4_source_input_sha256': 'd' * 64})
+        evidence.validate_v4(preview, self.root)
+        other = copy.deepcopy(preview)
+        other['snapshot']['release'] = 'v0.14.1'
+        with self.assertRaisesRegex(ValueError, 'release other than v3-release.txt'):
+            evidence.validate_v4(other, self.root)
+        unhashed = copy.deepcopy(preview)
+        unhashed['snapshot']['v4_source_input_sha256'] = ''
+        with self.assertRaisesRegex(ValueError, 'v4_source_input_sha256'):
+            evidence.validate_v4(unhashed, self.root)
+        # Moving the release pin makes old V4 evidence stale too.
+        (self.root / 'v3-release.txt').write_text('v0.14.3\n')
+        with self.assertRaisesRegex(ValueError, 'release other than|stale'):
+            evidence.validate_v4(preview, self.root)
+
     def test_shared_evidence_tooling_is_part_of_the_v4_input_hash(self):
         (self.root / 'tools/evidence.py').write_text('# changed\n')
         with self.assertRaisesRegex(ValueError, 'stale'):
@@ -559,16 +639,48 @@ class BookEvidenceTests(unittest.TestCase):
 
     def test_v4_rejection_must_not_leave_an_executable(self):
         import verify_v4
-        failure = b'V4 compilation failed:\n2|0@0:16|unexpected token at top level|say\n'
-        for leaves_binary, code, passes in [(False, 1, True), (True, 1, False), (False, 0, False)]:
-            with self.subTest(leaves_binary=leaves_binary, code=code), tempfile.TemporaryDirectory() as tmp:
-                source = Path(tmp) / 'broken.fk'
-                source.write_text('say "top level"\n')
-                def build(command, **kwargs):
-                    if leaves_binary:
-                        Path(command[command.index('-o') + 1]).touch()
-                    return subprocess.CompletedProcess(command, code, failure, b'')
-                with patch.object(verify_v4.subprocess, 'run', side_effect=build):
-                    result = verify_v4.verify_one(Path(tmp), source,
-                                                  {'rejected_with': 'unexpected token at top level'}, 2)
-                self.assertIs(result['passed'], passes)
+        failures = {
+            'checkout': b'V4 compilation failed:\n2|0@0:16|unexpected token at top level|say\n',
+            'release': b'2|0@0:16|unexpected token at top level|say\n\n'
+                       b'FREAK V4 preview: V4 compiler did not produce one successful LLVM module\n',
+        }
+        cases = [(False, 1, True), (True, 1, False), (False, 0, False)]
+        for kind, failure in failures.items():
+            for leaves_binary, code, passes in cases:
+                with self.subTest(lane=kind, leaves_binary=leaves_binary, code=code), \
+                        tempfile.TemporaryDirectory() as tmp:
+                    source = Path(tmp) / 'broken.fk'
+                    source.write_text('say "top level"\n')
+                    lane = ({'kind': 'checkout', 'checkout': Path(tmp), 'compiler_opt': 2} if kind == 'checkout'
+                            else {'kind': 'release', 'freak': '/opt/freak/bin/freak'})
+                    def build(command, **kwargs):
+                        if leaves_binary:
+                            if '-o' in command:
+                                Path(command[command.index('-o') + 1]).touch()
+                            else:
+                                output = next(a for a in command if a.startswith('--output='))
+                                Path(output.split('=', 1)[1]).touch()
+                        return subprocess.CompletedProcess(command, code, failure, b'')
+                    with patch.object(verify_v4.subprocess, 'run', side_effect=build):
+                        result = verify_v4.verify_one(lane, source, {'rejected_with': 'unexpected token at top level'})
+                    self.assertIs(result['passed'], passes)
+
+
+class InlineMarkupTests(unittest.TestCase):
+    def test_bold_and_italic_may_contain_code(self):
+        self.assertEqual(build_docs.inline('**`-> int` on `main` is optional.**'),
+                         '<strong><code>-&gt; int</code> on <code>main</code> is optional.</strong>')
+        self.assertEqual(build_docs.inline('*see `x*y`*'), '<em>see <code>x*y</code></em>')
+        self.assertEqual(build_docs.inline('`**not bold**`'), '<code>**not bold**</code>')
+
+
+class V4ReportStabilityTests(unittest.TestCase):
+    def test_timestamps_and_timings_do_not_make_a_new_report(self):
+        import verify_v4
+        one = {'generated_utc': '2026-12-01T00:00:00Z', 'total': 1,
+               'examples': {'hello': {'passed': True, 'elapsed_ms': 10}}}
+        two = {'generated_utc': '2026-12-02T00:00:00Z', 'total': 1,
+               'examples': {'hello': {'passed': True, 'elapsed_ms': 99}}}
+        self.assertEqual(verify_v4.substance(one), verify_v4.substance(two))
+        two['examples']['hello']['stdout'] = 'changed'
+        self.assertNotEqual(verify_v4.substance(one), verify_v4.substance(two))

@@ -1,0 +1,22 @@
+shape Contact {
+    tag: word
+    range: int
+}
+
+task main() {
+    pilot contacts = [
+        Contact { tag: "BETA-1", range: 40 },
+        Contact { tag: "BETA-2", range: 12 },
+        Contact { tag: "BETA-3", range: 27 }
+    ]
+    say contacts[0].tag
+    contacts[1].range -= 2
+
+    pilot mut closest = contacts[0]
+    for each c in contacts {
+        if c.range < closest.range {
+            closest = c
+        }
+    }
+    say "closest: {closest.tag} at {closest.range}"
+}
