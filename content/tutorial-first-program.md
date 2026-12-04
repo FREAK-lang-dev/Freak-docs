@@ -2,9 +2,9 @@
 
 > Build and run a FREAK program from nothing, then grow it into something with a shape and a method. About 15 minutes.
 
-This assumes you have a working `freak` on your PATH. If not, do
-[Getting started](getting-started.html) first — you need to build the compiler
-from source, because V3 is self-hosted.
+This assumes you have a working `freak` on your PATH. If not, install it with
+[The Freak Book, chapter 1](book-getting-started.html) first, or
+[build it from source](getting-started.html).
 
 ## Step 1 — Say something
 

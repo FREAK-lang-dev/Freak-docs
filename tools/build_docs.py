@@ -47,7 +47,7 @@ NAV = [
     ]),
     ("Start here", [
         ("index", "Overview"),
-        ("getting-started", "Getting started"),
+        ("getting-started", "Build from source"),
         ("cli", "Compiler CLI"),
         ("hangar", "Hangar & packages"),
     ]),

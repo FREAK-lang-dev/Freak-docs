@@ -30,6 +30,23 @@ For the feature-by-feature comparison against the specification, see
 [Bible vs V3](conformance.html). For what to write instead of the features that
 are missing, see [Not in V3](not-in-v3.html).
 
+## Stable and preview
+
+One release ships two compilers. Use the stable one unless you are trying V4 on purpose.
+
+| | Stable: V3.5 | Preview: V4 |
+|---|---|---|
+| Command | `freak build`, `freak run`, `freak check` | `freak v4 check FILE.fk`, `freak v4 build FILE.fk --output=ABS`, absolute paths |
+| Hangar packages and `use pkg::{...}` | Yes | No |
+| Standard library (`fs`, `process`, `time`, `json`, `http`, ...) | Yes | Not yet |
+| Generics, closures, `maybe`/`result` and `?`, Map/Set | No, see [Not in V3](not-in-v3.html) | Yes, partly |
+| Diagnostics | Source line and caret | Bar-separated records meant for editors |
+| Documented on this site | Everything outside the V4 notes | Only the V4 notes in The Freak Book, pinned to one commit |
+| Stability | Follows stable releases; changes are listed in the changelog | Changes between commits; no compatibility promise yet |
+
+To install and run your first program, start with
+[The Freak Book, chapter 1](book-getting-started.html).
+
 ## Hello, FREAK
 
 {{example:hello}}
@@ -123,7 +140,8 @@ this site was verified through it.
 
 ## Where to go next
 
-- [Getting started](getting-started.html) — build the compiler and run a program
+- [The Freak Book, chapter 1](book-getting-started.html) — install FREAK and run a first program
+- [Build from source](getting-started.html) — build the compiler yourself
 - [Bindings & types](language-basics.html) — the value model
 - [Shapes & impl](shapes.html) — the only user-defined type
 - [Lists & arrays](arrays.html) — the two collection surfaces

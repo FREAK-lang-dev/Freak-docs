@@ -38,7 +38,7 @@
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
-<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="getting-started.html">Build from source</a></li>
 <li><a href="cli.html" class="active">Compiler CLI</a></li>
 <li><a href="hangar.html">Hangar & packages</a></li>
 </ul></div>
@@ -126,16 +126,22 @@ freak v4 build /abs/path/app.fk --output=/abs/path/app</code></pre></div>
 hello.fk.ll     LLVM IR   (or hello.fk.c with --c)
 hello.exe       the binary
 hello.pdb       debug info, Windows</code></pre></div>
-<p><code>freak transpile</code> produces only the <code>.ll</code> or <code>.c</code>.</p>
+<p><code>freak run</code> also writes <code>hello.freak-run-cache</code>, the proof that <code>hello</code> is the binary it built from exactly these inputs. <code>freak transpile</code> produces only the <code>.ll</code> or <code>.c</code>.</p>
+<h2 id="two-builds-at-once">Two builds at once<a class="anchor" href="#two-builds-at-once" aria-label="Link to this section">#</a></h2>
+<p>Both backends write the same binary name. <code>freak run hello.fk</code> and <code>freak run hello.fk --c</code> therefore write the same <code>hello</code> (and the same <code>hello.freak-run-cache</code>). If you start them at the same time, each one can replace the other&#x27;s binary before it launches. <code>freak run</code> checks the binary again just before starting it and refuses one it did not just verify, so most collisions end in a <code>RUN ABORTED</code> message. The check cannot cover the last instant between it and the launch, so a replacement that lands exactly then can still start the other build&#x27;s program. Separate outputs avoid the race.</p>
+<p>To build side by side, give each build its own output:</p>
+<div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>freak run hello.fk -o hello-llvm
+freak run hello.fk --c -o hello-c</code></pre></div>
+<p>Separate directories work too. CI jobs that build the same source in parallel should do one of these.</p>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      127/127 examples match their reviewed expected output. Illustrative snippets
+      129/129 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
       <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
-  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#commands">Commands</a></li><li><a href="#options">Options</a></li><li><a href="#--strict-borrow"><code>--strict-borrow</code></a></li><li><a href="#backends-compared">Backends compared</a></li><li><a href="#hangar">Hangar</a></li><li><a href="#the-bundled-v4-preview">The bundled V4 preview</a></li><li><a href="#environment">Environment</a></li><li><a href="#generated-files">Generated files</a></li></ul></aside>
+  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#commands">Commands</a></li><li><a href="#options">Options</a></li><li><a href="#--strict-borrow"><code>--strict-borrow</code></a></li><li><a href="#backends-compared">Backends compared</a></li><li><a href="#hangar">Hangar</a></li><li><a href="#the-bundled-v4-preview">The bundled V4 preview</a></li><li><a href="#environment">Environment</a></li><li><a href="#generated-files">Generated files</a></li><li><a href="#two-builds-at-once">Two builds at once</a></li></ul></aside>
 </div>
 <script src="assets/search-index.js"></script>
 <script src="assets/app.js"></script>

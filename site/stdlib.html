@@ -38,7 +38,7 @@
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
-<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="getting-started.html">Build from source</a></li>
 <li><a href="cli.html">Compiler CLI</a></li>
 <li><a href="hangar.html">Hangar & packages</a></li>
 </ul></div>
@@ -228,6 +228,56 @@ false</code></pre>
 </figure>
 <div class="tablewrap"><table><thead><tr><th>Call</th><th>Signature</th><th>Notes</th></tr></thead><tbody><tr><td><code>fs::read(path)</code></td><td><code>word -&gt; word</code></td><td>Stops the program with exit code 1 if the file cannot be read</td></tr><tr><td><code>fs::read_checked(path)</code></td><td><code>word -&gt; checked read</code></td><td>Inspect only with <code>check result</code>, which has an <code>ok(text)</code> and an <code>err(reason)</code> arm</td></tr><tr><td><code>fs::write(path, content)</code></td><td><code>word, word -&gt; void</code></td><td></td></tr><tr><td><code>fs::append(path, content)</code></td><td><code>word, word -&gt; void</code></td><td></td></tr><tr><td><code>fs::exists(path)</code></td><td><code>word -&gt; bool</code></td><td></td></tr><tr><td><code>fs::delete(path)</code></td><td><code>word -&gt; bool</code></td><td><strong>File only.</strong> <code>true</code> when the file was removed <em>or was already absent</em>; <code>false</code> when it could not be unlinked</td></tr><tr><td><code>fs::list_dir(path)</code></td><td><code>word -&gt; word</code></td><td>Encoded listing</td></tr><tr><td><code>fs::make_dir(path)</code></td><td><code>word -&gt; void</code></td><td></td></tr></tbody></table></div>
 <p>There is no <code>fs::copy</code>, <code>fs::move</code>, <code>fs::is_file</code>, <code>fs::is_dir</code>, <code>dir::create_all</code> or <code>dir::delete</code>, and no general <code>result&lt;T, E&gt;</code>. Most calls report failure as <code>false</code>; <code>fs::read</code> stops the program instead, and <code>fs::read_checked</code> is the way to handle a missing or unreadable file yourself.</p>
+<h3 id="checked-calls-and-cleanup">Checked calls and cleanup<a class="anchor" href="#checked-calls-and-cleanup" aria-label="Link to this section">#</a></h3>
+<p>When the reason matters, use the checked forms. Each returns an <code>int</code> result handle. Ask the handle what happened, read its value, then give it back with <code>fs::result_release</code>. A handle you do not release stays allocated until the program ends.</p>
+<div class="tablewrap"><table><thead><tr><th>Call</th><th>Signature</th><th>Notes</th></tr></thead><tbody><tr><td><code>fs::read_ticket(path)</code></td><td><code>word -&gt; int</code></td><td>Read a whole file</td></tr><tr><td><code>fs::write_checked(path, text)</code></td><td><code>word, word -&gt; int</code></td><td></td></tr><tr><td><code>fs::append_checked(path, text)</code></td><td><code>word, word -&gt; int</code></td><td></td></tr><tr><td><code>fs::stat_checked(path)</code></td><td><code>word -&gt; int</code></td><td>Look up a path; read the answer with the three calls below</td></tr><tr><td><code>fs::result_ok(h)</code></td><td><code>int -&gt; bool</code></td><td></td></tr><tr><td><code>fs::result_missing(h)</code></td><td><code>int -&gt; bool</code></td><td>The path does not exist</td></tr><tr><td><code>fs::result_error(h)</code></td><td><code>int -&gt; word</code></td><td>Readable reason when it failed</td></tr><tr><td><code>fs::result_word(h)</code></td><td><code>int -&gt; word</code></td><td>The value of a successful read</td></tr><tr><td><code>fs::result_kind(h)</code></td><td><code>int -&gt; int</code></td><td>After a stat: 1 file, 2 directory, 3 link, 4 other</td></tr><tr><td><code>fs::result_size(h)</code></td><td><code>int -&gt; int</code></td><td>After a stat: size in bytes</td></tr><tr><td><code>fs::result_modified_ms(h)</code></td><td><code>int -&gt; int</code></td><td>After a stat: last modification, ms since 1970</td></tr><tr><td><code>fs::result_release(h)</code></td><td><code>int -&gt; void</code></td><td>Release the handle</td></tr></tbody></table></div>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/files_checked.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- The `_checked` and `_ticket` calls return a result handle instead of an</span>
+<span class="c-com">-- empty word or `false`. Ask it what happened, then release it.</span>
+<span class="c-kw">task</span> <span class="c-fn">save</span>(path<span class="c-op">:</span> <span class="c-type">word</span>, text<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">bool</span> {
+    <span class="c-kw">pilot</span> outcome <span class="c-op">=</span> fs<span class="c-op">::</span><span class="c-fn">write_checked</span>(path, text)
+    <span class="c-kw">pilot</span> saved <span class="c-op">=</span> fs<span class="c-op">::</span><span class="c-fn">result_ok</span>(outcome)
+    <span class="c-kw">if</span> <span class="c-kw">not</span> saved {
+        <span class="c-kw">say</span> <span class="c-str">&quot;could not write &quot;</span> <span class="c-op">+</span> path <span class="c-op">+</span> <span class="c-str">&quot;: &quot;</span> <span class="c-op">+</span> fs<span class="c-op">::</span><span class="c-fn">result_error</span>(outcome)
+    }
+    fs<span class="c-op">::</span><span class="c-fn">result_release</span>(outcome)
+    <span class="c-kw">give back</span> saved
+}
+
+<span class="c-kw">task</span> <span class="c-fn">load</span>(path<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">pilot</span> ticket <span class="c-op">=</span> fs<span class="c-op">::</span><span class="c-fn">read_ticket</span>(path)
+    <span class="c-kw">pilot</span> text <span class="c-op">=</span> <span class="c-str">&quot;&quot;</span>
+    <span class="c-kw">if</span> fs<span class="c-op">::</span><span class="c-fn">result_ok</span>(ticket) {
+        text <span class="c-op">=</span> fs<span class="c-op">::</span><span class="c-fn">result_word</span>(ticket)
+    } <span class="c-kw">else</span> <span class="c-kw">if</span> fs<span class="c-op">::</span><span class="c-fn">result_missing</span>(ticket) {
+        <span class="c-kw">say</span> <span class="c-str">&quot;no such file: &quot;</span> <span class="c-op">+</span> path
+    } <span class="c-kw">else</span> {
+        <span class="c-kw">say</span> <span class="c-str">&quot;could not read &quot;</span> <span class="c-op">+</span> path <span class="c-op">+</span> <span class="c-str">&quot;: &quot;</span> <span class="c-op">+</span> fs<span class="c-op">::</span><span class="c-fn">result_error</span>(ticket)
+    }
+    fs<span class="c-op">::</span><span class="c-fn">result_release</span>(ticket)
+    <span class="c-kw">give back</span> text
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">if</span> <span class="c-fn">save</span>(<span class="c-str">&quot;orders.txt&quot;</span>, <span class="c-str">&quot;sortie at dawn&quot;</span>) {
+        <span class="c-kw">say</span> <span class="c-fn">load</span>(<span class="c-str">&quot;orders.txt&quot;</span>)
+    }
+    <span class="c-kw">pilot</span> nothing <span class="c-op">=</span> <span class="c-fn">load</span>(<span class="c-str">&quot;no-orders.txt&quot;</span>)
+    <span class="c-kw">say</span> nothing.<span class="c-fn">length</span>()
+    fs<span class="c-op">::</span><span class="c-fn">delete</span>(<span class="c-str">&quot;orders.txt&quot;</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>sortie at dawn
+no such file: no-orders.txt
+0</code></pre>
+  </div>
+</figure>
+<p>A <code>ByteBuffer</code> is given back the same way, with <code>.release()</code>, and a <code>WordBuilder</code> with <code>finish</code> or <code>discard</code>.</p>
 <h2 id="process-builtins"><code>process::</code> builtins<a class="anchor" href="#process-builtins" aria-label="Link to this section">#</a></h2>
 <figure class="example">
   <figcaption>
@@ -483,7 +533,7 @@ true
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      127/127 examples match their reviewed expected output. Illustrative snippets
+      129/129 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
       <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>

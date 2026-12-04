@@ -101,6 +101,38 @@ curl -fsSL https://raw.githubusercontent.com/FREAK-lang-dev/Freak-lang/main/inst
 On Windows, set `$env:FREAK_INSTALL_DEPS = "1"` before running the PowerShell
 line, and the installer fetches a self-contained toolchain.
 
+FREAK needs Clang 15 or newer (Apple Clang 15 or newer on a Mac). To install it
+yourself:
+
+| System | Command |
+|---|---|
+| Debian, Ubuntu | `sudo apt install clang lld` |
+| Fedora | `sudo dnf install clang lld` |
+| Arch | `sudo pacman -S clang lld` |
+| macOS | `xcode-select --install`, or `brew install llvm` |
+| Windows | `winget install --id MartinStorsjo.LLVM-MinGW.UCRT -e`, then open a new terminal |
+
+Ubuntu 22.04's plain `clang` package is Clang 14, which is too old. There,
+install the versioned package and point FREAK at it:
+
+```sh
+sudo apt install clang-15 lld-15
+export FREAK_CLANG=clang-15
+```
+
+`lld` is optional; Clang can link without it. When `FREAK_CLANG` is not set,
+FREAK picks the first Clang it finds in this order:
+
+- **Linux and macOS:** `clang` on your `PATH`, then Homebrew's LLVM, then
+  versioned names from `clang-21` down to `clang-15`.
+- **Windows:** the LLVM-MinGW toolchain installed by `winget`, then `clang` on
+  your `PATH`, then the standard LLVM install folders.
+
+To use one particular Clang, set `FREAK_CLANG` to the path of its executable.
+`freak doctor`, described next, tells you which Clang it found and whether it
+can build with it. `freak check` does not need Clang at all, so you can type
+check programs while Clang is still installing.
+
 ## Checking the installation
 
 Ask the compiler for its version:

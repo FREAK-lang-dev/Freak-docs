@@ -252,6 +252,26 @@ directly — see [Standard library](stdlib.html#stdversion).
 
 `hangar.lock` records resolved versions.
 
+### From a clean checkout
+
+Commit `hangar.toml` and `hangar.lock`. Leave `hangar_modules/` out of version
+control: `hangar install` fills it again. On a fresh clone:
+
+```sh
+hangar install
+freak build
+```
+
+Inside a project, `freak build` with no file name builds the entry that
+`hangar.toml` names.
+
+When `hangar.lock` exists, `hangar install` says *"Using versions from
+hangar.lock"* and installs the versions the lock names. It does not compare the
+fetched package with the checksum stored in the lock, and it records the
+checksum of what it fetched, so a tag moved to new content at the same version
+installs without an error. `hangar update` is the command that moves to newer
+versions, and `hangar outdated` shows what it would change.
+
 ## Single files
 
 A file built on its own, outside any project, is still one translation unit in

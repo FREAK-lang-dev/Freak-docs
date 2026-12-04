@@ -38,7 +38,7 @@
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
-<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="getting-started.html">Build from source</a></li>
 <li><a href="cli.html">Compiler CLI</a></li>
 <li><a href="hangar.html" class="active">Hangar & packages</a></li>
 </ul></div>
@@ -152,6 +152,12 @@ project.version = &quot;0.1.0&quot;</code></pre></div>
 <div class="callout warn"><div class="callout-title">Careful</div><p>The specification&#x27;s §6.2 shows a different manifest — <code>[unit]</code> rather than <code>[project]</code>, plus <code>edition</code>, a <code>[build]</code> table with <code>mode</code>/<code>target</code>/<code>voice</code>, and <code>[profile.*]</code> sections. None of that is written or read by the shipping tools. They use the tables listed under <a href="#a-project">A project</a>.</p></div>
 <p>Version constraints are resolved by <code>std/version.fk</code>, which is real, working semver: <code>ver_satisfies(&quot;1.4.2&quot;, &quot;^1.4&quot;)</code> is <code>true</code>. You can call that machinery directly — see <a href="stdlib.html#stdversion">Standard library</a>.</p>
 <p><code>hangar.lock</code> records resolved versions.</p>
+<h3 id="from-a-clean-checkout">From a clean checkout<a class="anchor" href="#from-a-clean-checkout" aria-label="Link to this section">#</a></h3>
+<p>Commit <code>hangar.toml</code> and <code>hangar.lock</code>. Leave <code>hangar_modules/</code> out of version control: <code>hangar install</code> fills it again. On a fresh clone:</p>
+<div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>hangar install
+freak build</code></pre></div>
+<p>Inside a project, <code>freak build</code> with no file name builds the entry that <code>hangar.toml</code> names.</p>
+<p>When <code>hangar.lock</code> exists, <code>hangar install</code> says <em>&quot;Using versions from hangar.lock&quot;</em> and installs the versions the lock names. It does not compare the fetched package with the checksum stored in the lock, and it records the checksum of what it fetched, so a tag moved to new content at the same version installs without an error. <code>hangar update</code> is the command that moves to newer versions, and <code>hangar outdated</code> shows what it would change.</p>
 <h2 id="single-files">Single files<a class="anchor" href="#single-files" aria-label="Link to this section">#</a></h2>
 <p>A file built on its own, outside any project, is still one translation unit in one flat global namespace. There a &quot;library&quot; is just source you concatenate ahead of your program:</p>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>cat lib/text.fk src/app.fk &gt; build/combined.fk
@@ -267,7 +273,7 @@ mv build/combined.exe build/app.exe</code></pre></div>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      127/127 examples match their reviewed expected output. Illustrative snippets
+      129/129 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
       <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>

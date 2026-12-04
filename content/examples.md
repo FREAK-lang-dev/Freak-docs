@@ -1,6 +1,8 @@
 # Verified examples
 
-> Every program on this site, compiled and executed by a real V3 binary.
+> Every reference program on this site, compiled and executed by a real V3
+> binary. The Freak Book's programs are verified the same way and appear in
+> their chapters.
 
 {{verified-summary}}
 
@@ -62,6 +64,7 @@ significant. A failure is recorded with its diagnostics and blocks publication.
 
 {{example:lists}}
 {{example:arrays}}
+{{example:list_transform_reduce}}
 {{example:array_literal}}
 
 ## Standard library
@@ -81,6 +84,7 @@ significant. A failure is recorded with its diagnostics and blocks publication.
 ## System
 
 {{example:files}}
+{{example:files_checked}}
 {{example:bytebuffer}}
 {{example:process_time}}
 {{example:extern}}

@@ -38,7 +38,7 @@
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Start here</div><ul>
 <li><a href="index.html">Overview</a></li>
-<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="getting-started.html">Build from source</a></li>
 <li><a href="cli.html">Compiler CLI</a></li>
 <li><a href="hangar.html">Hangar & packages</a></li>
 </ul></div>
@@ -109,6 +109,14 @@
 <p>The installer checks for it. In the output above it reported <code>Clang is available</code>. If Clang is missing, the installer still installs FREAK, warns you that programs cannot be built without Clang, and leaves your system&#x27;s packages alone. You can then install Clang with your system&#x27;s package manager, or ask the FREAK installer to do it:</p>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>curl -fsSL https://raw.githubusercontent.com/FREAK-lang-dev/Freak-lang/main/install.sh | bash -s -- --with-deps</code></pre></div>
 <p>On Windows, set <code>$env:FREAK_INSTALL_DEPS = &quot;1&quot;</code> before running the PowerShell line, and the installer fetches a self-contained toolchain.</p>
+<p>FREAK needs Clang 15 or newer (Apple Clang 15 or newer on a Mac). To install it yourself:</p>
+<div class="tablewrap"><table><thead><tr><th>System</th><th>Command</th></tr></thead><tbody><tr><td>Debian, Ubuntu</td><td><code>sudo apt install clang lld</code></td></tr><tr><td>Fedora</td><td><code>sudo dnf install clang lld</code></td></tr><tr><td>Arch</td><td><code>sudo pacman -S clang lld</code></td></tr><tr><td>macOS</td><td><code>xcode-select --install</code>, or <code>brew install llvm</code></td></tr><tr><td>Windows</td><td><code>winget install --id MartinStorsjo.LLVM-MinGW.UCRT -e</code>, then open a new terminal</td></tr></tbody></table></div>
+<p>Ubuntu 22.04&#x27;s plain <code>clang</code> package is Clang 14, which is too old. There, install the versioned package and point FREAK at it:</p>
+<div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>sudo apt install clang-15 lld-15
+export FREAK_CLANG=clang-15</code></pre></div>
+<p><code>lld</code> is optional; Clang can link without it. When <code>FREAK_CLANG</code> is not set, FREAK picks the first Clang it finds in this order:</p>
+<ul><li><strong>Linux and macOS:</strong> <code>clang</code> on your <code>PATH</code>, then Homebrew&#x27;s LLVM, then versioned names from <code>clang-21</code> down to <code>clang-15</code>.</li><li><strong>Windows:</strong> the LLVM-MinGW toolchain installed by <code>winget</code>, then <code>clang</code> on your <code>PATH</code>, then the standard LLVM install folders.</li></ul>
+<p>To use one particular Clang, set <code>FREAK_CLANG</code> to the path of its executable. <code>freak doctor</code>, described next, tells you which Clang it found and whether it can build with it. <code>freak check</code> does not need Clang at all, so you can type check programs while Clang is still installing.</p>
 <h2 id="checking-the-installation">Checking the installation<a class="anchor" href="#checking-the-installation" aria-label="Link to this section">#</a></h2>
 <p>Ask the compiler for its version:</p>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>freak --version</code></pre></div>
@@ -450,7 +458,7 @@ Hello, Ada!</code></pre></div>
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      127/127 examples match their reviewed expected output. Illustrative snippets
+      129/129 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
       <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
