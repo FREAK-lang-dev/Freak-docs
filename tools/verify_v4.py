@@ -9,7 +9,8 @@ recorded in v4-snapshot.txt. Two ways to check it:
   The release must have been built from the pinned commit. This is the normal
   lane: readers can rerun every V4 card with the compiler they installed.
 * --checkout: a Freak-lang working tree at the pinned commit, built with its
-  own `src/compiler/v4/build_v4.py` (for pins between releases).
+  own `build_v4.py` (for pins between releases): `src/compiler/v4/tools/`
+  since the V4 folder tidy, `src/compiler/v4/` before it.
 
 Two kinds of program live in examples-v4/:
 
@@ -42,7 +43,9 @@ ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "examples-v4"
 OUT = EXAMPLES / "verified.json"
 REPOSITORY = "FREAK-lang-dev/Freak-lang"
-BUILD_SCRIPT = Path("src/compiler/v4/build_v4.py")
+# Where a pinned commit keeps build_v4.py: tools/ since Freak-lang's V4 folder
+# tidy, the root of src/compiler/v4 before it. Older pins stay verifiable.
+BUILD_SCRIPTS = (Path("src/compiler/v4/tools/build_v4.py"), Path("src/compiler/v4/build_v4.py"))
 # How each lane ends an ordinary rejection (as opposed to a crash).
 REJECTION_MARKERS = ("V4 compilation failed", "V4 compiler did not produce one successful LLVM module")
 
@@ -67,7 +70,7 @@ def build_command(lane: dict, src: Path, binary: Path) -> tuple[list[str], Path]
     """The command that builds one example, and the folder to run it in."""
     if lane["kind"] == "release":
         return [lane["freak"], "v4", "build", str(src.resolve()), f"--output={binary.resolve()}"], binary.parent
-    return ([sys.executable, str(BUILD_SCRIPT), str(src.resolve()), "-o", str(binary),
+    return ([sys.executable, str(lane["build_script"]), str(src.resolve()), "-o", str(binary),
              "--compiler-opt", str(lane["compiler_opt"])], lane["checkout"])
 
 
@@ -190,10 +193,11 @@ def checkout_lane(checkout: Path, pin: str, compiler_opt: int) -> tuple[dict, di
         print("checkout has modified or untracked compiler files; V4 evidence must come from the pinned commit",
               file=sys.stderr)
         return None
-    if not (checkout / BUILD_SCRIPT).exists():
-        print("the pinned commit has no src/compiler/v4/build_v4.py", file=sys.stderr)
+    build_script = next((path for path in BUILD_SCRIPTS if (checkout / path).is_file()), None)
+    if build_script is None:
+        print("the pinned commit has no build_v4.py at " + " or ".join(map(str, BUILD_SCRIPTS)), file=sys.stderr)
         return None
-    lane = {"kind": "checkout", "checkout": checkout, "compiler_opt": compiler_opt}
+    lane = {"kind": "checkout", "checkout": checkout, "compiler_opt": compiler_opt, "build_script": build_script}
     return lane, {"repository": REPOSITORY, "commit": pin, "commit_date": commit_date}
 
 
