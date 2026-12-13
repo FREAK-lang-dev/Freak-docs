@@ -20,7 +20,8 @@ compiler exit alone does not prove a runnable example works.
   `evidence.validate_v4` each reject the other's report.
 - The V4 lane is implemented by `tools/verify_v4.py`, which builds with the
   release's `freak v4` (or, between releases, with a checkout's own
-  `src/compiler/v4/build_v4.py`), and `tools/refresh.py` runs it. It covers the V4 notes in
+  `build_v4.py`: `src/compiler/v4/tools/` since the V4 folder tidy, `src/compiler/v4/`
+  before it), and `tools/refresh.py` runs it. It covers the V4 notes in
   The Freak Book only. There are no standalone V4 documentation pages yet, and
   a V4 note is a statement about that one commit, never about a finished V4.
 - A V4 expectation may record behaviour that is wrong by the specification (a

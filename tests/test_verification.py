@@ -651,7 +651,8 @@ class BookEvidenceTests(unittest.TestCase):
                         tempfile.TemporaryDirectory() as tmp:
                     source = Path(tmp) / 'broken.fk'
                     source.write_text('say "top level"\n')
-                    lane = ({'kind': 'checkout', 'checkout': Path(tmp), 'compiler_opt': 2} if kind == 'checkout'
+                    lane = ({'kind': 'checkout', 'checkout': Path(tmp), 'compiler_opt': 2,
+                             'build_script': verify_v4.BUILD_SCRIPTS[0]} if kind == 'checkout'
                             else {'kind': 'release', 'freak': '/opt/freak/bin/freak'})
                     def build(command, **kwargs):
                         if leaves_binary:
