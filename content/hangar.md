@@ -2,8 +2,8 @@
 
 > A project is a `hangar.toml` and the sources it names. This page covers what the compiler reads from that manifest, how one project uses another, and what is still missing.
 
-Hangar is FREAK's package manager, shipping as `freak hangar <cmd>` and as a
-standalone `hangar` binary. As of 0.15 the compiler reads the project manifest
+Hangar is FREAK's package manager. It is its own command, `hangar`, and comes
+with every FREAK install. As of 0.15 the compiler reads the project manifest
 too: `freak build`, `freak run` and `freak test` work on a whole project, and a
 project can import tasks from another one.
 

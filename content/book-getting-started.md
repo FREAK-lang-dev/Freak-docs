@@ -65,7 +65,7 @@ Everything lives in one directory, `~/.freak`. On Windows the installer uses
 | Path | What it is |
 |---|---|
 | `bin/freak` | The compiler and its command-line tools |
-| `bin/hangar` | The package manager, also reachable as `freak hangar` |
+| `bin/hangar` | The package manager |
 | `runtime/` | C source that is compiled into every program you build |
 | `std/` | The standard library, written in FREAK |
 
