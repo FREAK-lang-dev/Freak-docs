@@ -76,25 +76,27 @@ python -u tests/v3_fixed_point.py
 ## Build the `freak` CLI
 
 The standalone `freakc` you just built takes a file and a backend flag. The
-public `freak` command is a second aggregate: the same seven compiler files
-plus the CLI, with `src/cli/main.fk` as the entry point instead of
-`v3/main.fk`.
+public `freak` command is a second aggregate: the same compiler files plus the
+CLI, with `src/cli/main.fk` as the entry point instead of `v3/main.fk`.
+`packaging/cli-sources.manifest` lists the files in the order they must be
+joined.
 
 ```sh
-cat std/version.fk \
-    src/compiler/v3/globals.fk src/compiler/v3/helpers.fk \
-    src/compiler/v3/lexer.fk src/compiler/v3/parser.fk \
-    src/compiler/v3/checker.fk src/compiler/v3/emit_c.fk \
-    src/compiler/v3/emit_llvm.fk \
-    src/cli/version.fk src/cli/toml.fk src/cli/lockfile.fk \
-    src/cli/build.fk src/cli/run.fk src/cli/hangar.fk \
-    src/cli/doctor.fk src/cli/audit.fk src/cli/main.fk > "$work/freakc_cli.fk"
+grep -vE '^(#|$)' packaging/cli-sources.manifest | tr -d '\r' | xargs cat \
+  > "$work/freakc_cli.fk"
 
 "$work/freakc-stage2" "$work/freakc_cli.fk" --c
 mkdir -p "$work/freak-home/bin"
 clang -o "$work/freak-home/bin/freak" "$work/freakc_cli.fk.c" \
   freakc/runtime/freak_runtime.c -I freakc/runtime -O2 -w -lws2_32
+cp "$work/freak-home/bin/freak" "$work/freak-home/bin/hangar"
 ```
+
+`hangar` is the same binary under another name: it acts as the package manager
+when it is started as `hangar`. On Windows both names end in `.exe`.
+
+A CLI built this way hands textual LLVM IR to Clang. Releases also link LLVM
+itself for the in-process backend, which `tools/irbuilder_cli.py` does.
 
 ## Install the payload
 
@@ -115,6 +117,7 @@ The layout that results:
 ```text
 freak-home/
   bin/freak            the compiler CLI
+  bin/hangar           the package manager, a copy of freak
   runtime/             freak_runtime.c, freak_llvm_runtime.c, headers
   std/                 math.fk, string.fk, convert.fk, algorithm.fk, ...
 ```
@@ -127,8 +130,11 @@ the payload next to the executable:
 
 ```sh
 export FREAK_HOME="$work/freak-home"
-freak --version
+"$FREAK_HOME/bin/freak" --version
 ```
+
+A build from source says `-dev` after the next version number. Only release
+builds print the bare version.
 
 ## Your first program
 
@@ -166,8 +172,6 @@ freak doctor --json
 
 | Message | Cause |
 |---|---|
-| `unexpected 'use' — this token cannot start an expression` | You ran `freak check`, which does not strip `use` lines or load the standard library. Use `freak build` or `freak run`. |
-| `expected an identifier for shape name, found 'Pilot'` | Keywords are case-insensitive; `Pilot` is the `pilot` keyword. Rename. |
-| `unknown callable 'string_reverse'` | Same cause — `freak check` compiles your file alone, without `std/`. |
+| `'Pilot' is a FREAK keyword, so it can't be used as a shape name` | Keywords are case-insensitive; `Pilot` is the `pilot` keyword. Rename. |
 | `ABI MISMATCH` | `runtime/freak_abi` or `std/freak_abi` does not match the compiler's expected marker. Reinstall the payload. |
 | `expected '=', found '<'` | Generic type syntax. V3 has none — see [Not in V3](not-in-v3.html). |
