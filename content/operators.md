@@ -11,10 +11,14 @@ Loosest binding first. Everything on one row is left-associative.
 | 1 | `or` |
 | 2 | `and` |
 | 3 | `==` `!=` `<` `>` `<=` `>=` |
-| 4 | `+` `-` `NAKAMA` |
-| 5 | `*` `/` `%` |
-| 6 (prefix) | `not` `-` `PLUS ULTRA` `FINAL FORM` `TSUNDERE` |
-| 7 (postfix) | `.field` `.method()` `[index]` `\|>` |
+| 4 | `\|` |
+| 5 | `^` |
+| 6 | `&` |
+| 7 | `<<` `>>` |
+| 8 | `+` `-` `NAKAMA` |
+| 9 | `*` `/` `%` |
+| 10 (prefix) | `not` `-` `~` `PLUS ULTRA` `FINAL FORM` `TSUNDERE` |
+| 11 (postfix) | `.field` `.method()` `[index]` `\|>` |
 
 Parentheses group as expected.
 
@@ -30,6 +34,8 @@ The checker is strict — these are the exact rules, not approximations.
 | `-` `*` `/` | both numeric | `num` if either side is `num`, else `int` |
 | `%` | **both `int`** | `int` |
 | `NAKAMA` | **both `int`** | `int` |
+| `&` `\|` `^` `<<` `>>` | **both `int`** | `int` |
+| `~` (prefix) | **`int`** | `int` |
 | `and` `or` | **both `bool`** | `bool` |
 | `==` `!=` | equality-compatible types | `bool` |
 | `<` `>` `<=` `>=` | both numeric | `bool` |
@@ -53,6 +59,20 @@ say word_from_int(2 + 3)
 > [!v4]
 > `**` (exponent) does not exist — you get `expected ',', found '**'`. Use
 > `math::pow(base, exp)` for `num`, or `std_pow(base, exp)` for `int`.
+
+## Bitwise operators
+
+Since 0.16.1 V3 has `&`, `|`, `^`, `~`, `<<` and `>>` on `int`, the compound
+forms `&=`, `|=`, `^=`, `<<=` and `>>=`, and `0x` and `0b` literals.
+
+{{example:bitwise}}
+
+- `>>` keeps the sign. `.shr_logical(n)` fills with zeros instead.
+- A `0x` or `0b` literal is the bit pattern of an `int`, so
+  `0xFFFF_FFFF_FFFF_FFFF` is `-1`. `_` separators work only in these literals.
+- `.wrapping_add(n)`, `.wrapping_sub(n)` and `.wrapping_mul(n)` wrap on
+  overflow, where `+`, `-` and `*` stop the program. `.rotate_left(n)` and
+  `.rotate_right(n)` rotate the 64 bits.
 
 ## Negative numbers
 

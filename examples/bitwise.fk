@@ -1,0 +1,24 @@
+-- Bitwise operators work on `int`. `0x` and `0b` literals take `_` separators.
+task main() -> void {
+    pilot flags = 0b0110
+    say flags & 0b0011
+    say flags | 0b0001
+    say flags ^ 0xFF
+    say ~flags
+    say 1 << 4
+    say -16 >> 2
+
+    pilot mut mask = 0xFF_FF
+    mask &= 0x0F_F0
+    mask >>= 4
+    say mask
+
+    -- Methods for hashing code: they wrap instead of stopping the program.
+    pilot n = -1
+    say n.shr_logical(60)
+    say n.wrapping_mul(5)
+    say mask.rotate_left(8)
+
+    -- Unlike C, `&` binds tighter than `==`.
+    say 6 & 3 == 2
+}
