@@ -742,7 +742,8 @@
   "book_interpolation_expression": {
     "stdout_any_of": [
       "13 sorties after today\n24 by the end of the month\nveteran: true"
-    ]
+    ],
+    "strict_borrow": true
   },
   "bitwise": {
     "stdout_any_of": [
