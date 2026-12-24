@@ -197,12 +197,11 @@ across platforms, carry no accessible name, and cannot inherit the surrounding
 colour; an SVG stroked with `currentColor` does all three. The favicon is an
 SVG mark for the same reason.
 
-## Two compiler defects documented here
+## Two compiler defects found here
 
-Found while writing these docs, reproduced against the current `main`, and
-documented rather than worked around silently:
+Found while writing these docs, and both fixed since:
 
-- **`array_unique()` returns `0` and empties the array** (re-checked on 0.16.0).
+- `array_unique()` returned `0` and emptied the array in 0.16.0; it works in 0.16.2.
 - `array_sort_word()` segfaulted up to 0.15.x; it works since 0.16.0.
 
 ## Caveat: V3 moves inside its version number

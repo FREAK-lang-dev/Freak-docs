@@ -3,7 +3,7 @@
 The outline, the rules the book is written to, and what is done.
 
 Status on 2026-12-03: Part I is written (introduction and five chapters) and
-its V4 notes are pinned to the V4 preview in v0.16.0. Everything else below is
+its V4 notes are pinned to the V4 preview in v0.16.2. Everything else below is
 outline. The outline was refreshed for 0.16 on 2026-12-03: nine chapters are
 new, legacy arrays fold into Lists, and Part VII became "The V4 language".
 
@@ -98,8 +98,8 @@ specification only. Bible sections are from `freak-full-bible.md`.
 | 4 | Tasks | Declaring and calling; parameters; `give back`; every path must give back; `void`; argument checking; copies; order and recursion; `main` and exit codes; the top level with a `main`; one namespace; `\|>`. **V4:** no arrow means `void`; named arguments; arrow bodies with a written type; `\|>` works. **Planned:** arrow bodies with an inferred type, `done`, generics, closures, visibility |
 | 5 | Control flow | `if` (bool only, statement only); `when` (literal arms, first match, no exhaustiveness); `repeat N times`; `repeat until`; `training arc`; `for each` over lists; `break` / `continue`; FizzBuzz and Collatz. **V4:** all of it runs, `training arc` limit enforced; an arm after `_` is an error; `with growth` accepted and checked. **Planned:** patterns, `enumerate` |
 
-Status marks below: **now** (writable on the pinned 0.16.0 release), **0.16.1**
-(waits for that release, or has a section that does), **preview** (written
+Status marks below: **now** (writable on the pinned 0.16.2 release), **0.16.1**
+(needs 0.16.1 or later, so writable too), **preview** (written
 against the V4 preview), **V4** (waits for the V4 release). P1 to P3 is the
 writing priority.
 

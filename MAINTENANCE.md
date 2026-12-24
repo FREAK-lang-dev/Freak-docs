@@ -98,7 +98,7 @@ never approve reviews. Scheduled runs start when this workflow is merged
 to the default branch. They do not auto-merge or deploy.
 
 ```sh
-python tools/refresh.py --release v0.16.0 --jobs 6
+python tools/refresh.py --release v0.16.2 --jobs 6
 # refresh.py also runs tools/verify_v4.py with the release's bundled `freak v4`.
 python -m unittest discover -s tests -v
 # After committing regenerated files, check the exact static publication:

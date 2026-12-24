@@ -41,7 +41,7 @@ Bible status: :partial: — real V3 status: a small core works.
 | 1.2 `done` block terminator | :shipped: | **Rejected** | `expected '{', found 'give back'` |
 | 1.2 Named call arguments | :v4: | **Rejected** | |
 | 1.2 `say` | :shipped: | **Compiles** — scalars only, not shapes | |
-| 1.2 `{path}` interpolation | :shipped: | **Compiles** — paths only, never calls | |
+| 1.2 `{path}` interpolation | :shipped: | **Compiles** — paths and, since 0.16.1, expressions | |
 | 1.3 `int` `num` `word` `bool` `void` | :shipped: | **Compiles** | |
 | 1.3 `uint` `tiny` `char` `big` `float` `float32` `never` | :v4: | **Absent** | |
 | 1.3 `[T; N]`, tuples, `*T` / `*mut T` | :v4: | **Rejected** | |
@@ -72,7 +72,7 @@ Bible status: :partial: — real V3 status: a small core works.
 | 1.10 `check` over maybe / result | :shipped: | **Partial** — only `check result` over `fs::read_checked(path)` | Any other `check`: `expected keyword 'result'` |
 | 1.10 `or else` | :shipped: | **Rejected** | `unexpected 'or else'` |
 | 1.11 Generics `<T>`, bounds | :partial: | **Rejected** | `expected '(', found '<'`. `List<T>` is a hard-coded special case, not a mechanism |
-| 1.12 `lend` / `lend mut` | :partial: | **Rejected** | `expected an identifier for parameter name, found 'lend'` |
+| 1.12 `lend` / `lend mut` | :partial: | **Rejected** | `'lend' is a FREAK keyword (it marks ownership)` |
 | 1.13 `use module::{...}` | :partial: | **Partial** — imports named tasks from a project module or a declared dependency | |
 | 1.13 `use module::*` | :v4: | **Rejected** | `import requires {symbol, symbol as alias}` |
 | 1.13 `launch` visibility | :partial: | **Rejected** | `unexpected 'launch'` |
@@ -138,7 +138,7 @@ shipping compiler.
 | 5.6 `training arc` | :partial: | **Compiles** |
 | 5.6 `with growth` | :v4: | **Rejected** |
 | 5.7 `isekai { } bringing back { }` | :partial: | **Rejected** |
-| 5.7 `eventually { }` | :partial: | **Compiles**, emitted inline — not deferred, not LIFO |
+| 5.7 `eventually { }` | :partial: | **Compiles** — deferred to the end of its block, last one first; not run after `panic` |
 | 5.7 `eventually if cond { }` | :partial: | **Rejected** |
 
 > [!warn]
@@ -166,7 +166,7 @@ The four anime operators also diverge in form, not just in enforcement:
 | Module-private visibility | :partial: | `[exports]` limits what a dependent project can import; nothing is private inside a project |
 | `hangar.toml` | :partial: | Works with `[project]`, `[modules]`, `[exports]`, `[tests]` and `[dependencies]` — not the bible's `[unit]`/`[build]`/`[profile.*]` |
 | `hangar init/add/remove/install/update` | :partial: | Present, plus `outdated`, `version`, `audit`, `auth`, `publish`. `add` resolves registry constraints against the Ordnance registry |
-| `hangar search` | :v4: | Absent |
+| `hangar search` | :v4: | Present since 0.16.1, with `hangar tree` |
 | **Consuming a package** | :partial: | Works for a dependency declared in `[dependencies]`; verified with a path dependency |
 
 > [!warn]
@@ -207,10 +207,8 @@ The four anime operators also diverge in form, not just in enforcement:
 | `std::crypto` | Partial — SHA-256, HMAC-SHA-256 and PBKDF2 behind `use std::crypto` since 0.16.0 |
 | `std::json`, `std::version`, `std::string`, `std::convert`, `std::algorithm` | **Present** as FREAK source — not in the bible's shape, but real and working |
 
-One `std/algorithm.fk` helper is defective in the shipping compiler:
-`array_unique` returns `0` and empties the array, confirmed against the binary
-that verified this site. `array_sort_word`, which segfaulted up to 0.15.x,
-works since 0.16.0.
+Two `std/algorithm.fk` helpers that were defective in older releases work now:
+`array_sort_word` since 0.16.0, and `array_unique`, checked on 0.16.2.
 
 ## Section 8 — Lexer
 
@@ -243,7 +241,7 @@ practical divergence for someone writing V3 code.
 | §14 Error voices | :v4: | Absent — generic diagnostics, plus two signature borrow-checker lines. The opt-in `--diagnostic-cast` adds a stock character comment after a diagnostic; it is not the bible's voice system |
 | §15 Cheatsheet | :partial: | Describes the full language; roughly a fifth applies to V3 |
 | §16 FFI | :partial: | Since 0.16.0: `extern [C, link=/load=, if target_os=...] { }` blocks, `@link_name`, `std::ffi` C aliases, pointer types as addresses and `ffi::` memory helpers. No variadics, callbacks, `@layout(C)`, other calling conventions or `trust me` |
-| §17 Compiler internals / IDE | :v4: | Absent. Parse errors abort; no tolerant AST, no panic infrastructure, no LSP |
+| §17 Compiler internals / IDE | :v4: | Absent from V3 itself. Parse errors abort; no tolerant AST, no panic infrastructure. `freak lsp` runs a language server built on the V4 front end |
 
 ## Summary
 

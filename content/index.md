@@ -5,7 +5,7 @@
 FREAK is a programming language written entirely by AI. Its compiler is
 self-hosted: the compiler that builds FREAK programs is itself written in FREAK.
 This site documents **V3** — the shipping, self-hosted generation that lives
-in `src/compiler/v3/`, as released in 0.16.0 "Afterburner".
+in `src/compiler/v3/`, as released in 0.16.2 "Afterburner".
 
 {{verified-summary}}
 
@@ -36,11 +36,11 @@ One release ships two compilers. Use the stable one unless you are trying V4 on 
 
 | | Stable: V3.5 | Preview: V4 |
 |---|---|---|
-| Command | `freak build`, `freak run`, `freak check` | `freak v4 check FILE.fk`, `freak v4 build FILE.fk --output=ABS`, absolute paths |
-| Hangar packages and `use pkg::{...}` | Yes | No |
-| Standard library (`fs`, `process`, `time`, `json`, `http`, ...) | Yes | Not yet |
+| Command | `freak build`, `freak run`, `freak check` | The same with `--v4`: `freak build --v4 app.fk` |
+| Hangar packages and `use pkg::{...}` | Yes | Yes, since 0.16.2 |
+| Standard library (`fs`, `process`, `time`, `json`, `http`, ...) | Yes | Most of it; some calls give back a `result` or need a `use` line, see the [migration guide](https://github.com/FREAK-lang-dev/Freak-lang/blob/main/docs/v4-migration.md) |
 | Generics, closures, `maybe`/`result` and `?`, Map/Set | No, see [Not in V3](not-in-v3.html) | Yes, partly |
-| Diagnostics | Source line and caret | Bar-separated records meant for editors |
+| Diagnostics | Source line and caret | Source line and caret |
 | Documented on this site | Everything outside the V4 notes | Only the V4 notes in The Freak Book, pinned to one commit |
 | Stability | Follows stable releases; changes are listed in the changelog | Changes between commits; no compatibility promise yet |
 
@@ -81,7 +81,7 @@ impl Point {
 
 task main() -> void {
     pilot p: Point = Point::make(3)
-    say "sum={p.sum()}"          -- (interpolates paths, not calls)
+    say "sum={p.sum()}"          -- any expression goes in the braces
 
     if p.x > 2 { say "big" } else { say "small" }
 
