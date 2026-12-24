@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -319,34 +319,54 @@ while (!(CONDITION) &amp;&amp; sessions &lt; N) {
     }
 }</code></pre></div>
 <h2 id="eventually">eventually<a class="anchor" href="#eventually" aria-label="Link to this section">#</a></h2>
-<p><code>eventually { ... }</code> is the cleanup block. Its V3 behaviour differs sharply from the specification.</p>
+<p><code>eventually { ... }</code> is the cleanup block. It runs when the block around it ends, however that happens.</p>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/eventually.fk</span>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- `eventually { ... }` marks a cleanup block.</span>
-<span class="c-com">--</span>
-<span class="c-com">-- IMPORTANT V3 caveat: V3 emits the block INLINE at the point it is</span>
-<span class="c-com">-- written. It is not deferred to the end of scope and it does not run</span>
-<span class="c-com">-- on `give back`, `break` or `panic`. Place it where you want it to run.</span>
-<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
-    <span class="c-kw">say</span> <span class="c-str">&quot;engaging&quot;</span>
+  <pre class="code"><code><span class="c-com">-- `eventually { ... }` runs its block when the block around it ends:</span>
+<span class="c-com">-- at the closing brace, on `give back`, and on `break`. Several of them</span>
+<span class="c-com">-- run in reverse order, last one first. It does not run after `panic`.</span>
+<span class="c-kw">task</span> <span class="c-fn">engage</span>(fuel<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">eventually</span> { <span class="c-kw">say</span> <span class="c-str">&quot;log closed&quot;</span> }
+    <span class="c-kw">eventually</span> { <span class="c-kw">say</span> <span class="c-str">&quot;engines off&quot;</span> }
 
-    <span class="c-kw">eventually</span> {
-        <span class="c-kw">say</span> <span class="c-str">&quot;cleanup&quot;</span>
+    <span class="c-kw">if</span> fuel <span class="c-op">&lt;</span> <span class="c-num">20</span> {
+        <span class="c-kw">say</span> <span class="c-str">&quot;low on fuel&quot;</span>
+        <span class="c-kw">give back</span> <span class="c-str">&quot;aborted&quot;</span>
     }
+    <span class="c-kw">say</span> <span class="c-str">&quot;engaging&quot;</span>
+    <span class="c-kw">give back</span> <span class="c-str">&quot;done&quot;</span>
+}
 
-    <span class="c-kw">say</span> <span class="c-str">&quot;disengaged&quot;</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
+    <span class="c-kw">say</span> <span class="c-fn">engage</span>(<span class="c-num">75</span>)
+    <span class="c-kw">say</span> <span class="c-fn">engage</span>(<span class="c-num">5</span>)
+
+    <span class="c-kw">repeat</span> <span class="c-num">3</span> <span class="c-kw">times</span> {
+        <span class="c-kw">eventually</span> { <span class="c-kw">say</span> <span class="c-str">&quot;pass over&quot;</span> }
+        <span class="c-kw">say</span> <span class="c-str">&quot;one pass&quot;</span>
+        <span class="c-kw">break</span>
+    }
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">Program output</div>
     <pre class="stdout"><code>engaging
-cleanup
-disengaged</code></pre>
+engines off
+log closed
+done
+low on fuel
+engines off
+log closed
+aborted
+one pass
+pass over</code></pre>
   </div>
 </figure>
-<div class="callout warn"><div class="callout-title">Careful</div><p>V3 emits the block <strong>inline, where you wrote it</strong>. It is not deferred to the end of scope, it does not run in LIFO order with other <code>eventually</code> blocks, and it does not run on <code>give back</code>, <code>break</code> or <code>panic</code>. Treat it as a labelled section, not as <code>defer</code>. True deferred semantics are V4.</p></div>
+<ul><li>It runs at the closing brace, on <code>give back</code> and on <code>break</code>.</li><li>Several in one block run in reverse order, the last one first.</li><li>It sees its pilots as they are when it runs, not as they were where you wrote it.</li></ul>
+<div class="callout warn"><div class="callout-title">Careful</div><p><code>eventually</code> does not run after <code>panic</code>. The program stops at once.</p></div>
+<p>Up to 0.16.0 V3 ran the block where you wrote it. Check older code that relied on that.</p>
 <h2 id="for-each-ranges-and-counting-loops">for each, ranges and counting loops<a class="anchor" href="#for-each-ranges-and-counting-loops" aria-label="Link to this section">#</a></h2>
 <p><code>for each NAME in LIST { }</code> visits each element of a list. The same form walks a range of ints: <code>a..b</code> excludes <code>b</code>, <code>a..=b</code> includes it, and <code>step</code> sets the distance between values. <code>repeat N times with NAME { }</code> names the counter of a counted loop, starting at 0. The C-style <code>for (pilot i = 0; i &lt; n; i += 1) { }</code> is also accepted. In every form the loop variable exists only inside the body.</p>
 <figure class="example">
@@ -421,13 +441,13 @@ laps 2</code></pre>
   </div>
 </figure>
 <h2 id="summary-of-what-is-missing">Summary of what is missing<a class="anchor" href="#summary-of-what-is-missing" aria-label="Link to this section">#</a></h2>
-<div class="tablewrap"><table><thead><tr><th>Construct</th><th>Status</th></tr></thead><tbody><tr><td><code>for each (i, x) in list.enumerate()</code></td><td>V4</td></tr><tr><td><code>check</code> over <code>maybe</code> / <code>result</code></td><td>V4</td></tr><tr><td><code>check route</code></td><td>V4</td></tr><tr><td><code>when</code> with destructuring or guards</td><td>V4</td></tr><tr><td><code>when</code> in expression position</td><td>V4</td></tr><tr><td><code>training arc ... with growth</code></td><td>V4</td></tr><tr><td><code>xm3 { a || b }</code> and all squadron concurrency</td><td>V4</td></tr><tr><td><code>prob[0.3] chance { }</code>, <code>prob_when</code></td><td>V4</td></tr><tr><td><code>isekai { } bringing back { }</code></td><td>V4</td></tr><tr><td><code>eventually if cond { }</code></td><td>V4</td></tr><tr><td>True deferred <code>eventually</code></td><td>V4</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Construct</th><th>Status</th></tr></thead><tbody><tr><td><code>for each (i, x) in list.enumerate()</code></td><td>V4</td></tr><tr><td><code>check</code> over <code>maybe</code> / <code>result</code></td><td>V4</td></tr><tr><td><code>check route</code></td><td>V4</td></tr><tr><td><code>when</code> with destructuring or guards</td><td>V4</td></tr><tr><td><code>when</code> in expression position</td><td>V4</td></tr><tr><td><code>training arc ... with growth</code></td><td>V4</td></tr><tr><td><code>xm3 { a || b }</code> and all squadron concurrency</td><td>V4</td></tr><tr><td><code>prob[0.3] chance { }</code>, <code>prob_when</code></td><td>V4</td></tr><tr><td><code>isekai { } bringing back { }</code></td><td>V4</td></tr><tr><td><code>eventually if cond { }</code></td><td>V4</td></tr></tbody></table></div>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#if-else-if-else">if / else if / else</a></li><li><a href="#when">when</a></li><li><a href="#loops">Loops</a></li><li><a href="#break-and-continue">break and continue</a></li><li><a href="#bare-blocks">Bare blocks</a></li><li><a href="#eventually">eventually</a></li><li><a href="#for-each-ranges-and-counting-loops">for each, ranges and counting loops</a></li><li><a href="#while">while</a></li><li><a href="#summary-of-what-is-missing">Summary of what is missing</a></li></ul></aside>

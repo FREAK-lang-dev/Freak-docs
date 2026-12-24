@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -167,12 +167,12 @@ Your guess: You guessed: 50</code></pre>
 <p>So the pattern is: parse, then ask at once whether it worked. The record stays set until you clear it, which is what <code>parse_clear_status()</code> is for. If you forget to clear it, the next successful parse will still look like a failure.</p>
 <div class="callout warn"><div class="callout-title">Careful</div><p>There is a shorter method, <code>to_int()</code>, which also converts a word to an int. It is lenient: it reads as many digits as it finds at the start of the word, so <code>&quot;12abc&quot;</code> becomes <code>12</code>, and it gives back <code>0</code> when there are none. It records nothing, so you cannot tell <code>&quot;0&quot;</code> from <code>&quot;zero&quot;</code>. Use <code>parse_int()</code> for anything a person typed.</p></div>
 <p><code>if</code> runs the first block when its condition is true and the <code>else</code> block otherwise. Chapter 5 covers it properly.</p>
-<h3 id="interpolation-takes-names">Interpolation takes names<a class="anchor" href="#interpolation-takes-names" aria-label="Link to this section">#</a></h3>
+<h3 id="interpolation-takes-expressions">Interpolation takes expressions<a class="anchor" href="#interpolation-takes-expressions" aria-label="Link to this section">#</a></h3>
 <p>In the <code>else</code> block, the program doubles the guess before printing it:</p>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
 <div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code>        <span class="c-kw">pilot</span> doubled <span class="c-op">=</span> guess <span class="c-op">*</span> <span class="c-num">2</span>
         <span class="c-kw">say</span> <span class="c-str">&quot;Twice your guess is <span class="c-interp">{doubled}</span>.&quot;</span></code></pre></div>
-<p>It would be shorter to write <code>{guess * 2}</code> inside the word. That does not work. Braces interpolate a <em>name</em>: a pilot, or as Part II will show, a field of one. They never interpolate a calculation or a call: the compiler refuses <code>{guess * 2}</code> with the message <code>unsupported interpolation expression</code>. Work the value out first, give it a name, and interpolate the name.</p>
+<p>You can also write <code>{guess * 2}</code> inside the word: since 0.16.1 braces take a calculation or a call as well as a name. Giving the value a name first is often easier to read, and it is what this program does.</p>
 <div class="callout planned"><div class="callout-title">Planned</div><p>The specification gives conversion a different shape. <code>&quot;42&quot;.to_int()</code> would give back a <code>maybe&lt;int&gt;</code>, a value that is either a number or nothing. You would get the number out with <code>check</code> or <code>or else</code>, both of which make you say what happens when there is none. The status record is how V3 manages without that type. Part VII describes the planned design.</p></div>
 <h2 id="step-3-a-secret-number">Step 3: a secret number<a class="anchor" href="#step-3-a-secret-number" aria-label="Link to this section">#</a></h2>
 <p>The game needs a number the player cannot predict. Since 0.16.0 V3 has a random-number library, <code>std::random</code>, but this step takes its unpredictability from the clock, which needs no library at all and shows how a namespaced builtin works.</p>
@@ -374,26 +374,29 @@ Your guess: You got it in 4 guesses!</code></pre>
 ./src/main 42</code></pre></div>
 <p>Try the edges. Type a word instead of a number. Type a number with spaces around it. Press Enter on an empty line. The program has an answer for each.</p>
 <h2 id="in-v4">In V4<a class="anchor" href="#in-v4" aria-label="Link to this section">#</a></h2>
-<p>V4 cannot build this game yet, because it cannot read what you type. It does not know <code>ask</code>, and reports it the way it reports any task it cannot place:</p>
+<p>V4 does not build this game as it stands, because it has no <code>parse_int</code>. It can read what you type, though. <code>to_int()</code> gives back a <code>maybe&lt;int&gt;</code> in V4, and <code>or else</code> supplies the number to use when the text was not one:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/ask.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> text <span class="c-op">=</span> <span class="c-fn">ask</span>(<span class="c-str">&quot;Your guess: &quot;</span>)
+    <span class="c-kw">pilot</span> guess <span class="c-op">=</span> text.<span class="c-fn">to_int</span>() <span class="c-kw">or else</span> <span class="c-num">0</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;You guessed <span class="c-interp">{guess}</span>.&quot;</span>
     <span class="c-kw">give back</span> <span class="c-num">0</span>
 }</code></pre>
   <div class="ex-out">
-    <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@38:41|unknown task: ask|no task called ask is declared or imported; check the spelling, or declare it with task</code></pre>
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>Your guess: You guessed 0.</code></pre>
   </div>
 </figure>
-<p>Reading input, like the rest of the standard library, arrives in V4 with the work that lets it replace V3. Everything else the game needs is already there. A pilot can hold a word, and <code>say</code> fills it in:</p>
+<p>The listing was checked with nothing typed, so it falls back to 0.</p>
+<p>A pilot can hold a word, and <code>say</code> fills it in:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/word_pilot.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> callsign <span class="c-op">=</span> <span class="c-str">&quot;Valkyrie-1&quot;</span>
@@ -409,7 +412,7 @@ Your guess: You got it in 4 guesses!</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/guess_logic.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- The heart of the guessing game, without the talking: find a secret by</span>
 <span class="c-com">-- halving the range, and report the number of guesses as the exit code.</span>
@@ -451,7 +454,7 @@ Your guess: You got it in 4 guesses!</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/pilot_mut.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> <span class="c-kw">mut</span> fuel <span class="c-op">=</span> <span class="c-num">50</span>
@@ -469,10 +472,10 @@ Your guess: You got it in 4 guesses!</code></pre>
 <p>Each of these was introduced quickly. The next three chapters go back over them with care. <a href="book-pilots-and-types.html">Chapter 3</a> starts with pilots and the types of the values they hold.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#setting-up">Setting up</a></li><li><a href="#step-1-asking-for-a-guess">Step 1: asking for a guess</a></li><li><a href="#step-2-from-a-word-to-a-number">Step 2: from a word to a number</a></li><li><a href="#step-3-a-secret-number">Step 3: a secret number</a></li><li><a href="#step-4-comparing-the-guess">Step 4: comparing the guess</a></li><li><a href="#step-5-guessing-until-it-is-right">Step 5: guessing until it is right</a></li><li><a href="#playing-it">Playing it</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#summary">Summary</a></li></ul></aside>

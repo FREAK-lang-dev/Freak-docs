@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -73,7 +73,7 @@
 <p class="lede">FREAK&#x27;s signature feature set. Four pieces of it compile in V3; the rest is specified but unimplemented.</p>
 <p>The bible&#x27;s Section 5 describes a large narrative-flavoured layer: foreshadowing debts, route types, honour-gated unsafe blocks, death-flag analysis, and <code>deus_ex_machina</code> miracles. V3 implements a small slice of it.</p>
 <h2 id="what-compiles">What compiles<a class="anchor" href="#what-compiles" aria-label="Link to this section">#</a></h2>
-<div class="tablewrap"><table><thead><tr><th>Construct</th><th>Status in V3</th></tr></thead><tbody><tr><td><code>training arc until C max N sessions { }</code></td><td><strong>Works</strong> — a real bounded loop</td></tr><tr><td><code>eventually { }</code></td><td><strong>Parses and emits</strong>, but inline, not deferred</td></tr><tr><td><code>@annotation</code></td><td><strong>Parses</strong>, then ignored. One per statement, no arguments</td></tr><tr><td><code>PLUS ULTRA</code>, <code>FINAL FORM</code>, <code>TSUNDERE</code>, <code>NAKAMA</code></td><td><strong>Work</strong>, with different semantics from the spec</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Construct</th><th>Status in V3</th></tr></thead><tbody><tr><td><code>training arc until C max N sessions { }</code></td><td><strong>Works</strong> — a real bounded loop</td></tr><tr><td><code>eventually { }</code></td><td><strong>Works</strong> — deferred to the end of the block around it, last one first</td></tr><tr><td><code>@annotation</code></td><td><strong>Parses</strong>, then ignored. One per statement, no arguments</td></tr><tr><td><code>PLUS ULTRA</code>, <code>FINAL FORM</code>, <code>TSUNDERE</code>, <code>NAKAMA</code></td><td><strong>Work</strong>, with different semantics from the spec</td></tr></tbody></table></div>
 <p>Everything else in Section 5 fails at the parser.</p>
 <h2 id="training-arc">training arc<a class="anchor" href="#training-arc" aria-label="Link to this section">#</a></h2>
 <p>The one anime construct that is genuinely useful and genuinely implemented. It is a loop with a mandatory session cap, so it cannot spin forever.</p>
@@ -113,28 +113,46 @@
     <span class="ex-name">examples/eventually.fk</span>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- `eventually { ... }` marks a cleanup block.</span>
-<span class="c-com">--</span>
-<span class="c-com">-- IMPORTANT V3 caveat: V3 emits the block INLINE at the point it is</span>
-<span class="c-com">-- written. It is not deferred to the end of scope and it does not run</span>
-<span class="c-com">-- on `give back`, `break` or `panic`. Place it where you want it to run.</span>
-<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
-    <span class="c-kw">say</span> <span class="c-str">&quot;engaging&quot;</span>
+  <pre class="code"><code><span class="c-com">-- `eventually { ... }` runs its block when the block around it ends:</span>
+<span class="c-com">-- at the closing brace, on `give back`, and on `break`. Several of them</span>
+<span class="c-com">-- run in reverse order, last one first. It does not run after `panic`.</span>
+<span class="c-kw">task</span> <span class="c-fn">engage</span>(fuel<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">eventually</span> { <span class="c-kw">say</span> <span class="c-str">&quot;log closed&quot;</span> }
+    <span class="c-kw">eventually</span> { <span class="c-kw">say</span> <span class="c-str">&quot;engines off&quot;</span> }
 
-    <span class="c-kw">eventually</span> {
-        <span class="c-kw">say</span> <span class="c-str">&quot;cleanup&quot;</span>
+    <span class="c-kw">if</span> fuel <span class="c-op">&lt;</span> <span class="c-num">20</span> {
+        <span class="c-kw">say</span> <span class="c-str">&quot;low on fuel&quot;</span>
+        <span class="c-kw">give back</span> <span class="c-str">&quot;aborted&quot;</span>
     }
+    <span class="c-kw">say</span> <span class="c-str">&quot;engaging&quot;</span>
+    <span class="c-kw">give back</span> <span class="c-str">&quot;done&quot;</span>
+}
 
-    <span class="c-kw">say</span> <span class="c-str">&quot;disengaged&quot;</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
+    <span class="c-kw">say</span> <span class="c-fn">engage</span>(<span class="c-num">75</span>)
+    <span class="c-kw">say</span> <span class="c-fn">engage</span>(<span class="c-num">5</span>)
+
+    <span class="c-kw">repeat</span> <span class="c-num">3</span> <span class="c-kw">times</span> {
+        <span class="c-kw">eventually</span> { <span class="c-kw">say</span> <span class="c-str">&quot;pass over&quot;</span> }
+        <span class="c-kw">say</span> <span class="c-str">&quot;one pass&quot;</span>
+        <span class="c-kw">break</span>
+    }
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">Program output</div>
     <pre class="stdout"><code>engaging
-cleanup
-disengaged</code></pre>
+engines off
+log closed
+done
+low on fuel
+engines off
+log closed
+aborted
+one pass
+pass over</code></pre>
   </div>
 </figure>
-<div class="callout warn"><div class="callout-title">Careful</div><p>V3 emits the block <strong>inline, at the point you wrote it</strong>. It is not deferred to end of scope, it does not run in LIFO order with other <code>eventually</code> blocks, and it does not run on <code>give back</code>, <code>break</code> or <code>panic</code>. It is a labelled section, not <code>defer</code>.</p></div>
+<p>The block runs when the block around it ends, including on <code>give back</code> and <code>break</code>, and several run in reverse order. It does not run after <code>panic</code>. More in <a href="control-flow.html#eventually">Control flow</a>.</p>
 <p><code>eventually if cond { }</code> does not parse: <code>expected &#x27;{&#x27;, found &#x27;if&#x27;</code>.</p>
 <h2 id="annotations">Annotations<a class="anchor" href="#annotations" aria-label="Link to this section">#</a></h2>
 <p>V3&#x27;s parser recognises <code>@</code> followed by one identifier, discards it, and carries on. No annotation has any semantic effect.</p>
@@ -228,13 +246,13 @@ freak foreshadow-audit   # unpaid `foreshadow` bindings</code></pre></div>
     <span class="c-kw">if</span> charge <span class="c-op">&gt;=</span> <span class="c-num">9000</span> { <span class="c-kw">give back</span> <span class="c-str">&quot;over nine thousand&quot;</span> }
     <span class="c-kw">give back</span> <span class="c-str">&quot;insufficient&quot;</span>
 }</code></pre></div>
-<p>Bounded loops, prefix power scaling, a cleanup section and decorative annotations. Everything else is <a href="not-in-v3.html">V4</a>.</p>
+<p>Bounded loops, prefix power scaling, deferred cleanup and decorative annotations. Everything else is <a href="not-in-v3.html">V4</a>.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#what-compiles">What compiles</a></li><li><a href="#training-arc">training arc</a></li><li><a href="#eventually">eventually</a></li><li><a href="#annotations">Annotations</a></li><li><a href="#the-anime-operators">The anime operators</a></li><li><a href="#what-does-not-parse">What does not parse</a></li><li><a href="#the-audit-commands">The audit commands</a></li><li><a href="#writing-anime-flavoured-v3-today">Writing anime-flavoured V3 today</a></li></ul></aside>

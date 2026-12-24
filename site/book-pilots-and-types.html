@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -351,11 +351,11 @@ true    false    yes    no    hai    iie</code></pre></div>
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">Compiler diagnostic</div>
-    <pre class="stdout err"><code>error: expected an identifier for task name, found &#x27;launch&#x27;
+    <pre class="stdout err"><code>error: &#x27;launch&#x27; is a FREAK keyword, so it can&#x27;t be used as a task name
  --&gt; book_reserved_task_name.fk:1:6
   |
 1 | task launch(callsign: word) {
-  |      ^ use an identifier here
+  |      ^ rename it, for example &#x27;launch_&#x27; or a longer name
 
 error: unexpected &#x27;launch&#x27; — this token cannot start an expression
  --&gt; book_reserved_task_name.fk:6:5
@@ -364,7 +364,7 @@ error: unexpected &#x27;launch&#x27; — this token cannot start an expression
   |     ^</code></pre>
   </div>
 </figure>
-<p>When you see <code>expected an identifier ... found</code> followed by a word you thought was a perfectly good name, this is why. Pick another: <code>limit</code> for <code>max</code>, <code>outcome</code> for <code>result</code>, <code>ready</code> for <code>ok</code>, <code>scramble</code> for <code>launch</code>.</p>
+<p>When you see <code>is a FREAK keyword</code> about a word you thought was a perfectly good name, this is why. Pick another: <code>limit</code> for <code>max</code>, <code>outcome</code> for <code>result</code>, <code>ready</code> for <code>ok</code>, <code>scramble</code> for <code>launch</code>.</p>
 <h3 id="words-that-are-not-reserved">Words that are not reserved<a class="anchor" href="#words-that-are-not-reserved" aria-label="Link to this section">#</a></h3>
 <p>In one respect the list is shorter than you might guess. Several words the language uses constantly are missing from it: <code>give</code>, <code>back</code>, <code>training</code>, <code>arc</code>, <code>ask</code>, <code>grounded</code>, <code>step</code>, <code>with</code>, and the type names <code>int</code>, <code>num</code>, <code>bool</code> and <code>word</code>. V3 recognises those by where they appear, so it accepts them as names too:</p>
 <figure class="example">
@@ -407,11 +407,11 @@ error: unexpected &#x27;launch&#x27; — this token cannot start an expression
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">Compiler diagnostic</div>
-    <pre class="stdout err"><code>error: expected an identifier for binding name, found &#x27;Max&#x27;
+    <pre class="stdout err"><code>error: &#x27;Max&#x27; is a FREAK keyword, so it can&#x27;t be used as a binding name
  --&gt; book_keyword_name.fk:2:11
   |
 2 |     pilot Max = 9000
-  |           ^ use an identifier here
+  |           ^ rename it, for example &#x27;Max_&#x27; or a longer name
 
 error: unexpected &#x27;Max&#x27; — this token cannot start an expression
  --&gt; book_keyword_name.fk:3:9
@@ -521,7 +521,7 @@ true</code></pre>
 <p><strong>Multiplication, division and remainder are done before addition and subtraction.</strong> Parentheses change the order.</p>
 <p><strong>Arithmetic that goes past the largest or smallest int stops the program.</strong> The last line of the listing never runs. The program prints <code>FREAK: integer overflow in addition</code> to the error stream and ends with exit code 1. A number literal too large to fit is refused when you build.</p>
 <p><strong>Dividing an int by zero stops the program too</strong>, with <code>FREAK: integer division by zero</code>, and so does taking a remainder by zero. If a divisor could be zero, test it before you divide.</p>
-<p>Ints are written in decimal only. There is no hexadecimal form, no separator for grouping digits, and no exponent. The compiler does not say so directly. It reads <code>0xFF</code> as the number <code>0</code> followed by a name, and reports <code>unknown binding &#x27;xFF&#x27;</code>. If you see an unknown binding that looks like the tail of a number, this is the cause.</p>
+<p>Since 0.16.1 an int can also be written in hexadecimal, <code>0xFF</code>, or in binary, <code>0b1010</code>, with <code>_</code> between the digits where it helps: <code>0xFF_FF</code>. Decimal ints take no separator, and there is no octal form and no exponent. The compiler does not say so directly. It reads <code>1_000</code> as the number <code>1</code> followed by a name, and reports <code>unknown binding &#x27;_000&#x27;</code>. If you see an unknown binding that looks like the tail of a number, this is the cause.</p>
 <h3 id="num"><code>num</code><a class="anchor" href="#num" aria-label="Link to this section">#</a></h3>
 <p>A <code>num</code> is a floating-point number, stored in 64 bits. A number written with a decimal point is a num. At least one digit must come before the point: <code>0.5</code>, never <code>.5</code>.</p>
 <figure class="example">
@@ -687,26 +687,29 @@ Muv-Luv: 12 sorties, ratio 0.75, cleared true
 tab:[	] quote:[&quot;] backslash:[\]</code></pre>
   </div>
 </figure>
-<p>Only a name, or a name followed by <code>.field</code>, can go between the braces. A calculation cannot, and the program does not build:</p>
+<p>Since 0.16.1 a calculation or a call can go between the braces too:</p>
 <figure class="example">
   <figcaption>
-    <span class="ex-name">diagnostics/v3/book_interpolation_expression.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-name">examples/book_interpolation_expression.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">double</span>(sorties<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">give back</span> sorties <span class="c-op">*</span> <span class="c-num">2</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> sorties <span class="c-op">=</span> <span class="c-num">12</span>
-    <span class="c-kw">say</span> <span class="c-str">&quot;{sorties + 1} sorties&quot;</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;{sorties + 1} sorties after today&quot;</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;{double(sorties)} by the end of the month&quot;</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;veteran: {sorties &gt;= 10}&quot;</span>
 }</code></pre>
   <div class="ex-out">
-    <div class="ex-out-head">Compiler diagnostic</div>
-    <pre class="stdout err"><code>error: unsupported interpolation expression
- --&gt; book_interpolation_expression.fk:3:9
-  |
-3 |     say &quot;{sorties + 1} sorties&quot;
-  |         ^ use a binding or field path, or escape literal braces</code></pre>
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>13 sorties after today
+24 by the end of the month
+veteran: true</code></pre>
   </div>
 </figure>
-<p>Work the value out into a pilot first, and put the pilot&#x27;s name in the braces.</p>
 <p>That is enough about words to read the next two chapters. Words have a chapter of their own in Part II, which covers their methods, the exact rules of interpolation, and how to take them apart.</p>
 <h2 id="types-do-not-mix-by-themselves">Types do not mix by themselves<a class="anchor" href="#types-do-not-mix-by-themselves" aria-label="Link to this section">#</a></h2>
 <p>FREAK will not guess what you mean when two types meet. Joining a word and a number is an error:</p>
@@ -814,7 +817,7 @@ ready: true
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/int_and_num.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> a <span class="c-op">=</span> <span class="c-num">7</span>
@@ -835,7 +838,7 @@ ready: true
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/overflow_wraps.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Past the largest int the value wraps around at this commit. V3 stops the program.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -852,7 +855,7 @@ ready: true
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/wrong_type.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> sorties<span class="c-op">:</span> <span class="c-type">int</span> <span class="c-op">=</span> <span class="c-lit">true</span>
@@ -860,13 +863,17 @@ ready: true
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@25:50|local declaration type mismatch|sorties expects int but got bool</code></pre>
+    <pre class="stdout err"><code>error: local declaration type mismatch
+ --&gt; wrong_type.fk:2:5
+  |
+2 |     pilot sorties: int = true
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^ sorties expects int but got bool</code></pre>
   </div>
 </figure>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/duplicate_local.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> <span class="c-num">50</span>
@@ -875,14 +882,18 @@ ready: true
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@45:60|duplicate local declaration|fuel already exists in this scope</code></pre>
+    <pre class="stdout err"><code>error: duplicate local declaration
+ --&gt; duplicate_local.fk:3:5
+  |
+3 |     pilot fuel = 75
+  |     ^^^^^^^^^^^^^^^ fuel already exists in this scope</code></pre>
   </div>
 </figure>
 <p><strong>Pilots follow the same rules as V3&#x27;s default mode.</strong> A pilot can be reassigned, and <code>pilot mut</code> is accepted as another way of saying so:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/reassign.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- A plain pilot can be reassigned in V4, as in V3; `fixed pilot` cannot.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -899,7 +910,7 @@ ready: true
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/fixed_reassigned.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">fixed</span> <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> <span class="c-num">50</span>
@@ -908,14 +919,18 @@ ready: true
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@51:60|fixed pilot cannot be modified|fuel belongs to an immutable binding</code></pre>
+    <pre class="stdout err"><code>error: fixed pilot cannot be modified
+ --&gt; fixed_reassigned.fk:3:5
+  |
+3 |     fuel = 75
+  |     ^^^^^^^^^ fuel belongs to an immutable binding</code></pre>
   </div>
 </figure>
 <p><strong>A num is never stored in an int by accident.</strong> Like V3, V4 refuses to store a num in an int pilot, to assign one, or to pass one to an int parameter, and its message says what to do instead:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/num_into_int.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- V3 refuses all three of these, and so does V4.</span>
 <span class="c-kw">task</span> <span class="c-fn">whole</span>(n<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -930,16 +945,30 @@ ready: true
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@122:146|local declaration type mismatch|sorties expects int but got num; FREAK never drops a fraction silently; convert explicitly with .to_int(), which traps if the value does not fit
-2|0@171:181|assignment type mismatch|cannot assign num into int; FREAK never drops a fraction silently; convert explicitly with .to_int(), which traps if the value does not fit
-2|0@217:229|call argument type mismatch|whole argument 1 expects int but got num; FREAK never drops a fraction silently; convert explicitly with .to_int(), which traps if the value does not fit</code></pre>
+    <pre class="stdout err"><code>error: local declaration type mismatch
+ --&gt; num_into_int.fk:7:5
+  |
+7 |     pilot sorties: int = 2.5
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^ sorties expects int but got num; FREAK never drops a fraction silently; convert explicitly with .to_int(), which traps if the value does not fit
+
+error: assignment type mismatch
+ --&gt; num_into_int.fk:9:5
+  |
+9 |     fuel = 7.9
+  |     ^^^^^^^^^^ cannot assign num into int; FREAK never drops a fraction silently; convert explicitly with .to_int(), which traps if the value does not fit
+
+error: call argument type mismatch
+  --&gt; num_into_int.fk:10:36
+   |
+10 |     give back sorties * 10 + fuel + whole(3.99)
+   |                                    ^^^^^^^^^^^^ whole argument 1 expects int but got num; FREAK never drops a fraction silently; convert explicitly with .to_int(), which traps if the value does not fit</code></pre>
   </div>
 </figure>
 <p>The fix is <code>.to_int()</code>, which keeps the whole part. <code>to_word()</code> turns a number into a word, as in V3:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/num_to_int.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> average <span class="c-op">=</span> <span class="c-num">7.9</span>
@@ -956,11 +985,11 @@ ready: true
     <div class="ex-out-head">Exit code 7</div>
   </div>
 </figure>
-<p>Not every conversion in this chapter&#x27;s table is there yet. <code>to_num()</code> on an int is one that is missing:</p>
+<p><code>to_num()</code> turns an int into a num:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/conversion_methods.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> sorties <span class="c-op">=</span> <span class="c-num">12</span>
@@ -969,8 +998,7 @@ ready: true
     <span class="c-kw">give back</span> <span class="c-num">0</span>
 }</code></pre>
   <div class="ex-out">
-    <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@69:86|receiver has no matching method|int offers no method to_num</code></pre>
+    <div class="ex-out-head">Exit code 1</div>
   </div>
 </figure>
 <p>The rest of this section is what differs from V3.</p>
@@ -978,7 +1006,7 @@ ready: true
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/keyword_case.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- In V4 only the exact lowercase spelling is a keyword,</span>
 <span class="c-com">-- so these are ordinary names.</span>
@@ -995,7 +1023,7 @@ ready: true
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/truth_literal_case.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- A truth literal in any capitalisation is still a truth literal in V4,</span>
 <span class="c-com">-- and it means what it says. Each test that passes adds to the exit code.</span>
@@ -1014,7 +1042,7 @@ ready: true
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/toplevel_pilot.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">pilot</span> launches <span class="c-op">=</span> <span class="c-num">0</span>
 
@@ -1024,14 +1052,21 @@ ready: true
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@0:18|root pilot needs bootstrap mode|strict root scope allows declarations and fixed pilot constants only (bible 17.4); use fixed pilot, or build this file with bootstrap mode</code></pre>
+    <pre class="stdout err"><code>error: root pilot needs bootstrap mode
+ --&gt; toplevel_pilot.fk:1:1
+  |
+1 | pilot launches = 0
+  | ^^^^^^^^^^^^^^^^^^ strict root scope allows declarations and fixed pilot constants only (bible 17.4); use fixed pilot, or build this file with bootstrap mode
+
+note: V4 builds use the strict root scope (bible 17.4): only declarations and fixed pilot constants sit at top level.
+      A V3-style script runs root statements; move them into task main(), or pass --bootstrap-root to run them in source order.</code></pre>
   </div>
 </figure>
-<p>A top-level <code>fixed pilot</code> is such a constant. V4 reads it and cannot build it yet:</p>
+<p>A top-level <code>fixed pilot</code> is such a constant:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/toplevel_fixed.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">fixed</span> <span class="c-kw">pilot</span> <span class="c-type">MAX_SORTIES</span><span class="c-op">:</span> <span class="c-type">int</span> <span class="c-op">=</span> <span class="c-num">3</span>
 
@@ -1039,45 +1074,51 @@ ready: true
     <span class="c-kw">give back</span> <span class="c-type">MAX_SORTIES</span>
 }</code></pre>
   <div class="ex-out">
-    <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>v4-native-contract-error=native symbol values currently support only task pointers</code></pre>
+    <div class="ex-out-head">Exit code 3</div>
   </div>
 </figure>
-<p><strong>There are no hexadecimal literals.</strong> V3 reports <code>0xFF</code> as an unknown binding. V4 names the problem: FREAK numbers are written in decimal.</p>
+<p><strong>Hexadecimal and binary literals</strong> work as in V3:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/hex_literal.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- V3 rejects this literal, and V4 rejects it too, with a named diagnostic.</span>
-<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
-    <span class="c-kw">pilot</span> mask <span class="c-op">=</span> <span class="c-num">0</span>xFF
-    <span class="c-kw">give back</span> mask <span class="c-op">+</span> <span class="c-num">7</span>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">say</span> <span class="c-num">0</span>xFF
+    <span class="c-kw">say</span> <span class="c-num">0</span>b1010
+    <span class="c-kw">say</span> <span class="c-num">0</span>xFF <span class="c-op">&amp;</span> <span class="c-num">0</span>x0F
+    <span class="c-kw">give back</span> <span class="c-num">0</span>
 }</code></pre>
   <div class="ex-out">
-    <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@114:118|hexadecimal literals are not part of FREAK: 0xFF|write the value in decimal; FREAK numbers are decimal only</code></pre>
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>255
+10
+15</code></pre>
   </div>
 </figure>
 <p><strong>A misspelled name is reported by name.</strong> V4 says which name it could not find and how to fix it:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/unknown_name.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">give back</span> altitude
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@35:43|unknown name: altitude|nothing called altitude is in scope here; declare it with pilot, or check the spelling</code></pre>
+    <pre class="stdout err"><code>error: unknown name: altitude
+ --&gt; unknown_name.fk:2:15
+  |
+2 |     give back altitude
+  |               ^^^^^^^^ nothing called altitude is in scope here; declare it with pilot, or check the spelling</code></pre>
   </div>
 </figure>
 <p><strong>An inner block can shadow.</strong> A second <code>pilot</code> with the same name inside a nested block is a new pilot that ends with the block, as in V3:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/shadow_inner.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> <span class="c-num">50</span>
@@ -1094,7 +1135,7 @@ ready: true
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/numeric_types.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Five of the specification&#x27;s extra types. Three have a literal suffix;</span>
 <span class="c-com">-- a char is written in single quotes.</span>
@@ -1125,7 +1166,7 @@ ready: true
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/big_type.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> huge<span class="c-op">:</span> <span class="c-type">big</span> <span class="c-op">=</span> <span class="c-num">999</span>b
@@ -1133,7 +1174,7 @@ ready: true
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>v4-native-contract-error=native type not yet supported: big</code></pre>
+    <pre class="stdout err"><code>error: native type not yet supported: big</code></pre>
   </div>
 </figure>
 <div class="callout planned"><div class="callout-title">Planned</div><p>The specification describes <code>num</code> as the default numeric type, with whole literals narrowing to <code>int</code> where an int is required. V3 does it the other way round: a literal without a decimal point is an <code>int</code>.</p></div>
@@ -1146,10 +1187,10 @@ ready: true
 <p><a href="book-tasks.html">Chapter 4</a> is about tasks: how to define them, pass values in, and give values back.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#pilots">Pilots</a></li><li><a href="#changing-a-pilot">Changing a pilot</a></li><li><a href="#scope">Scope</a></li><li><a href="#pilots-outside-tasks">Pilots outside tasks</a></li><li><a href="#reserved-words">Reserved words</a></li><li><a href="#the-basic-types">The basic types</a></li><li><a href="#types-do-not-mix-by-themselves">Types do not mix by themselves</a></li><li><a href="#converting-between-types">Converting between types</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>

@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -368,7 +368,7 @@ Kagami</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/lists.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> [<span class="c-num">40</span>, <span class="c-num">75</span>, <span class="c-num">20</span>]
@@ -394,7 +394,7 @@ Kagami</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/nested_lists.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- V3 cannot nest lists. V4 can.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -411,24 +411,43 @@ Kagami</code></pre>
 5</code></pre>
   </div>
 </figure>
-<p>Several methods V3 has are not in the preview yet. <code>pop</code> is one:</p>
+<p><code>pop</code>, <code>contains</code>, <code>join</code> and <code>List::new</code> work as in V3:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/list_pop.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> [<span class="c-num">40</span>, <span class="c-num">75</span>, <span class="c-num">20</span>]
     <span class="c-kw">say</span> fuel.<span class="c-fn">pop</span>()
+    <span class="c-kw">say</span> fuel.<span class="c-fn">contains</span>(<span class="c-num">75</span>)
+    <span class="c-kw">say</span> [<span class="c-str">&quot;Hayase&quot;</span>, <span class="c-str">&quot;Suzumiya&quot;</span>].<span class="c-fn">join</span>(<span class="c-str">&quot;, &quot;</span>)
+    <span class="c-kw">give back</span> <span class="c-num">0</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>20
+true
+Hayase, Suzumiya</code></pre>
+  </div>
+</figure>
+<p>Comparing two lists with <code>==</code> is still missing:</p>
+<figure class="example v4">
+  <figcaption>
+    <span class="ex-name">examples-v4/list_equality.fk</span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> [<span class="c-num">40</span>, <span class="c-num">75</span>]
+    <span class="c-kw">if</span> fuel <span class="c-op">==</span> [<span class="c-num">40</span>, <span class="c-num">75</span>] { <span class="c-kw">give back</span> <span class="c-num">1</span> }
     <span class="c-kw">give back</span> <span class="c-num">0</span>
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@58:69|receiver has no matching method|List&lt;int&gt; offers no method pop
-2|0@55:69|say value has no supported display contract|say currently displays word, int, num, or bool; got unknown</code></pre>
+    <pre class="stdout err"><code>error: native list operators are not yet supported</code></pre>
   </div>
 </figure>
-<p><code>contains</code>, <code>join</code>, <code>List::new</code> and <code>==</code> on lists are missing too. An index out of range stops a V4 program with a message, as in V3.</p>
+<p>An index out of range stops a V4 program with a message, as in V3.</p>
 <h2 id="planned">Planned<a class="anchor" href="#planned" aria-label="Link to this section">#</a></h2>
 <div class="callout planned"><div class="callout-title">Planned</div><p>The specification gives lists <code>insert</code>, <code>remove</code>, <code>sort</code> and iterator methods such as <code>map</code> and <code>filter</code>, and adds <code>Map</code>, <code>Set</code> and <code>Lineup</code> beside them. V3 has none of these. V4 has <code>Map</code> and <code>Set</code>, which Chapter 37 covers.</p></div>
 <h2 id="summary">Summary<a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
@@ -437,10 +456,10 @@ Kagami</code></pre>
 <p>Part II ends with Chapter 10, on bytes, which is still to be written. The next written chapter is <a href="book-handling-failure.html">Chapter 14</a>, on handling failure.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#a-first-list">A first list</a></li><li><a href="#making-lists">Making lists</a></li><li><a href="#searching-joining-and-comparing">Searching, joining and comparing</a></li><li><a href="#sorting">Sorting</a></li><li><a href="#lists-of-shapes">Lists of shapes</a></li><li><a href="#lists-are-handles">Lists are handles</a></li><li><a href="#what-a-list-cannot-hold">What a list cannot hold</a></li><li><a href="#the-older-array-handles">The older array handles</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>

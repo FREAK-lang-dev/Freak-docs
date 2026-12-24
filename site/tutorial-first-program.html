@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -107,7 +107,7 @@
     <span class="c-kw">say</span> <span class="c-str">&quot;<span class="c-interp">{callsign}</span> has flown <span class="c-interp">{sorties}</span> sorties&quot;</span>
 }</code></pre></div>
 <p><code>{path}</code> substitutes a binding. A <em>path</em> is an identifier plus optional <code>.field</code> hops — <code>callsign</code>, <code>unit.name</code>, <code>self.frame.thrust</code>.</p>
-<div class="callout warn"><div class="callout-title">Careful</div><p>Interpolation substitutes paths, <strong>never calls</strong>. <code>&quot;{rank()}&quot;</code> is a compile error, <em>&quot;unsupported interpolation expression&quot;</em>, not a call. Compute into a binding first — this is the single most common surprise in V3.</p></div>
+<p>Since 0.16.1 the braces also take expressions and calls, such as <code>{sorties + 1}</code> or <code>{rank_for(sorties)}</code>. This tutorial works values out into bindings, which reads better once an expression grows.</p>
 <h2 id="step-4-a-task-of-your-own">Step 4 — A task of your own<a class="anchor" href="#step-4-a-task-of-your-own" aria-label="Link to this section">#</a></h2>
 <p><code>task</code> declares a function; <code>give back</code> returns from it.</p>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
@@ -229,10 +229,10 @@ cleared for the next operation</code></pre>
 <ul><li><a href="tutorial-cli-tool.html">Tutorial 2</a> — a real command-line tool with files and colour</li><li><a href="tutorial-data.html">Tutorial 3</a> — lists, and modelling data properly</li><li><a href="control-flow.html">Control flow</a> — the loop and branch forms in detail</li><li><a href="not-in-v3.html">Not in V3</a> — what to write instead of the features the specification promises</li></ul>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#step-1-say-something">Step 1 — Say something</a></li><li><a href="#step-2-bindings">Step 2 — Bindings</a></li><li><a href="#step-3-interpolation">Step 3 — Interpolation</a></li><li><a href="#step-4-a-task-of-your-own">Step 4 — A task of your own</a></li><li><a href="#step-5-a-shape">Step 5 — A shape</a></li><li><a href="#step-6-methods">Step 6 — Methods</a></li><li><a href="#step-7-loops">Step 7 — Loops</a></li><li><a href="#the-finished-program">The finished program</a></li><li><a href="#where-to-go-next">Where to go next</a></li></ul></aside>

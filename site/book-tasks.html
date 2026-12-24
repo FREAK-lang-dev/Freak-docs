@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -366,9 +366,13 @@ engaging
   <div class="ex-out">
     <div class="ex-out-head">Compiler diagnostic</div>
     <pre class="stdout err"><code>borrowck: Shirogane. You gave this away. It no longer belongs to you. &#x27;a&#x27; (line 6)
- --&gt; book_word_argument_moved.fk:6:1
+ --&gt; book_word_argument_moved.fk:6:9
 6 |     say a
-  | ^</code></pre>
+  |         ^
+note: ownership of &#x27;a&#x27; was transferred here on a path
+ --&gt; book_word_argument_moved.fk:5:10
+5 |     show(a)
+  |          ^</code></pre>
   </div>
 </figure>
 <p>A regular by-value task also moves a list or shape under the flag. In the default mode, a task mutating a shared list or shape may instead change the same value the caller sees. See the <a href="book-shapes.html">shapes chapter</a> and the <a href="book-lists.html">lists chapter</a> for examples.</p>
@@ -533,7 +537,7 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/recursion.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">fib</span>(n<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">if</span> n <span class="c-op">&lt;</span> <span class="c-num">2</span> { <span class="c-kw">give back</span> n }
@@ -550,7 +554,7 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/declared_later.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- `main` calls a task that is declared below it.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -568,7 +572,7 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/task_without_type.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- `greet` has no arrow. V3 reads that as a task that gives nothing back.</span>
 <span class="c-kw">task</span> <span class="c-fn">greet</span>() {
@@ -588,7 +592,7 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/task_void.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">greet</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
     <span class="c-kw">say</span> <span class="c-str">&quot;Valkyrie-1, cleared for launch.&quot;</span>
@@ -607,7 +611,7 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/missing_return.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">rank_for</span>(sorties<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">if</span> sorties <span class="c-op">&gt;=</span> <span class="c-num">50</span> { <span class="c-kw">give back</span> <span class="c-num">2</span> }
@@ -618,13 +622,17 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@0:75|missing return|rank_for must give back int on every route</code></pre>
+    <pre class="stdout err"><code>error: missing return
+ --&gt; missing_return.fk:1:1
+  |
+1 | task rank_for(sorties: int) -&gt; int {
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ rank_for must give back int on every route</code></pre>
   </div>
 </figure>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/wrong_arg_count.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">add</span>(a<span class="c-op">:</span> <span class="c-type">int</span>, b<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">give back</span> a <span class="c-op">+</span> b
@@ -635,13 +643,17 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@91:99|call arity mismatch|add expects 2 arguments but got 1</code></pre>
+    <pre class="stdout err"><code>error: call arity mismatch
+ --&gt; wrong_arg_count.fk:6:14
+  |
+6 |     give back add(20)
+  |              ^^^^^^^^ add expects 2 arguments but got 1</code></pre>
   </div>
 </figure>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/wrong_arg_type.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">add</span>(a<span class="c-op">:</span> <span class="c-type">int</span>, b<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">give back</span> a <span class="c-op">+</span> b
@@ -652,14 +664,18 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@91:105|call argument type mismatch|add argument 2 expects int but got bool</code></pre>
+    <pre class="stdout err"><code>error: call argument type mismatch
+ --&gt; wrong_arg_type.fk:6:14
+  |
+6 |     give back add(20, true)
+  |              ^^^^^^^^^^^^^^ add argument 2 expects int but got bool</code></pre>
   </div>
 </figure>
 <p>V4 has two things V3 lacks. A call may name its arguments, and then their order is free:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/named_arguments.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- V4 lets a call name its arguments, in any order.</span>
 <span class="c-kw">task</span> <span class="c-fn">offset</span>(n<span class="c-op">:</span> <span class="c-type">int</span>, by<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -678,7 +694,7 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/arrow_task.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- A task whose body is one expression, written with `=&gt;` and no braces.</span>
 <span class="c-kw">task</span> <span class="c-fn">square</span>(x<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> <span class="c-op">=&gt;</span> x <span class="c-op">*</span> x
@@ -694,7 +710,7 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/pipe.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- double(5) is 10, then offset(10, 1) is 11, as in V3.</span>
 <span class="c-kw">task</span> <span class="c-fn">double</span>(n<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> { <span class="c-kw">give back</span> n <span class="c-op">*</span> <span class="c-num">2</span> }
@@ -711,7 +727,7 @@ type error: unknown callable &#x27;helper&#x27; (line 5)
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/word_argument_lent.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">show</span>(<span class="c-kw">lend</span> x<span class="c-op">:</span> <span class="c-type">word</span>) {
     <span class="c-kw">say</span> x
@@ -738,10 +754,10 @@ cat</code></pre>
 <p><a href="book-control-flow.html">Chapter 5</a> completes the core of the language: making decisions, and repeating work.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#declaring-and-calling">Declaring and calling</a></li><li><a href="#giving-a-value-back">Giving a value back</a></li><li><a href="#arguments-are-checked">Arguments are checked</a></li><li><a href="#what-happens-to-an-argument">What happens to an argument</a></li><li><a href="#order-does-not-matter">Order does not matter</a></li><li><a href="#main-and-the-exit-code"><code>main</code> and the exit code</a></li><li><a href="#scripts-and-the-top-level">Scripts and the top level</a></li><li><a href="#one-namespace">One namespace</a></li><li><a href="#the-pipe-operator">The pipe operator</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>

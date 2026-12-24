@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -392,7 +392,7 @@ true</code></pre>
 }</code></pre>
 </figure>
 <h2 id="stdalgorithmfk-helpers">std/algorithm.fk helpers<a class="anchor" href="#stdalgorithmfk-helpers" aria-label="Link to this section">#</a></h2>
-<p>Plain FREAK source, linked by <code>freak build</code> and <code>freak run</code> (not <code>freak check</code>). Every <code>array_*</code> helper takes a <strong>legacy <code>int</code> handle</strong>; the <code>list_sort_*</code> helpers take a <code>List</code>.</p>
+<p>Plain FREAK source, linked by <code>freak build</code>, <code>freak run</code> and <code>freak check</code>. Every <code>array_*</code> helper takes a <strong>legacy <code>int</code> handle</strong>; the <code>list_sort_*</code> helpers take a <code>List</code>.</p>
 <div class="tablewrap"><table><thead><tr><th>Task</th><th>Signature</th><th>Notes</th></tr></thead><tbody><tr><td><code>array_sort_int(h)</code></td><td><code>int -&gt; void</code></td><td>In place, numeric order. A stable merge sort since 0.16.0</td></tr><tr><td><code>array_sort_word(h)</code></td><td><code>int -&gt; void</code></td><td>In place, byte order. Works since 0.16.0</td></tr><tr><td><code>list_sort_int(xs)</code> / <code>list_sort_word(xs)</code></td><td><code>List&lt;T&gt; -&gt; List&lt;T&gt;</code></td><td>Sorts in place and gives back the same list. Since 0.16.0</td></tr><tr><td><code>array_binary_search_int(h, target)</code></td><td><code>int, int -&gt; int</code></td><td>Index or <code>-1</code>; needs a sorted array</td></tr><tr><td><code>array_reverse(h)</code></td><td><code>int -&gt; void</code></td><td>In place</td></tr><tr><td><code>array_find(h, target)</code></td><td><code>int, word -&gt; int</code></td><td>Index or <code>-1</code></td></tr><tr><td><code>array_contains(h, target)</code></td><td><code>int, word -&gt; bool</code></td><td></td></tr><tr><td><code>array_count(h, target)</code></td><td><code>int, word -&gt; int</code></td><td></td></tr><tr><td><code>array_copy(h)</code></td><td><code>int -&gt; int</code></td><td>New handle, shallow copy</td></tr><tr><td><code>array_join(h, sep)</code></td><td><code>int, word -&gt; word</code></td><td></td></tr><tr><td><code>array_sum_int(h)</code></td><td><code>int -&gt; int</code></td><td></td></tr><tr><td><code>array_max_int(h)</code> / <code>array_min_int(h)</code></td><td><code>int -&gt; int</code></td><td></td></tr></tbody></table></div>
 <figure class="example">
   <figcaption>
@@ -419,7 +419,35 @@ Kasumi, Marimo, Yuuko
 1 2 3</code></pre>
   </div>
 </figure>
-<div class="callout warn"><div class="callout-title">Careful</div><p><strong><code>array_unique(h)</code> is broken</strong>, re-confirmed against the compiler that verified this site: it returns <code>0</code> and leaves the array empty. Remove duplicates yourself after sorting, by comparing each element with the one before it. <code>array_sort_word</code> segfaulted up to 0.15.x; 0.16.0 rewrote it in FREAK and it sorts correctly now.</p></div>
+<p><code>array_unique(h)</code> drops repeats from a sorted array and gives back how many values are left. Read that many from the front:</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/array_unique.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- array_unique works on a sorted array. It moves one of each value to the</span>
+<span class="c-com">-- front and gives back how many there are. The array keeps its length.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
+    <span class="c-kw">pilot</span> names <span class="c-op">=</span> <span class="c-fn">array_new</span>()
+    <span class="c-kw">for each</span> name <span class="c-kw">in</span> [<span class="c-str">&quot;Meiya&quot;</span>, <span class="c-str">&quot;Sumika&quot;</span>, <span class="c-str">&quot;Meiya&quot;</span>, <span class="c-str">&quot;Chizuru&quot;</span>] {
+        <span class="c-fn">array_push</span>(names, name)
+    }
+    <span class="c-fn">array_sort_word</span>(names)
+    <span class="c-kw">pilot</span> kept <span class="c-op">=</span> <span class="c-fn">array_unique</span>(names)
+    <span class="c-kw">repeat</span> kept <span class="c-kw">times</span> with i {
+        <span class="c-kw">say</span> <span class="c-fn">array_get</span>(names, i)
+    }
+    <span class="c-kw">say</span> <span class="c-fn">array_len</span>(names)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>Chizuru
+Meiya
+Sumika
+4</code></pre>
+  </div>
+</figure>
+<div class="callout note"><div class="callout-title">Note</div><p>Older releases got both wrong: <code>array_sort_word</code> segfaulted up to 0.15.x, and <code>array_unique</code> gave back <code>0</code> in 0.16.0.</p></div>
 <h2 id="memory">Memory<a class="anchor" href="#memory" aria-label="Link to this section">#</a></h2>
 <p><code>array_release(h)</code> frees a legacy array. V3 has no garbage collector and no automatic drop, so a long-running program that allocates in a loop must release. Do not use a handle after releasing it, and do not release twice.</p>
 <p><code>List&lt;T&gt;</code> values have no explicit release call.</p>
@@ -442,10 +470,10 @@ Kasumi, Marimo, Yuuko
 <p>Still none. <code>Map&lt;K,V&gt;</code>, <code>Set&lt;T&gt;</code> and <code>Lineup&lt;T&gt;</code> do not exist, and the <code>{ &quot;k&quot;: v }</code> map literal does not parse. For small lookups, use two parallel collections and <code>array_find</code>.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#the-list-type">The List type</a></li><li><a href="#the-legacy-handle">The legacy handle</a></li><li><a href="#mixing-the-two">Mixing the two</a></li><li><a href="#iterating">Iterating</a></li><li><a href="#stdalgorithmfk-helpers">std/algorithm.fk helpers</a></li><li><a href="#memory">Memory</a></li><li><a href="#passing-collections-to-tasks">Passing collections to tasks</a></li><li><a href="#maps-and-sets">Maps and sets</a></li></ul></aside>
