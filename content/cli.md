@@ -19,7 +19,7 @@ freak <command> [file.fk] [options]
 | `freak upgrade` | Download and stage a newer FREAK |
 | `freak v4 check\|emit\|build FILE.fk [--output=ABS]` | Run the bundled V4 preview compiler (since 0.16.0); see [below](#the-bundled-v4-preview) |
 | `freak bootstrap-v4 --source=DIR --output=NEW_DIR` | Build a V4 preview yourself from a source checkout |
-| `freak hangar <cmd>` | Package manager (also a standalone `hangar` binary) |
+| `hangar <cmd>` | Package manager, its own command; see [below](#hangar) |
 | `freak version`, `freak --version`, `freak -V` | Print the version |
 | `freak help`, `freak --help`, `freak -h` | Print the help screen |
 | `freak flex` | Print the banner |
@@ -145,8 +145,8 @@ default LLVM backend.
 
 ## Hangar
 
-`hangar` is the package manager, reachable as `freak hangar <cmd>` or as a
-standalone binary.
+`hangar` is the package manager. It is its own command, installed next to
+`freak`.
 
 | Subcommand | Status |
 |---|---|

@@ -71,7 +71,7 @@
     <article class="prose">
 <h1 id="hangar-packages">Hangar &amp; packages<a class="anchor" href="#hangar-packages" aria-label="Link to this section">#</a></h1>
 <p class="lede">A project is a <code>hangar.toml</code> and the sources it names. This page covers what the compiler reads from that manifest, how one project uses another, and what is still missing.</p>
-<p>Hangar is FREAK&#x27;s package manager, shipping as <code>freak hangar &lt;cmd&gt;</code> and as a standalone <code>hangar</code> binary. As of 0.15 the compiler reads the project manifest too: <code>freak build</code>, <code>freak run</code> and <code>freak test</code> work on a whole project, and a project can import tasks from another one.</p>
+<p>Hangar is FREAK&#x27;s package manager. It is its own command, <code>hangar</code>, and comes with every FREAK install. As of 0.15 the compiler reads the project manifest too: <code>freak build</code>, <code>freak run</code> and <code>freak test</code> work on a whole project, and a project can import tasks from another one.</p>
 <h2 id="a-project">A project<a class="anchor" href="#a-project" aria-label="Link to this section">#</a></h2>
 <p><code>freak init NAME</code> creates one; <code>--template=cli</code>, <code>lib</code> or <code>http</code> chooses the starting layout. Its manifest looks like this:</p>
 <div class="codeblock"><span class="code-lang">TOML</span><pre class="code"><code>[project]
