@@ -47,23 +47,43 @@ REPOSITORY = "FREAK-lang-dev/Freak-lang"
 # tidy, the root of src/compiler/v4 before it. Older pins stay verifiable.
 BUILD_SCRIPTS = (Path("src/compiler/v4/tools/build_v4.py"), Path("src/compiler/v4/build_v4.py"))
 # How each lane ends an ordinary rejection (as opposed to a crash).
-REJECTION_MARKERS = ("V4 compilation failed", "V4 compiler did not produce one successful LLVM module")
+REJECTION_MARKERS = ("V4 compilation failed", "V4 compiler did not produce one successful LLVM module",
+                     "; no program was produced")
 
 
 def git(checkout: Path, *arguments: str) -> str:
     return subprocess.check_output(["git", "-C", str(checkout), *arguments], encoding="utf-8").strip()
 
 
-def diagnostic_lines(output: str) -> str:
-    """The lines V4 itself reports: coded diagnostics and native contract errors."""
+def diagnostic_lines(output: str, src: Path) -> str:
+    """The diagnostics V4 itself reports.
+
+    Since 0.16.2 `freak v4` prints them for people: `error: ...` with the source
+    line, up to a closing summary. build_v4.py and older releases print one
+    `severity|span|message|detail` record per line.
+    """
     kept = []
+    readable = False
     for raw in output.splitlines():
+        if raw.startswith("FREAK V4 preview:"):
+            readable = False
+        elif raw.startswith(("error: ", "warning: ")):
+            readable = True
+        if readable:
+            # The folder belongs to the machine that ran the check.
+            kept.append(raw.rstrip().replace(str(src.resolve()), src.name))
+            continue
         line = raw.strip()
         fields = line.split("|")
         coded = len(fields) >= 3 and fields[0].isdigit() and "@" in fields[1]
         if coded or line.startswith("v4-native-contract-error="):
             kept.append(line)
-    return "\n".join(kept)
+    return "\n".join(kept).strip()
+
+
+def missing_fragments(reviewed: str, diagnostic: str) -> list[str]:
+    """`rejected_with` holds `|`-separated fragments; both formats must show each one."""
+    return [part for part in reviewed.split("|") if part not in diagnostic]
 
 
 def build_command(lane: dict, src: Path, binary: Path) -> tuple[list[str], Path]:
@@ -98,7 +118,7 @@ def verify_one(lane: dict, src: Path, expectation: dict) -> dict:
         result["built"] = build.returncode == 0 and produced
 
         if "rejected_with" in expectation:
-            result["diagnostic"] = diagnostic_lines(output)
+            result["diagnostic"] = diagnostic_lines(output, src)
             if result["built"]:
                 result["errors"] = ["V4 accepted a program documented as rejected"]
             elif produced or build.returncode == 0:
@@ -107,10 +127,10 @@ def verify_one(lane: dict, src: Path, expectation: dict) -> dict:
             elif not any(marker in output for marker in REJECTION_MARKERS):
                 # A crash or a toolchain failure is not a language rule.
                 result["errors"] = ["the build did not end in an ordinary V4 rejection"]
-            elif expectation["rejected_with"] not in result["diagnostic"]:
+            elif missing_fragments(expectation["rejected_with"], result["diagnostic"]):
                 result["errors"] = ["diagnostic is missing the reviewed text"]
         elif not result["built"]:
-            result["diagnostic"] = diagnostic_lines(output)
+            result["diagnostic"] = diagnostic_lines(output, src)
             result["errors"] = ["V4 did not build a program documented as working"]
         else:
             target = binary if binary.exists() else binary.with_suffix(".exe")
