@@ -269,7 +269,7 @@
   },
   "eventually": {
     "stdout_any_of": [
-      "engaging\ncleanup\ndisengaged"
+      "engaging\nengines off\nlog closed\ndone\nlow on fuel\nengines off\nlog closed\naborted\none pass\npass over"
     ]
   },
   "extern": {
@@ -738,5 +738,20 @@
       "cat\ncat"
     ],
     "strict_borrow": false
+  },
+  "book_interpolation_expression": {
+    "stdout_any_of": [
+      "13 sorties after today\n24 by the end of the month\nveteran: true"
+    ]
+  },
+  "bitwise": {
+    "stdout_any_of": [
+      "2\n7\n249\n-7\n16\n-4\n255\n15\n-5\n65280\ntrue"
+    ]
+  },
+  "array_unique": {
+    "stdout_any_of": [
+      "Chizuru\nMeiya\nSumika\n4"
+    ]
   }
 }
