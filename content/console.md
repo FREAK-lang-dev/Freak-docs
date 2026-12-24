@@ -294,7 +294,7 @@ That file is plain FREAK compiled by V3, so it is a worked example you can copy.
 | Truecolour gradient | `C_G1`…`C_G6` — pink → purple → blue → cyan |
 | Background | `C_BG_DARK` = `\x1b[48;2;20;20;30m` |
 
-The gradient is what produces the banner from `freak help`:
+The gradient is what colours the logo that plain `freak` prints:
 
 ```fk
 pilot C_G1 = "\x1b[38;2;255;100;200m"
@@ -387,5 +387,5 @@ diagnostic is coloured the same way.
 - **Patchy:** `5`/`6` blink (often ignored), `8` conceal, `21` double
   underline, `51`–`55` framed/encircled/overlined, `58` underline colour.
 - **Combine parameters** in one sequence rather than emitting several.
-- Colour goes through `say`, which writes to stdout. There is no stderr writer
-  in V3, so diagnostics and normal output share one stream.
+- Colour goes through `say`, which writes to stdout. Since 0.16.1 `say_err`
+  writes a line to stderr, so diagnostics can stay out of a pipe.

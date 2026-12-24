@@ -197,7 +197,7 @@ Worth knowing before you plan a bigger tool:
 | `.split(",")` into a list | Works since 0.16.0 and gives a `List<word>`. `string_split` from `std/string.fk` still returns an encoded word |
 | A map for counting words | No `Map<K,V>`. Two parallel collections and `array_find` |
 | `for each line in lines` | `for each` walks a `List<T>` or an int range, not a word. Here, a counted loop plus an index |
-| Writing to stderr | No stderr writer. Everything goes to stdout |
+| Writing to stderr | `say_err(text)` since 0.16.1, or `io::write_err(text)` for no newline |
 | A `-o` output flag | `freak build -o NAME` or `--output=NAME`. Default: the source basename |
 
 See [Not in V3](not-in-v3.html) for substitutes.

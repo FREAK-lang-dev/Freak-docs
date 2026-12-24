@@ -11,10 +11,8 @@ need no import, and work under `freak check`.
 concatenates those files ahead of yours during `freak build` and `freak run`.
 They are global tasks in the same flat namespace as your own.
 
-> [!warn]
-> `freak check` compiles your file **alone**. Anything from `std/` reports
-> `unknown callable`. Use `freak build` or `freak run` to type-check code that
-> uses the standard library.
+`freak check` loads them too, so it type-checks code that uses the standard
+library.
 
 ## How modules are loaded
 
@@ -49,6 +47,9 @@ syntax. Everything else is already in scope without it.
 |---|---|---|
 | `say(value)` | scalar `-> void` | Prints with a newline. Accepts `int`, `num`, `word`, `bool` — **not** a shape |
 | `ask(prompt)` | `word -> word` | Reads a line from stdin |
+| `say_err(text)` | `word -> void` | A line on stderr. Call form only. Since 0.16.1 |
+| `io::write(text)` / `io::write_err(text)` | `word -> void` | No newline, to stdout or stderr. Since 0.16.1 |
+| `chr(code)` | `int -> word` | One character. Since 0.16.1 |
 | `panic(message)` | `word -> void` | Aborts the process |
 
 `say` takes a statement form as well as a call form — `say "x"` and
@@ -334,7 +335,7 @@ Since 0.16.0 the conversions are exact for the smallest `int`.
 See [Arrays](arrays.html#stdalgorithmfk-helpers). Since 0.16.0 arrays sort
 with a stable merge sort (about 400x faster at 20,000 items),
 `array_sort_word` works, and `list_sort_int` / `list_sort_word` sort typed
-lists. `array_unique` is still broken.
+lists. `array_unique` works too, on a sorted array.
 
 ## `std::json`
 

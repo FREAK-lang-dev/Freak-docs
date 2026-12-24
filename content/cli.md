@@ -6,23 +6,30 @@
 freak <command> [file.fk] [options]
 ```
 
+Plain `freak` shows the logo and where to start. `freak help` lists every
+command and flag.
+
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `freak build <file.fk>` | Compile to a native binary beside the source |
 | `freak run <file.fk>` | Build, then execute |
-| `freak check <file.fk>` | Lex, parse and type-check only — **no standard library** |
+| `freak check <file.fk>` | Lex, parse and type-check only for errors, without building. Add `--v4` for V4 |
 | `freak transpile <file.fk>` | Emit `.c` or `.ll` and stop |
 | `freak init NAME [--template=cli\|lib\|http]` | Create a project: manifest, sources and a test |
 | `freak doctor` | Validate the toolchain and payload |
 | `freak upgrade` | Download and stage a newer FREAK |
+| `freak build\|run\|check\|test --v4` | The same command with the bundled V4 compiler; see [below](#the-bundled-v4-preview) |
 | `freak v4 check\|emit\|build FILE.fk [--output=ABS]` | Run the bundled V4 preview compiler (since 0.16.0); see [below](#the-bundled-v4-preview) |
 | `freak bootstrap-v4 --source=DIR --output=NEW_DIR` | Build a V4 preview yourself from a source checkout |
 | `hangar <cmd>` | Package manager, its own command; see [below](#hangar) |
-| `freak version`, `freak --version`, `freak -V` | Print the version |
-| `freak help`, `freak --help`, `freak -h` | Print the help screen |
-| `freak flex` | Print the banner |
+| `freak version`, `freak --version`, `freak -V` | Print the version. `--verbose` adds the compiler, runtime and library versions that have to match |
+| `freak help`, `freak --help`, `freak -h` | List every command and flag |
+| `freak about [--pioneers]` | What FREAK is, and its history |
+| `freak doc <file.fk> [-o DIR] [--test]` | HTML docs from `---` and `--!` comments, read by the V4 front end. `--test` builds and runs the examples in them |
+| `freak lsp` | Language server for editors, over stdio |
+| `freak flex` | Play every scene the CLI has |
 | `freak test` | In a project: build and run the tests listed in `hangar.toml` |
 | `freak audit-science` | List every `for science,` call site |
 | `freak audit-trust` | List every `trust me` block with its honor level |
@@ -30,12 +37,11 @@ freak <command> [file.fk] [options]
 | `freak foreshadow-audit` | Report unpaid `foreshadow` bindings |
 | `freak audit-conformance` | Verify the implementation status table against the code |
 
-> [!warn]
-> **`freak check` is not a fast `freak build`.** It compiles your file *alone*.
-> It does not strip `use` lines and it does not link the standard library, so
-> anything from `std/` — `string_reverse`, `std_gcd`, `ver_parse`, `json_parse`
-> — reports `unknown callable`. Use `check` for pure-builtin code; use `build`
-> or `run` for everything else.
+> [!note]
+> `freak check` loads the standard library and follows `use` lines like
+> `freak build`, so a file that passes one type-checks in the other. Older
+> releases compiled the file alone and reported `unknown callable` for anything
+> from `std/`.
 
 > [!note]
 > The audit subcommands shell out to `python -m freakc`. They need the Python
@@ -52,7 +58,10 @@ freak <command> [file.fk] [options]
 | `--O0` … `--O3` | Optimisation level. Default `--O2`. The older `--opt=N` still works |
 | `--flto`, `--tlto` | Full or thin LTO. The older `--lto[=thin\|full\|off]` still works |
 | `--diagnostic-cast=MODE` | `off` (default), `minimal` or `normal`. Adds a character's comment after each diagnostic; the diagnostic and exit status are unchanged |
-| `--target=TRIPLE` | Cross-compile target triple |
+| `--target=TRIPLE` | Cross-compile target triple, or a short name: `linux-x64`, `linux-arm64`, `windows-x64`, `macos-arm64` |
+| `--full-stdlib` | Emit all of the standard library. By default a build leaves out what the program never uses |
+| `--motion=1000\|full\|reduced\|off` | How much the CLI animates in a terminal. `--reduced-motion` and `--no-animation` are short forms. Pipes and CI always get plain output |
+| `--waifu` | Captain Tomoshi reacts to your builds. Off by default |
 | `--strict-borrow` | Enable the opt-in Phase-1 ownership checker |
 | `-o NAME`, `--output=NAME` | Name of the output binary. Default: the source basename |
 | `--lib-dir=DIR`, `--link=NAME` | Extra library folders and libraries for [native C libraries](ffi.html). Both repeat |
@@ -73,6 +82,8 @@ freak build game.fk --strict-borrow
 > An entry is reused only when the compiler, runtime sources, target,
 > optimisation level and LTO setting all match; otherwise the runtime is
 > compiled again. Your own code is still compiled fresh every time.
+> Since 0.16.2 the install ships the runtime already compiled, so a first build
+> no longer waits for it.
 
 > [!v4]
 > `--voice=`, `--clearance=` and `--build-mode=` are V4-only. The output name
@@ -92,7 +103,7 @@ same data as JSON for tools.
 
 From 0.16.0 the default LLVM backend builds each module in process with LLVM
 22.1.8's own IRBuilder, optimises it there and writes an object file directly.
-Clang only links. The textual `.ll` is still written beside your source. You
+Clang only links. You
 normally have nothing to change; these knobs exist for the rare case:
 
 - `--llvm-text`, or `FREAK_IRBUILDER=off` for a whole shell, uses the old
@@ -106,7 +117,7 @@ normally have nothing to change; these knobs exist for the rare case:
 
 ## `--strict-borrow`
 
-In V3.5 (FREAK 0.16.0), `--strict-borrow` enables the Phase-1 move checker.
+In V3.5, `--strict-borrow` enables the Phase-1 move checker.
 It applies to the C and LLVM backends. You can try it without producing
 a binary: `freak check app.fk --strict-borrow`.
 
@@ -146,7 +157,7 @@ default LLVM backend.
 ## Hangar
 
 `hangar` is the package manager. It is its own command, installed next to
-`freak`.
+`freak`. `freak hangar` still works and prints a note asking for the short form.
 
 | Subcommand | Status |
 |---|---|
@@ -163,7 +174,8 @@ default LLVM backend.
 | `hangar audit [--fix]` | works |
 | `hangar auth login`, `hangar auth status`, `hangar auth logout` | works (`hangar login` / `hangar logout` are shortcuts) |
 | `hangar publish [--dry-run]` | works |
-| `hangar search <query>` | not in this build |
+| `hangar search <words>` | works: finds packages by name or description |
+| `hangar tree` | works: draws the locked dependency graph |
 
 > [!note]
 > Since 0.16.0 Hangar only requires that you own the project folder. Projects
@@ -194,9 +206,25 @@ comparison and `^`-constraint logic you can call directly — see
 
 ## The bundled V4 preview
 
-Every 0.16.0 release archive carries a prebuilt V4 preview compiler under
-`v4/`, and the installers put it at `<install root>/v4/`. `freak v4` forwards
-its arguments there and returns its exit status:
+Since 0.16.0 every release archive carries a prebuilt V4 preview compiler under
+`v4/`, and the installers put it at `<install root>/v4/`. Add `--v4` to a
+command to use it:
+
+```sh
+freak build app.fk --v4
+freak run app.fk --v4
+freak check app.fk --v4
+freak build app.fk --v4 -g      # line tables for gdb and lldb
+```
+
+In a project, leave the file name out. Since 0.16.2 `freak build --v4` also
+builds projects with Git and registry packages, with the same `hangar.lock` as
+`freak build`. The
+[migration guide](https://github.com/FREAK-lang-dev/Freak-lang/blob/main/docs/v4-migration.md)
+lists what changes for a V3.5 program.
+
+`freak v4` calls the compiler itself. It forwards its arguments and returns the
+exit status:
 
 ```sh
 freak v4 --version
@@ -204,11 +232,16 @@ freak v4 check /abs/path/app.fk
 freak v4 build /abs/path/app.fk --output=/abs/path/app
 ```
 
-It is a preview, not the supported compiler: paths must be absolute, the
-output folder must be owned by you and not writable by other users (so `/tmp`
-itself is refused), Clang 15 or newer is needed, and it builds for the host
-only. `freak build` stays the V3 compiler this site documents. The Homebrew
-formula does not install `v4/` yet; run `freak bootstrap-v4` there instead.
+It is a preview, not the supported compiler. With `freak v4`, paths must be
+absolute. The output folder must be owned by you and not writable by other
+users (so `/tmp` itself is refused), and Clang 15 or newer is needed. Without
+`--v4`, `freak build` stays the V3 compiler this site documents.
+
+> [!warn]
+> On Windows, V4 in 0.16.2 needs the LLVM-MinGW Clang (what the installer sets
+> up when Clang is missing), not the one from Visual Studio, and it refuses to
+> write to folders on a second drive such as `D:`. Build under your user folder
+> on `C:`.
 
 ## Environment
 
@@ -217,6 +250,11 @@ formula does not install `v4/` yet; run `freak bootstrap-v4` there instead.
 | `FREAK_HOME` | Authoritative payload root. Overrides checkout-relative and executable-adjacent discovery |
 | `FREAK_IRBUILDER` | `off` forces the textual LLVM path (same as `--llvm-text`) |
 | `FREAK_IRBUILDER_TRACE` | `1` prints which LLVM path each build took |
+| `FREAK_MOTION` | `1000`, `full`, `reduced` or `off`: the default for `--motion` |
+| `FREAK_PLAIN` | `1` turns the live build view off |
+| `FREAK_LOGO` | A number pins one of the logos plain `freak` picks from |
+| `FREAK_WAIFU` | `1`: same as `--waifu` |
+| `FREAK_RUNTIME_BUNDLE` | `off` compiles the runtime from source instead of linking the shipped one, for source lines inside it in a debugger |
 | `FREAK_TIMINGS` | `1` or `json`: same as `--timings` / `--timings=json` |
 | `FREAK_STD` | `bundled` ignores any selected [std bundle](hangar.html#standard-library-bundles) and uses the std shipped with the compiler |
 
@@ -236,10 +274,13 @@ expects, or the build stops before parsing.
 
 ```text
 hello.fk        your source
-hello.fk.ll     LLVM IR   (or hello.fk.c with --c)
-hello.exe       the binary
+hello.obj.ib.o  your program's object file
+hello.exe       the binary (`hello` on Linux and macOS)
 hello.pdb       debug info, Windows
 ```
+
+With `--c` it writes `hello.fk.c` instead of the object file, and with
+`--llvm-text` the LLVM IR in `hello.fk.ll`.
 
 `freak run` also writes `hello.freak-run-cache`, the proof that `hello` is the
 binary it built from exactly these inputs. `freak transpile` produces only the
