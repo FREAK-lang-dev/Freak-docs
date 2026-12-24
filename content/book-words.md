@@ -133,24 +133,21 @@ rules:
 
 {{example:book_words_interpolation}}
 
-- Between the braces goes a *path*: a name, optionally followed by `.field`
-  steps into a shape, such as `lead.callsign`. Shapes are the next chapter's
-  subject.
+- Between the braces goes an expression: a name, a `.field` of a shape such as
+  `lead.callsign`, a calculation like `{sorties + 1}` or a call like
+  `{count()}`. Shapes are the next chapter's subject.
 - The value must be a `word`, `int`, `num` or `bool`. A shape or a list cannot
   be interpolated whole:
 
 {{diagnostic:book_interpolation_list}}
 
-- Anything else between the braces is an error, including a calculation like
-  `{sorties + 1}`, a call like `{count()}`, and spaces such as `{ sorties }`.
-  Chapter 3 showed the message.
 - `\{` and `\}` print braces. An empty `{}` and a lone `}` print as they are.
 - The name must exist. A misspelling is caught when the program is checked:
 
 {{diagnostic:book_interpolation_unknown}}
 
-When you want a calculated value in the middle of a word, work it out into a
-pilot first and interpolate the pilot.
+Calculations and calls work since 0.16.1. Keep them short: once an expression
+needs a second look, a pilot with a good name reads better.
 
 ## Joining words with `+`
 
@@ -241,7 +238,7 @@ automatically and need no `use` line.
 | `string_trim_left(s)`, `string_trim_right(s)` | `s` trimmed on one side |
 
 Some of these overlap with methods. Where both exist, prefer the method: it is
-built into the compiler and works under `freak check`. One overlap is a trap:
+built into the compiler. One overlap is a trap:
 `string_substring(s, start, end)` takes an *end* position, where the method
 `substring` takes a length.
 
@@ -255,14 +252,17 @@ One difference shows up at once: `length()` counts characters, not bytes.
 
 {{v4:words}}
 
-`contains`, `starts_with`, `substring`, `+=` and `==` work as in V3. Several
-methods V3 has are not in the preview yet, `trim` among them:
+`contains`, `starts_with`, `substring`, `replace`, `repeated`, `+=` and `==`
+work as in V3, and so do `trim`, `to_upper`, `to_lower` and `split`:
 
 {{v4:word_trim}}
 
-`to_upper`, `to_lower`, `replace`, `repeated`, `split`, `parse_int` and
-`char_count` are missing the same way. `"42".to_int()` exists, and gives back
-a `maybe<int>` rather than an int, which Chapter 33 explains.
+`parse_int` is missing:
+
+{{v4:word_parse_int}}
+
+V4 has `"42".to_int()` instead, which gives back a `maybe<int>` rather than an
+int. Chapter 33 explains that.
 
 ## Planned
 
@@ -270,11 +270,6 @@ a `maybe<int>` rather than an int, which Chapter 33 explains.
 > The specification describes `slice(from, to)` with an end position, a
 > `chars()` iterator over characters, and a `char` type for one character.
 > V3 has none of these. V4 has `char` already, as Chapter 3 showed.
-
-> [!planned]
-> The specification makes `{...}` take any expression, so `{sorties + 1}` would
-> work. 0.16.0 does not accept it; the compiler's main branch does, for the
-> next release.
 
 ## Summary
 
@@ -284,8 +279,7 @@ never change a word; they give back new values. `substring` takes a start and
 a length. `split` and `join` convert between a word and a list. `==` compares
 contents and `<` orders byte by byte, with uppercase before lowercase.
 
-Interpolation takes a name or a `.field` path of a word, int, num or bool, and
-nothing else. `+` joins words only, so convert numbers with `to_word()`, and
+Interpolation takes any expression that gives a word, int, num or bool. `+` joins words only, so convert numbers with `to_word()`, and
 use `word_builder` when you build a long word in a loop. `parse_int()` and
 `parse_num()` are checked through a sticky `parse_status()`; `to_int()` and
 `to_num()` are not checked at all.

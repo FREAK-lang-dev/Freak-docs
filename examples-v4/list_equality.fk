@@ -1,0 +1,5 @@
+task main() -> int {
+    pilot fuel = [40, 75]
+    if fuel == [40, 75] { give back 1 }
+    give back 0
+}

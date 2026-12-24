@@ -1,0 +1,4 @@
+task main() -> int {
+    pilot sorties = "12".parse_int()
+    give back 0
+}

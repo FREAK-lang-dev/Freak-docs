@@ -156,8 +156,8 @@ called `launch`:
 
 {{diagnostic:book_reserved_task_name}}
 
-When you see `expected an identifier ... found` followed by a word you thought
-was a perfectly good name, this is why. Pick another: `limit` for `max`,
+When you see `is a FREAK keyword` about a word you thought was a perfectly good
+name, this is why. Pick another: `limit` for `max`,
 `outcome` for `result`, `ready` for `ok`, `scramble` for `launch`.
 
 ### Words that are not reserved
@@ -245,11 +245,12 @@ literal too large to fit is refused when you build.
 division by zero`, and so does taking a remainder by zero. If a divisor could
 be zero, test it before you divide.
 
-Ints are written in decimal only. There is no hexadecimal form, no separator
-for grouping digits, and no exponent. The compiler does not say so directly.
-It reads `0xFF` as the number `0` followed by a name, and reports `unknown
-binding 'xFF'`. If you see an unknown binding that looks like the tail of a
-number, this is the cause.
+Since 0.16.1 an int can also be written in hexadecimal, `0xFF`, or in binary,
+`0b1010`, with `_` between the digits where it helps: `0xFF_FF`. Decimal ints
+take no separator, and there is no octal form and no exponent. The compiler
+does not say so directly. It reads `1_000` as the number `1` followed by a
+name, and reports `unknown binding '_000'`. If you see an unknown binding that
+looks like the tail of a number, this is the cause.
 
 ### `num`
 
@@ -313,12 +314,9 @@ what other languages call a string.
 
 {{example:book_words_intro}}
 
-Only a name, or a name followed by `.field`, can go between the braces. A
-calculation cannot, and the program does not build:
+Since 0.16.1 a calculation or a call can go between the braces too:
 
-{{diagnostic:book_interpolation_expression}}
-
-Work the value out into a pilot first, and put the pilot's name in the braces.
+{{example:book_interpolation_expression}}
 
 That is enough about words to read the next two chapters. Words have a chapter
 of their own in Part II, which covers their methods, the exact rules of
@@ -411,8 +409,7 @@ into a word, as in V3:
 
 {{v4:num_to_int}}
 
-Not every conversion in this chapter's table is there yet. `to_num()` on an
-int is one that is missing:
+`to_num()` turns an int into a num:
 
 {{v4:conversion_methods}}
 
@@ -436,13 +433,11 @@ top-level pilot and names the rule:
 
 {{v4:toplevel_pilot}}
 
-A top-level `fixed pilot` is such a constant. V4 reads it and cannot build it
-yet:
+A top-level `fixed pilot` is such a constant:
 
 {{v4:toplevel_fixed}}
 
-**There are no hexadecimal literals.** V3 reports `0xFF` as an unknown binding.
-V4 names the problem: FREAK numbers are written in decimal.
+**Hexadecimal and binary literals** work as in V3:
 
 {{v4:hex_literal}}
 

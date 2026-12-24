@@ -129,7 +129,7 @@ forget to clear it, the next successful parse will still look like a failure.
 `if` runs the first block when its condition is true and the `else` block
 otherwise. Chapter 5 covers it properly.
 
-### Interpolation takes names
+### Interpolation takes expressions
 
 In the `else` block, the program doubles the guess before printing it:
 
@@ -138,11 +138,9 @@ In the `else` block, the program doubles the guess before printing it:
         say "Twice your guess is {doubled}."
 ```
 
-It would be shorter to write `{guess * 2}` inside the word. That does not work.
-Braces interpolate a *name*: a pilot, or as Part II will show, a field of one.
-They never interpolate a calculation or a call: the compiler refuses
-`{guess * 2}` with the message `unsupported interpolation expression`. Work the
-value out first, give it a name, and interpolate the name.
+You can also write `{guess * 2}` inside the word: since 0.16.1 braces take a
+calculation or a call as well as a name. Giving the value a name first is often
+easier to read, and it is what this program does.
 
 > [!planned]
 > The specification gives conversion a different shape. `"42".to_int()` would
@@ -336,13 +334,14 @@ around it. Press Enter on an empty line. The program has an answer for each.
 
 ## In V4
 
-V4 cannot build this game yet, because it cannot read what you type. It does
-not know `ask`, and reports it the way it reports any task it cannot place:
+V4 does not build this game as it stands, because it has no `parse_int`. It can
+read what you type, though. `to_int()` gives back a `maybe<int>` in V4, and
+`or else` supplies the number to use when the text was not one:
 
 {{v4:ask}}
 
-Reading input, like the rest of the standard library, arrives in V4 with the
-work that lets it replace V3. Everything else the game needs is already there.
+The listing was checked with nothing typed, so it falls back to 0.
+
 A pilot can hold a word, and `say` fills it in:
 
 {{v4:word_pilot}}

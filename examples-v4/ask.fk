@@ -1,4 +1,6 @@
 task main() -> int {
     pilot text = ask("Your guess: ")
+    pilot guess = text.to_int() or else 0
+    say "You guessed {guess}."
     give back 0
 }

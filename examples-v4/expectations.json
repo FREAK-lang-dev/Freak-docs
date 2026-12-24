@@ -6,13 +6,18 @@
     "exit_code": 25
   },
   "ask": {
-    "rejected_with": "unknown task: ask|no task called ask is declared or imported"
+    "stdout_any_of": [
+      "Your guess: You guessed 0."
+    ]
   },
   "big_type": {
     "rejected_with": "native type not yet supported: big"
   },
   "conversion_methods": {
-    "rejected_with": "receiver has no matching method|int offers no method to_num"
+    "stdout_any_of": [
+      ""
+    ],
+    "exit_code": 1
   },
   "declared_later": {
     "stdout_any_of": [
@@ -66,7 +71,9 @@
     ]
   },
   "hex_literal": {
-    "rejected_with": "hexadecimal literals are not part of FREAK: 0xFF|write the value in decimal"
+    "stdout_any_of": [
+      "255\n10\n15"
+    ]
   },
   "if_needs_bool": {
     "rejected_with": "if condition must be bool|got int"
@@ -84,7 +91,9 @@
     "exit_code": 7
   },
   "list_pop": {
-    "rejected_with": "receiver has no matching method|List<int> offers no method pop"
+    "stdout_any_of": [
+      "20\ntrue\nHayase, Suzumiya"
+    ]
   },
   "lists": {
     "stdout_any_of": [
@@ -200,7 +209,9 @@
     ]
   },
   "structure_launch": {
-    "rejected_with": "launch visibility is not supported by V4 yet"
+    "stdout_any_of": [
+      "true"
+    ]
   },
   "task_void": {
     "stdout_any_of": [
@@ -214,7 +225,10 @@
     ]
   },
   "toplevel_fixed": {
-    "rejected_with": "native symbol values currently support only task pointers"
+    "stdout_any_of": [
+      ""
+    ],
+    "exit_code": 3
   },
   "toplevel_pilot": {
     "rejected_with": "root pilot needs bootstrap mode|strict root scope allows declarations and fixed pilot constants only"
@@ -261,7 +275,9 @@
     ]
   },
   "word_trim": {
-    "rejected_with": "receiver has no matching method|word offers no method trim"
+    "stdout_any_of": [
+      "VALKYRIE-1\nfuel\nammo"
+    ]
   },
   "words": {
     "stdout_any_of": [
@@ -281,5 +297,11 @@
     "stdout_any_of": [
       "cat\ncat"
     ]
+  },
+  "word_parse_int": {
+    "rejected_with": "receiver has no matching method|word offers no method parse_int"
+  },
+  "list_equality": {
+    "rejected_with": "native list operators are not yet supported"
   }
 }
