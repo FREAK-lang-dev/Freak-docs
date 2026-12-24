@@ -586,6 +586,7 @@ class BookEvidenceTests(unittest.TestCase):
         listing = self.root / 'examples-v4/expectations.json'
         for bad in [{'hello': {}, 'broken': {'rejected_with': 'x'}},
                     {'hello': {'stdout_any_of': ['']}, 'broken': {'rejected_with': ' '}},
+                    {'hello': {'stdout_any_of': ['']}, 'broken': {'rejected_with': 'x|'}},
                     {'hello': {'stdout_any_of': [''], 'rejected_with': 'x'}, 'broken': {'rejected_with': 'x'}},
                     {'hello': {'stdout_any_of': [''], 'exit_code': 999}, 'broken': {'rejected_with': 'x'}},
                     {'hello': {'stdout_any_of': ['']}}]:

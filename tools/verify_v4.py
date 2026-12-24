@@ -37,7 +37,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from evidence import file_hash, pinned_release, pinned_snapshot, v4_expectations, v4_input_hash
+from evidence import file_hash, missing_fragments, pinned_release, pinned_snapshot, v4_expectations, v4_input_hash
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "examples-v4"
@@ -79,11 +79,6 @@ def diagnostic_lines(output: str, src: Path) -> str:
         if coded or line.startswith("v4-native-contract-error="):
             kept.append(line)
     return "\n".join(kept).strip()
-
-
-def missing_fragments(reviewed: str, diagnostic: str) -> list[str]:
-    """`rejected_with` holds `|`-separated fragments; both formats must show each one."""
-    return [part for part in reviewed.split("|") if part not in diagnostic]
 
 
 def build_command(lane: dict, src: Path, binary: Path) -> tuple[list[str], Path]:
