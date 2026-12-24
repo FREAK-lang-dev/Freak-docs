@@ -1,0 +1,10 @@
+task double(sorties: int) -> int {
+    give back sorties * 2
+}
+
+task main() {
+    pilot sorties = 12
+    say "{sorties + 1} sorties after today"
+    say "{double(sorties)} by the end of the month"
+    say "veteran: {sorties >= 10}"
+}

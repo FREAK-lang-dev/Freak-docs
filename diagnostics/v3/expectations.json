@@ -42,7 +42,8 @@
   },
   "book_keyword_name": {
     "contains": [
-      "expected an identifier for binding name, found 'Max'"
+      "'Max' is a FREAK keyword",
+      "can't be used as a binding name"
     ]
   },
   "book_missing_give_back": {
@@ -87,7 +88,8 @@
   },
   "book_reserved_task_name": {
     "contains": [
-      "expected an identifier for task name, found 'launch'"
+      "'launch' is a FREAK keyword",
+      "can't be used as a task name"
     ]
   },
   "book_store_void": {
@@ -151,11 +153,6 @@
       "fixed pilot cannot be modified"
     ]
   },
-  "book_interpolation_expression": {
-    "contains": [
-      "unsupported interpolation expression"
-    ]
-  },
   "book_no_entry": {
     "contains": [
       "program requires a usable task main() entry"
@@ -213,7 +210,8 @@
   },
   "book_shape_keyword_name": {
     "contains": [
-      "expected an identifier for shape name, found 'Pilot'"
+      "'Pilot' is a FREAK keyword",
+      "can't be used as a shape name"
     ]
   },
   "book_shape_moved": {
@@ -281,7 +279,8 @@
   },
   "book_ok_field": {
     "contains": [
-      "expected an identifier for shape field name, found 'ok'"
+      "'ok' is a FREAK keyword",
+      "can't be used as a shape field name"
     ]
   },
   "book_std_without_use": {
