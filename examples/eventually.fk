@@ -1,14 +1,25 @@
--- `eventually { ... }` marks a cleanup block.
---
--- IMPORTANT V3 caveat: V3 emits the block INLINE at the point it is
--- written. It is not deferred to the end of scope and it does not run
--- on `give back`, `break` or `panic`. Place it where you want it to run.
-task main() -> void {
-    say "engaging"
+-- `eventually { ... }` runs its block when the block around it ends:
+-- at the closing brace, on `give back`, and on `break`. Several of them
+-- run in reverse order, last one first. It does not run after `panic`.
+task engage(fuel: int) -> word {
+    eventually { say "log closed" }
+    eventually { say "engines off" }
 
-    eventually {
-        say "cleanup"
+    if fuel < 20 {
+        say "low on fuel"
+        give back "aborted"
     }
+    say "engaging"
+    give back "done"
+}
 
-    say "disengaged"
+task main() -> void {
+    say engage(75)
+    say engage(5)
+
+    repeat 3 times {
+        eventually { say "pass over" }
+        say "one pass"
+        break
+    }
 }
