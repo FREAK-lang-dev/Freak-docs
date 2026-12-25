@@ -82,13 +82,13 @@ token         = number | word-literal | identifier | keyword
               | bool-literal | punctuation
 
 number        = digit { digit | &quot;.&quot; }
-              | &quot;0x&quot; hex-digit { hex-digit | &quot;_&quot; }      -- since 0.16.1
-              | &quot;0b&quot; ( &quot;0&quot; | &quot;1&quot; ) { &quot;0&quot; | &quot;1&quot; | &quot;_&quot; }  -- since 0.16.1
+              | (&quot;0x&quot; | &quot;0X&quot;) hex-digit { hex-digit | &quot;_&quot; }  -- since 0.16.1
+              | (&quot;0b&quot; | &quot;0B&quot;) ( &quot;0&quot; | &quot;1&quot; ) { &quot;0&quot; | &quot;1&quot; | &quot;_&quot; }  -- since 0.16.1
                 -- more than one &quot;.&quot; is a lex error
                 -- a &quot;.&quot; followed by another &quot;.&quot; ends the number, so 1..4
                 -- is  number &quot;..&quot; number
                 -- no sign, no exponent, no suffix
-                -- &quot;_&quot; separators only in 0x and 0b literals, 64 bits at most
+                -- &quot;_&quot; separators only in 0x/0X and 0b/0B literals, 64 bits at most
 
 word-literal  = &#x27;&quot;&#x27; { char | escape } &#x27;&quot;&#x27;
 escape        = &quot;\\n&quot; | &quot;\\r&quot; | &quot;\\t&quot; | &quot;\\\&quot;&quot; | &quot;\\\\&quot; | &quot;\\{&quot; | &quot;\\}&quot;
@@ -241,7 +241,7 @@ args        = [ expression { &quot;,&quot; expression } ]</code></pre></div>
 <h2 id="string-interpolation">String interpolation<a class="anchor" href="#string-interpolation" aria-label="Link to this section">#</a></h2>
 <p>Interpolation is resolved by the parser after lexing, over the literal&#x27;s text.</p>
 <div class="codeblock"><pre class="code"><code>interpolation = &quot;{&quot; expression &quot;}&quot;      -- since 0.16.1; before that, a path only</code></pre></div>
-<p>The body is parsed as an ordinary expression. A <code>{</code> with an expression after it and no closing <code>}</code> is an error. <code>\{</code> and <code>\}</code> are literal braces, and an empty <code>{}</code> prints as it is.</p>
+<p>The body is parsed as an ordinary expression when, after trimming, it starts with a letter, a digit, <code>(</code>, <code>+</code>, <code>-</code>, <code>!</code> or <code>~</code>. A body that starts with a quoted word, such as <code>{&quot;abc&quot;.length()}</code>, is printed as literal braces; <code>{(&quot;abc&quot;).length()}</code> interpolates. A <code>{</code> with an expression after it and no closing <code>}</code> is an error. <code>\{</code> and <code>\}</code> are literal braces, and an empty <code>{}</code> prints as it is.</p>
 <p>The expression must have type <code>word</code>, <code>int</code>, <code>num</code> or <code>bool</code>.</p>
 <h2 id="error-recovery">Error recovery<a class="anchor" href="#error-recovery" aria-label="Link to this section">#</a></h2>
 <p>The parser reports a diagnostic, skips one token, and continues. After 100 syntax errors it stops:</p>

@@ -71,7 +71,7 @@
     <article class="prose">
 <h1 id="verified-examples">Verified examples<a class="anchor" href="#verified-examples" aria-label="Link to this section">#</a></h1>
 <p class="lede">Every reference program on this site, compiled and executed by a real V3 binary. The Freak Book&#x27;s programs are verified the same way and appear in their chapters.</p>
-<div class="summary-card"><div class="sc-num">132/132</div><div class="sc-body"><strong>executable examples compile and pass</strong><span>Verified with freak 0.16.2 (Afterburner) on 2026-12-24T22:15:02Z. Every code block on this site marked <em>compiles</em> was built, executed, and checked against its reviewed expected output.</span></div></div>
+<div class="summary-card"><div class="sc-num">132/132</div><div class="sc-body"><strong>executable examples compile and pass</strong><span>Verified with freak 0.16.2 (Afterburner) on 2026-12-25T10:16:34Z. Every code block on this site marked <em>compiles</em> was built, executed, and checked against its reviewed expected output.</span></div></div>
 <p>Each card below shows the exact source file under <code>examples/</code>, a badge for whether it compiled and ran, and the program&#x27;s captured output. Reproduce the whole set with:</p>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>python tools/refresh.py --jobs 6</code></pre></div>
 <p>The harness copies each example into a clean temporary directory, runs <code>freak build</code> with the default LLVM backend, executes the resulting binary, and checks stdout against reviewed expectations. It normalizes CRLF and omits at most one final newline; extra blank lines and standalone carriage returns remain significant. A failure is recorded with its diagnostics and blocks publication.</p>
@@ -661,10 +661,10 @@ F</code></pre>
     <span class="ex-name">examples/interpolation.fk</span>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- `{path}` inside a double-quoted word interpolates a binding.</span>
-<span class="c-com">-- A path is an identifier plus zero or more `.field` hops, and must</span>
-<span class="c-com">-- resolve to word, int, num or bool. Anything else in braces is an</span>
-<span class="c-com">-- error; write \{ and \} to print a brace.</span>
+  <pre class="code"><code><span class="c-com">-- `{...}` inside a double-quoted word interpolates a value.</span>
+<span class="c-com">-- A path is an identifier plus zero or more `.field` hops. Since 0.16.1</span>
+<span class="c-com">-- the braces also take expressions and calls. The value must resolve to</span>
+<span class="c-com">-- word, int, num or bool; write \{ and \} to print a brace.</span>
 <span class="c-com">-- (`Aviator`, not `Pilot`: V3 keywords are case-insensitive, so `Pilot`</span>
 <span class="c-com">-- is the `pilot` keyword and cannot name a shape.)</span>
 <span class="c-kw">shape</span> <span class="c-type">Aviator</span> {
@@ -1843,9 +1843,9 @@ old path</code></pre>
     }
 
     <span class="c-kw">task</span> <span class="c-fn">greeting</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
-        <span class="c-com">-- Interpolation substitutes PATHS only, never calls. Writing</span>
-        <span class="c-com">-- &quot;{self.rank()}&quot; is a compile error, so the call result goes</span>
-        <span class="c-com">-- into a binding first.</span>
+        <span class="c-com">-- Compute the rank into a binding first. Since 0.16.1 a call such</span>
+        <span class="c-com">-- as &quot;{self.rank()}&quot; also interpolates; a binding still reads</span>
+        <span class="c-com">-- better once the expression grows.</span>
         <span class="c-kw">pilot</span> rank<span class="c-op">:</span> <span class="c-type">word</span> <span class="c-op">=</span> <span class="c-type">self</span>.<span class="c-fn">rank</span>()
         <span class="c-kw">give back</span> <span class="c-str">&quot;<span class="c-interp">{self.name}</span> - <span class="c-interp">{self.sorties}</span> sorties, rank <span class="c-interp">{rank}</span>&quot;</span>
     }

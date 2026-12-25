@@ -93,7 +93,8 @@ cp "$work/freak-home/bin/freak" "$work/freak-home/bin/hangar"
 ```
 
 `hangar` is the same binary under another name: it acts as the package manager
-when it is started as `hangar`. On Windows both names end in `.exe`.
+when it is started as `hangar`. On Windows, Clang writes `freak.exe`; copy that
+file to `hangar.exe`.
 
 A CLI built this way hands textual LLVM IR to Clang. Releases also link LLVM
 itself for the in-process backend, which `tools/irbuilder_cli.py` does.
@@ -130,7 +131,8 @@ the payload next to the executable:
 
 ```sh
 export FREAK_HOME="$work/freak-home"
-"$FREAK_HOME/bin/freak" --version
+export PATH="$FREAK_HOME/bin:$PATH"
+freak --version
 ```
 
 A build from source says `-dev` after the next version number. Only release

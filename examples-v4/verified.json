@@ -9,8 +9,8 @@
     "release": "v0.16.2",
     "v4_source_input_sha256": "7d2302cb937d181852a2ea9755f0e132fa811eca1b71977029b4011e5b784cc9"
   },
-  "input_sha256": "67177e0f10ab2023b226a2e6b6dcf4bd0c32be97e0a64aac147cc0cc159e1ce5",
-  "generated_utc": "2026-12-24T22:14:11Z",
+  "input_sha256": "1d2c8e9a0ba77b63b6729bb87fd44acc0e135d844ac2e70788b769d0f1f58fdb",
+  "generated_utc": "2026-12-25T10:16:53Z",
   "total": 63,
   "passed": 63,
   "examples": {
@@ -23,7 +23,7 @@
       "errors": [],
       "exit_code": 25,
       "stdout": "",
-      "elapsed_ms": 1237
+      "elapsed_ms": 1530
     },
     "ask": {
       "name": "ask",
@@ -34,7 +34,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "Your guess: You guessed 0.",
-      "elapsed_ms": 1480
+      "elapsed_ms": 2082
     },
     "big_type": {
       "name": "big_type",
@@ -44,7 +44,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "error: native type not yet supported: big",
-      "elapsed_ms": 98
+      "elapsed_ms": 132
     },
     "conversion_methods": {
       "name": "conversion_methods",
@@ -55,7 +55,7 @@
       "errors": [],
       "exit_code": 1,
       "stdout": "",
-      "elapsed_ms": 1614
+      "elapsed_ms": 1970
     },
     "declared_later": {
       "name": "declared_later",
@@ -66,7 +66,7 @@
       "errors": [],
       "exit_code": 42,
       "stdout": "",
-      "elapsed_ms": 1532
+      "elapsed_ms": 2189
     },
     "duplicate_local": {
       "name": "duplicate_local",
@@ -76,7 +76,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "error: duplicate local declaration\n --> duplicate_local.fk:3:5\n  |\n3 |     pilot fuel = 75\n  |     ^^^^^^^^^^^^^^^ fuel already exists in this scope",
-      "elapsed_ms": 87
+      "elapsed_ms": 162
     },
     "else_if_give_back": {
       "name": "else_if_give_back",
@@ -87,7 +87,7 @@
       "errors": [],
       "exit_code": 1,
       "stdout": "",
-      "elapsed_ms": 1310
+      "elapsed_ms": 2489
     },
     "else_if_trailing": {
       "name": "else_if_trailing",
@@ -98,7 +98,7 @@
       "errors": [],
       "exit_code": 123,
       "stdout": "",
-      "elapsed_ms": 1429
+      "elapsed_ms": 2276
     },
     "failure_maybe": {
       "name": "failure_maybe",
@@ -109,7 +109,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "-1\nslot 2",
-      "elapsed_ms": 1325
+      "elapsed_ms": 2345
     },
     "failure_result": {
       "name": "failure_result",
@@ -120,7 +120,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "doubled 150\nfailed: not a number",
-      "elapsed_ms": 1314
+      "elapsed_ms": 2428
     },
     "fixed_reassigned": {
       "name": "fixed_reassigned",
@@ -130,7 +130,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "error: fixed pilot cannot be modified\n --> fixed_reassigned.fk:3:5\n  |\n3 |     fuel = 75\n  |     ^^^^^^^^^ fuel belongs to an immutable binding",
-      "elapsed_ms": 108
+      "elapsed_ms": 174
     },
     "for_each": {
       "name": "for_each",
@@ -141,7 +141,7 @@
       "errors": [],
       "exit_code": 49,
       "stdout": "",
-      "elapsed_ms": 1228
+      "elapsed_ms": 2482
     },
     "guess_logic": {
       "name": "guess_logic",
@@ -152,7 +152,7 @@
       "errors": [],
       "exit_code": 7,
       "stdout": "",
-      "elapsed_ms": 1507
+      "elapsed_ms": 2226
     },
     "hello": {
       "name": "hello",
@@ -163,7 +163,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "Hello, FREAK!",
-      "elapsed_ms": 1565
+      "elapsed_ms": 1902
     },
     "hex_literal": {
       "name": "hex_literal",
@@ -174,7 +174,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "255\n10\n15",
-      "elapsed_ms": 1424
+      "elapsed_ms": 2443
     },
     "if_needs_bool": {
       "name": "if_needs_bool",
@@ -184,7 +184,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "error: if condition must be bool\n --> if_needs_bool.fk:3:5\n  |\n3 |     if fuel { give back 1 }\n  |     ^^^^^^^^^^^^^^^^^^^^^^^ got int",
-      "elapsed_ms": 101
+      "elapsed_ms": 143
     },
     "int_and_num": {
       "name": "int_and_num",
@@ -195,7 +195,7 @@
       "errors": [],
       "exit_code": 36,
       "stdout": "",
-      "elapsed_ms": 1521
+      "elapsed_ms": 1855
     },
     "keyword_case": {
       "name": "keyword_case",
@@ -206,7 +206,7 @@
       "errors": [],
       "exit_code": 7,
       "stdout": "",
-      "elapsed_ms": 1454
+      "elapsed_ms": 2292
     },
     "list_equality": {
       "name": "list_equality",
@@ -227,7 +227,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "20\ntrue\nHayase, Suzumiya",
-      "elapsed_ms": 1455
+      "elapsed_ms": 2091
     },
     "lists": {
       "name": "lists",
@@ -238,7 +238,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "4\n75\n230",
-      "elapsed_ms": 1389
+      "elapsed_ms": 2121
     },
     "loops": {
       "name": "loops",
@@ -249,7 +249,7 @@
       "errors": [],
       "exit_code": 51,
       "stdout": "",
-      "elapsed_ms": 1556
+      "elapsed_ms": 1922
     },
     "main_without_type": {
       "name": "main_without_type",
@@ -260,7 +260,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "Hello, FREAK!",
-      "elapsed_ms": 1598
+      "elapsed_ms": 2030
     },
     "method_without_type": {
       "name": "method_without_type",
@@ -270,7 +270,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "error: native type not yet supported: unknown",
-      "elapsed_ms": 109
+      "elapsed_ms": 173
     },
     "methods": {
       "name": "methods",
@@ -281,7 +281,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "Valkyrie-1 (70 fuel)",
-      "elapsed_ms": 1264
+      "elapsed_ms": 2293
     },
     "missing_return": {
       "name": "missing_return",
@@ -291,7 +291,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "error: missing return\n --> missing_return.fk:1:1\n  |\n1 | task rank_for(sorties: int) -> int {\n  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ rank_for must give back int on every route",
-      "elapsed_ms": 90
+      "elapsed_ms": 183
     },
     "named_arguments": {
       "name": "named_arguments",
@@ -302,7 +302,7 @@
       "errors": [],
       "exit_code": 11,
       "stdout": "",
-      "elapsed_ms": 1535
+      "elapsed_ms": 1836
     },
     "nested_lists": {
       "name": "nested_lists",
@@ -313,7 +313,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "2\n3\n5",
-      "elapsed_ms": 1522
+      "elapsed_ms": 2067
     },
     "num_into_int": {
       "name": "num_into_int",
@@ -323,7 +323,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "error: local declaration type mismatch\n --> num_into_int.fk:7:5\n  |\n7 |     pilot sorties: int = 2.5\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^ sorties expects int but got num; FREAK never drops a fraction silently; convert explicitly with .to_int(), which traps if the value does not fit\n\nerror: assignment type mismatch\n --> num_into_int.fk:9:5\n  |\n9 |     fuel = 7.9\n  |     ^^^^^^^^^^ cannot assign num into int; FREAK never drops a fraction silently; convert explicitly with .to_int(), which traps if the value does not fit\n\nerror: call argument type mismatch\n  --> num_into_int.fk:10:36\n   |\n10 |     give back sorties * 10 + fuel + whole(3.99)\n   |                                    ^^^^^^^^^^^^ whole argument 1 expects int but got num; FREAK never drops a fraction silently; convert explicitly with .to_int(), which traps if the value does not fit",
-      "elapsed_ms": 111
+      "elapsed_ms": 127
     },
     "num_to_int": {
       "name": "num_to_int",
@@ -334,7 +334,7 @@
       "errors": [],
       "exit_code": 7,
       "stdout": "whole part: 7",
-      "elapsed_ms": 1401
+      "elapsed_ms": 1858
     },
     "numeric_types": {
       "name": "numeric_types",
@@ -345,7 +345,7 @@
       "errors": [],
       "exit_code": 3,
       "stdout": "",
-      "elapsed_ms": 1321
+      "elapsed_ms": 1850
     },
     "operator_add": {
       "name": "operator_add",
@@ -356,7 +356,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "11, 22",
-      "elapsed_ms": 1599
+      "elapsed_ms": 2228
     },
     "overflow_wraps": {
       "name": "overflow_wraps",
@@ -367,7 +367,7 @@
       "errors": [],
       "exit_code": 1,
       "stdout": "",
-      "elapsed_ms": 1601
+      "elapsed_ms": 2252
     },
     "pilot_mut": {
       "name": "pilot_mut",
@@ -378,7 +378,7 @@
       "errors": [],
       "exit_code": 75,
       "stdout": "",
-      "elapsed_ms": 1657
+      "elapsed_ms": 2739
     },
     "pipe": {
       "name": "pipe",
@@ -389,7 +389,7 @@
       "errors": [],
       "exit_code": 11,
       "stdout": "",
-      "elapsed_ms": 1540
+      "elapsed_ms": 2266
     },
     "reassign": {
       "name": "reassign",
@@ -400,7 +400,7 @@
       "errors": [],
       "exit_code": 80,
       "stdout": "",
-      "elapsed_ms": 1580
+      "elapsed_ms": 2575
     },
     "recursion": {
       "name": "recursion",
@@ -411,7 +411,7 @@
       "errors": [],
       "exit_code": 55,
       "stdout": "",
-      "elapsed_ms": 1449
+      "elapsed_ms": 2603
     },
     "say_value": {
       "name": "say_value",
@@ -422,7 +422,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "12",
-      "elapsed_ms": 1512
+      "elapsed_ms": 2404
     },
     "semicolon": {
       "name": "semicolon",
@@ -433,7 +433,7 @@
       "errors": [],
       "exit_code": 50,
       "stdout": "",
-      "elapsed_ms": 1564
+      "elapsed_ms": 2237
     },
     "shadow_inner": {
       "name": "shadow_inner",
@@ -444,7 +444,7 @@
       "errors": [],
       "exit_code": 50,
       "stdout": "",
-      "elapsed_ms": 1339
+      "elapsed_ms": 1966
     },
     "shape_moved": {
       "name": "shape_moved",
@@ -454,7 +454,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "error: Meiya remembers the field you already moved\n --> shape_moved.fk:9:5\n  |\n9 |     say lead.fuel\n  |     ^^^^^^^^^^^^^ lead was moved at statement 1, so statement 2 cannot use lead.fuel yet",
-      "elapsed_ms": 120
+      "elapsed_ms": 177
     },
     "shapes": {
       "name": "shapes",
@@ -465,7 +465,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "Valkyrie-1: fuel 55, FE-108 at 10",
-      "elapsed_ms": 1349
+      "elapsed_ms": 2086
     },
     "structure_launch": {
       "name": "structure_launch",
@@ -476,7 +476,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "true",
-      "elapsed_ms": 1312
+      "elapsed_ms": 1839
     },
     "task_void": {
       "name": "task_void",
@@ -487,7 +487,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "Valkyrie-1, cleared for launch.",
-      "elapsed_ms": 1566
+      "elapsed_ms": 2155
     },
     "task_without_type": {
       "name": "task_without_type",
@@ -498,7 +498,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "Valkyrie-1, cleared for launch.",
-      "elapsed_ms": 1586
+      "elapsed_ms": 2139
     },
     "toplevel_fixed": {
       "name": "toplevel_fixed",
@@ -509,7 +509,7 @@
       "errors": [],
       "exit_code": 3,
       "stdout": "",
-      "elapsed_ms": 1317
+      "elapsed_ms": 2239
     },
     "toplevel_pilot": {
       "name": "toplevel_pilot",
@@ -519,7 +519,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "error: root pilot needs bootstrap mode\n --> toplevel_pilot.fk:1:1\n  |\n1 | pilot launches = 0\n  | ^^^^^^^^^^^^^^^^^^ strict root scope allows declarations and fixed pilot constants only (bible 17.4); use fixed pilot, or build this file with bootstrap mode\n\nnote: V4 builds use the strict root scope (bible 17.4): only declarations and fixed pilot constants sit at top level.\n      A V3-style script runs root statements; move them into task main(), or pass --bootstrap-root to run them in source order.",
-      "elapsed_ms": 79
+      "elapsed_ms": 187
     },
     "toplevel_statement": {
       "name": "toplevel_statement",
@@ -529,7 +529,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "error: unexpected token at top level\n --> toplevel_statement.fk:2:1\n  |\n2 | say \"Hello, FREAK!\"\n  | ^^^^^^^^^^^^^^^^^^^ say\n\nnote: V4 builds use the strict root scope (bible 17.4): only declarations and fixed pilot constants sit at top level.\n      A V3-style script runs root statements; move them into task main(), or pass --bootstrap-root to run them in source order.",
-      "elapsed_ms": 110
+      "elapsed_ms": 176
     },
     "training_arc_cap": {
       "name": "training_arc_cap",
@@ -540,7 +540,7 @@
       "errors": [],
       "exit_code": 3,
       "stdout": "",
-      "elapsed_ms": 1560
+      "elapsed_ms": 2127
     },
     "truth_literal_case": {
       "name": "truth_literal_case",
@@ -551,7 +551,7 @@
       "errors": [],
       "exit_code": 7,
       "stdout": "",
-      "elapsed_ms": 1589
+      "elapsed_ms": 1996
     },
     "unknown_name": {
       "name": "unknown_name",
@@ -571,7 +571,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "error: unreachable when arm\n --> when_default_first.fk:6:9\n  |\n6 |         5 -> code += 4\n  |         ^^^^^^^^^^^^^^ an earlier arm already matches every remaining value\n\nerror: mir cfg unreachable live block\n --> when_default_first.fk:1:1\n  |\n1 | task main() -> int {\n  | ^^^^^^^^^^^^^^^^^^^^ main block 3 has no predecessors but still carries live statements or control flow",
-      "elapsed_ms": 120
+      "elapsed_ms": 143
     },
     "when_int": {
       "name": "when_int",
@@ -582,7 +582,7 @@
       "errors": [],
       "exit_code": 119,
       "stdout": "",
-      "elapsed_ms": 1588
+      "elapsed_ms": 2119
     },
     "with_growth": {
       "name": "with_growth",
@@ -593,7 +593,7 @@
       "errors": [],
       "exit_code": 100,
       "stdout": "",
-      "elapsed_ms": 1516
+      "elapsed_ms": 2147
     },
     "with_growth_stalled": {
       "name": "with_growth_stalled",
@@ -603,7 +603,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "error: training arc with growth must mutate condition subject\n --> with_growth_stalled.fk:4:5\n  |\n4 |     training arc until power >= 100 max 8 sessions with growth {\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Yuuko found no progress for power",
-      "elapsed_ms": 101
+      "elapsed_ms": 152
     },
     "word_argument_lent": {
       "name": "word_argument_lent",
@@ -614,7 +614,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "cat\ncat",
-      "elapsed_ms": 1618
+      "elapsed_ms": 2115
     },
     "word_parse_int": {
       "name": "word_parse_int",
@@ -624,7 +624,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "error: receiver has no matching method\n --> word_parse_int.fk:2:20\n  |\n2 |     pilot sorties = \"12\".parse_int()\n  |                    ^^^^^^^^^^^^^^^^^ word offers no method parse_int",
-      "elapsed_ms": 120
+      "elapsed_ms": 161
     },
     "word_pilot": {
       "name": "word_pilot",
@@ -635,7 +635,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "Valkyrie-1, guess a number between 1 and 100.",
-      "elapsed_ms": 1499
+      "elapsed_ms": 2043
     },
     "word_trim": {
       "name": "word_trim",
@@ -646,7 +646,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "VALKYRIE-1\nfuel\nammo",
-      "elapsed_ms": 1544
+      "elapsed_ms": 1718
     },
     "words": {
       "name": "words",
@@ -657,7 +657,7 @@
       "errors": [],
       "exit_code": 0,
       "stdout": "4\ntrue\ntrue\nalk\ntakeoff, climb\ntrue",
-      "elapsed_ms": 1610
+      "elapsed_ms": 1640
     },
     "wrong_arg_count": {
       "name": "wrong_arg_count",
@@ -667,7 +667,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "error: call arity mismatch\n --> wrong_arg_count.fk:6:14\n  |\n6 |     give back add(20)\n  |              ^^^^^^^^ add expects 2 arguments but got 1",
-      "elapsed_ms": 100
+      "elapsed_ms": 135
     },
     "wrong_arg_type": {
       "name": "wrong_arg_type",
@@ -677,7 +677,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "error: call argument type mismatch\n --> wrong_arg_type.fk:6:14\n  |\n6 |     give back add(20, true)\n  |              ^^^^^^^^^^^^^^ add argument 2 expects int but got bool",
-      "elapsed_ms": 109
+      "elapsed_ms": 136
     },
     "wrong_type": {
       "name": "wrong_type",
@@ -687,7 +687,7 @@
       "passed": true,
       "errors": [],
       "diagnostic": "error: local declaration type mismatch\n --> wrong_type.fk:2:5\n  |\n2 |     pilot sorties: int = true\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^ sorties expects int but got bool",
-      "elapsed_ms": 121
+      "elapsed_ms": 141
     }
   }
 }

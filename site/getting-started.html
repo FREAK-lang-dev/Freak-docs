@@ -116,7 +116,7 @@ mkdir -p &quot;$work/freak-home/bin&quot;
 clang -o &quot;$work/freak-home/bin/freak&quot; &quot;$work/freakc_cli.fk.c&quot; \
   freakc/runtime/freak_runtime.c -I freakc/runtime -O2 -w -lws2_32
 cp &quot;$work/freak-home/bin/freak&quot; &quot;$work/freak-home/bin/hangar&quot;</code></pre></div>
-<p><code>hangar</code> is the same binary under another name: it acts as the package manager when it is started as <code>hangar</code>. On Windows both names end in <code>.exe</code>.</p>
+<p><code>hangar</code> is the same binary under another name: it acts as the package manager when it is started as <code>hangar</code>. On Windows, Clang writes <code>freak.exe</code>; copy that file to <code>hangar.exe</code>.</p>
 <p>A CLI built this way hands textual LLVM IR to Clang. Releases also link LLVM itself for the in-process backend, which <code>tools/irbuilder_cli.py</code> does.</p>
 <h2 id="install-the-payload">Install the payload<a class="anchor" href="#install-the-payload" aria-label="Link to this section">#</a></h2>
 <p>The compiler is not self-sufficient: it needs the C runtime and the standard library beside it. The canonical inventory is <code>packaging/distribution-files.manifest</code>, a list of <code>source|destination</code> pairs.</p>
@@ -134,7 +134,8 @@ done &lt; packaging/distribution-files.manifest</code></pre></div>
 <p>Both <code>runtime/freak_abi</code> and <code>std/freak_abi</code> must contain the marker the compiler expects (<code>freak-v3-abi-1</code>), or every build stops with an ABI mismatch.</p>
 <p>Point <code>FREAK_HOME</code> at that directory, or leave it unset and let the CLI find the payload next to the executable:</p>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>export FREAK_HOME=&quot;$work/freak-home&quot;
-&quot;$FREAK_HOME/bin/freak&quot; --version</code></pre></div>
+export PATH=&quot;$FREAK_HOME/bin:$PATH&quot;
+freak --version</code></pre></div>
 <p>A build from source says <code>-dev</code> after the next version number. Only release builds print the bare version.</p>
 <h2 id="your-first-program">Your first program<a class="anchor" href="#your-first-program" aria-label="Link to this section">#</a></h2>
 <figure class="example">

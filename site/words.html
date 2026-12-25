@@ -169,10 +169,10 @@ F</code></pre>
     <span class="ex-name">examples/interpolation.fk</span>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- `{path}` inside a double-quoted word interpolates a binding.</span>
-<span class="c-com">-- A path is an identifier plus zero or more `.field` hops, and must</span>
-<span class="c-com">-- resolve to word, int, num or bool. Anything else in braces is an</span>
-<span class="c-com">-- error; write \{ and \} to print a brace.</span>
+  <pre class="code"><code><span class="c-com">-- `{...}` inside a double-quoted word interpolates a value.</span>
+<span class="c-com">-- A path is an identifier plus zero or more `.field` hops. Since 0.16.1</span>
+<span class="c-com">-- the braces also take expressions and calls. The value must resolve to</span>
+<span class="c-com">-- word, int, num or bool; write \{ and \} to print a brace.</span>
 <span class="c-com">-- (`Aviator`, not `Pilot`: V3 keywords are case-insensitive, so `Pilot`</span>
 <span class="c-com">-- is the `pilot` keyword and cannot name a shape.)</span>
 <span class="c-kw">shape</span> <span class="c-type">Aviator</span> {
@@ -234,8 +234,9 @@ veteran: true</code></pre>
   </div>
 </figure>
 <p>The rules are exact:</p>
-<ul><li>A <strong>path</strong> is an identifier followed by zero or more <code>.field</code> hops: <code>name</code>, <code>p.score</code>, <code>self.engine.thrust</code>.</li><li>Since 0.16.1 the braces also take an expression: <code>{1 + 2}</code>, <code>{f()}</code>, <code>{p.sum()}</code>, <code>{xs[0]}</code>, <code>{n &gt; 3}</code>.</li><li>The value must be a <code>word</code>, <code>int</code>, <code>num</code> or <code>bool</code>. Any other type is a type error.</li><li>Every segment must be a valid identifier — so it cannot be a keyword, in any casing.</li><li>A <code>{</code> with no closing <code>}</code> is a compile error: <em>&quot;unterminated interpolation expression&quot;</em>.</li><li>To print a brace, escape it: <code>&quot;\{1 + 2\}&quot;</code> prints <code>{1 + 2}</code>. A <code>}</code> on its own, and an empty <code>{}</code>, are printed as they are.</li><li>Unknown bindings are a compile error: <em>&quot;unknown interpolation binding &#x27;x&#x27;&quot;</em>.</li></ul>
-<div class="callout note"><div class="callout-title">Note</div><p>0.16.0 and older accept paths only, and report <em>&quot;unsupported interpolation expression&quot;</em> for the rest. Code that must build there computes into a binding first: ``<code>fk pilot total: int = p.sum() say &quot;sum={total}&quot; </code>``</p></div>
+<ul><li>A <strong>path</strong> is an identifier followed by zero or more <code>.field</code> hops: <code>name</code>, <code>p.score</code>, <code>self.engine.thrust</code>.</li><li>Since 0.16.1 the braces also take an expression: <code>{1 + 2}</code>, <code>{f()}</code>, <code>{p.sum()}</code>, <code>{xs[0]}</code>, <code>{n &gt; 3}</code>. After trimming, the body must start with a letter, a digit, <code>(</code>, <code>+</code>, <code>-</code>, <code>!</code> or <code>~</code>. <code>{&quot;abc&quot;.length()}</code> prints those braces; <code>{(&quot;abc&quot;).length()}</code> interpolates.</li><li>The value must be a <code>word</code>, <code>int</code>, <code>num</code> or <code>bool</code>. Any other type is a type error.</li><li>Every segment must be a valid identifier — so it cannot be a keyword, in any casing.</li><li>A <code>{</code> with no closing <code>}</code> is a compile error: <em>&quot;unterminated interpolation expression&quot;</em>.</li><li>To print a brace, escape it: <code>&quot;\{1 + 2\}&quot;</code> prints <code>{1 + 2}</code>. A <code>}</code> on its own, and an empty <code>{}</code>, are printed as they are.</li><li>Unknown bindings are a compile error: <em>&quot;unknown interpolation binding &#x27;x&#x27;&quot;</em>.</li></ul>
+<div class="callout note"><div class="callout-title">Note</div><p>0.16.0 and older accept paths only, and report <em>&quot;unsupported interpolation expression&quot;</em> for the rest. Code that must build there computes into a binding first:</p><pre class="code"><code><span class="c-kw">pilot</span> total<span class="c-op">:</span> <span class="c-type">int</span> <span class="c-op">=</span> p.<span class="c-fn">sum</span>()
+<span class="c-kw">say</span> <span class="c-str">&quot;sum=<span class="c-interp">{total}</span>&quot;</span></code></pre></div>
 <p>Dotted shape interpolation, including <code>{self.field}</code> inside a method, is verified working on the LLVM backend. It is <strong>not</strong> a claimed executable path on the C backend.</p>
 <h2 id="printing-without-a-newline">Printing without a newline<a class="anchor" href="#printing-without-a-newline" aria-label="Link to this section">#</a></h2>
 <p><code>say</code> always appends a newline. To put several pieces on one line, build the word first and say it once — or use carriage-return and cursor-movement escapes to redraw. All three techniques are in <a href="console.html#printing-on-the-same-line">Printing on the same line</a>.</p>

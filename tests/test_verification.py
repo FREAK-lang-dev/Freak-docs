@@ -613,6 +613,23 @@ class BookEvidenceTests(unittest.TestCase):
             self.assertIn(f'<div class="callout-title">{title}</div>', html_text)
         self.assertIn('class="callout planned"', html_text)
 
+    def test_callout_fenced_code_keeps_separate_lines(self):
+        html_text = self.render(
+            '> [!note]\n'
+            '> Compute into a binding first:\n'
+            '>\n'
+            '> ```fk\n'
+            '> pilot total: int = p.sum()\n'
+            '> say "sum={total}"\n'
+            '> ```\n'
+        )
+        self.assertIn('<div class="callout note">', html_text)
+        self.assertIn('<pre class="code"><code>', html_text)
+        self.assertIn('<span class="c-kw">pilot</span> total', html_text)
+        self.assertIn('<span class="c-kw">say</span>', html_text)
+        self.assertNotIn('``<code>', html_text)
+        self.assertIn('p.<span class="c-fn">sum</span>()\n', html_text)
+
     def test_v4_diagnostic_lines_exclude_build_noise(self):
         import verify_v4
         output = ('v4-build-stage=parse diagnostics=1\nV4 compilation failed:\n'
@@ -651,6 +668,21 @@ class BookEvidenceTests(unittest.TestCase):
         reviewed = 'unknown name: altitude|nothing called altitude is in scope here'
         self.assertEqual(verify_v4.missing_fragments(reviewed, text), [])
         self.assertEqual(verify_v4.missing_fragments('unknown name: altitude|other', text), ['other'])
+
+    def test_v4_rejection_fragments_ignore_echoed_source(self):
+        diagnostic = (
+            'error: unexpected token at top level\n'
+            ' --> toplevel_statement.fk:2:1\n'
+            '  |\n'
+            '2 | say "Hello, FREAK!"\n'
+            '  | ^^^^^^^^^^^^^^^^^^^\n'
+        )
+        self.assertEqual(evidence.missing_fragments('unexpected token at top level|say', diagnostic),
+                         ['say'])
+        explained = diagnostic + 'say\n'
+        self.assertEqual(evidence.missing_fragments('unexpected token at top level|say', explained), [])
+        coded = '2|0@0:16|unexpected token at top level|say'
+        self.assertEqual(evidence.missing_fragments('unexpected token at top level|say', coded), [])
 
     def test_v4_rejection_must_not_leave_an_executable(self):
         import verify_v4

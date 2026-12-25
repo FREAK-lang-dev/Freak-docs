@@ -166,10 +166,27 @@ def diagnostic_expectations(root: Path) -> dict:
     return data
 
 
+# Readable V4 diagnostics quote the source as `  2 | say "Hello"`. Those
+# excerpt lines are not the compiler's explanation, so a reviewed fragment
+# must appear in the message, caret detail, or notes.
+_V4_SOURCE_EXCERPT = re.compile(r'^\s*\d+\s+\|')
+
+
+def compiler_explanation(diagnostic: str) -> str:
+    """Drop echoed source lines from a readable V4 diagnostic.
+
+    Coded `severity|span|message|detail` records stay intact: they have no
+    spaces around the first `|`.
+    """
+    return '\n'.join(line for line in diagnostic.splitlines()
+                     if not _V4_SOURCE_EXCERPT.match(line))
+
+
 def missing_fragments(reviewed: str, diagnostic: str) -> list[str]:
     """`rejected_with` holds `|`-separated fragments; V4's readable and
-    record formats must both show each one."""
-    return [part for part in reviewed.split('|') if part not in diagnostic]
+    record formats must both show each one in the compiler explanation."""
+    text = compiler_explanation(diagnostic)
+    return [part for part in reviewed.split('|') if part not in text]
 
 
 def v4_expectations(root: Path) -> dict:

@@ -17,13 +17,13 @@ token         = number | word-literal | identifier | keyword
               | bool-literal | punctuation
 
 number        = digit { digit | "." }
-              | "0x" hex-digit { hex-digit | "_" }      -- since 0.16.1
-              | "0b" ( "0" | "1" ) { "0" | "1" | "_" }  -- since 0.16.1
+              | ("0x" | "0X") hex-digit { hex-digit | "_" }  -- since 0.16.1
+              | ("0b" | "0B") ( "0" | "1" ) { "0" | "1" | "_" }  -- since 0.16.1
                 -- more than one "." is a lex error
                 -- a "." followed by another "." ends the number, so 1..4
                 -- is  number ".." number
                 -- no sign, no exponent, no suffix
-                -- "_" separators only in 0x and 0b literals, 64 bits at most
+                -- "_" separators only in 0x/0X and 0b/0B literals, 64 bits at most
 
 word-literal  = '"' { char | escape } '"'
 escape        = "\\n" | "\\r" | "\\t" | "\\\"" | "\\\\" | "\\{" | "\\}"
@@ -248,9 +248,12 @@ Interpolation is resolved by the parser after lexing, over the literal's text.
 interpolation = "{" expression "}"      -- since 0.16.1; before that, a path only
 ```
 
-The body is parsed as an ordinary expression. A `{` with an expression after it
-and no closing `}` is an error. `\{` and `\}` are literal braces, and an empty
-`{}` prints as it is.
+The body is parsed as an ordinary expression when, after trimming, it starts
+with a letter, a digit, `(`, `+`, `-`, `!` or `~`. A body that starts with a
+quoted word, such as `{"abc".length()}`, is printed as literal braces;
+`{("abc").length()}` interpolates. A `{` with an expression after it and no
+closing `}` is an error. `\{` and `\}` are literal braces, and an empty `{}`
+prints as it is.
 
 The expression must have type `word`, `int`, `num` or `bool`.
 

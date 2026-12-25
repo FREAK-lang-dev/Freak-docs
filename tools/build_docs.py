@@ -240,6 +240,57 @@ def split_row(row: str) -> list[str]:
     return [c.replace(guard, "|").strip() for c in cells]
 
 
+def unquote_line(line: str) -> str:
+    """Drop a blockquote marker and the space that usually follows it."""
+    text = line.strip()
+    if text.startswith(">"):
+        text = text[1:]
+        if text.startswith(" "):
+            text = text[1:]
+        else:
+            text = text.lstrip()
+    return text.rstrip()
+
+
+def render_callout_body(quoted: list[str]) -> tuple[str, list[str]]:
+    """Render a callout as paragraphs, keeping fenced blocks as code."""
+    parts: list[str] = []
+    search: list[str] = []
+    para: list[str] = []
+    i = 0
+    n = len(quoted)
+
+    def flush() -> None:
+        nonlocal para
+        text = " ".join(x for x in para if x)
+        para = []
+        if text:
+            search.append(text)
+            parts.append(f"<p>{inline(text)}</p>")
+
+    while i < n:
+        stripped = quoted[i].strip()
+        if stripped.startswith("```"):
+            flush()
+            lang = stripped[3:].strip() or "text"
+            i += 1
+            block = []
+            while i < n and not quoted[i].strip().startswith("```"):
+                block.append(quoted[i])
+                i += 1
+            if i < n:
+                i += 1
+            code = "\n".join(block)
+            search.append(code)
+            rendered = highlight_fk(code) if lang == "fk" else html.escape(code)
+            parts.append(f'<pre class="code"><code>{rendered}</code></pre>')
+            continue
+        para.append(stripped)
+        i += 1
+    flush()
+    return "".join(parts), search
+
+
 def inline(text: str) -> str:
     """`code`, **bold**, *italic*, [label](href) -- escaping everything else."""
     text = text.replace("\\|", "|")
@@ -584,16 +635,18 @@ def render_blocks(lines: list[str], data: dict, headings: list, search_rows: lis
         m = re.match(r">\s*\[!(\w+)\]\s*(.*)", stripped)
         if m and m.group(1).lower() in CALLOUT_KINDS:
             kind, callout_title = CALLOUT_KINDS[m.group(1).lower()]
-            body = [m.group(2)]
+            quoted = []
+            if m.group(2).strip():
+                quoted.append(m.group(2).strip())
             i += 1
             while i < n and lines[i].strip().startswith(">"):
-                body.append(lines[i].strip().lstrip(">").strip())
+                quoted.append(unquote_line(lines[i]))
                 i += 1
-            text = " ".join(x for x in body if x)
-            buffer_text.append(text)
+            inner, search_bits = render_callout_body(quoted)
+            buffer_text.extend(search_bits)
             out.append(f'<div class="callout {kind}">'
                        f'<div class="callout-title">{callout_title}</div>'
-                       f"<p>{inline(text)}</p></div>")
+                       f"{inner}</div>")
             continue
 
         # Page lede: a "> ..." line that is not a callout. Markdown calls it a

@@ -153,7 +153,9 @@ The rules are exact:
 - A **path** is an identifier followed by zero or more `.field` hops:
   `name`, `p.score`, `self.engine.thrust`.
 - Since 0.16.1 the braces also take an expression: `{1 + 2}`, `{f()}`,
-  `{p.sum()}`, `{xs[0]}`, `{n > 3}`.
+  `{p.sum()}`, `{xs[0]}`, `{n > 3}`. After trimming, the body must start with
+  a letter, a digit, `(`, `+`, `-`, `!` or `~`. `{"abc".length()}` prints
+  those braces; `{("abc").length()}` interpolates.
 - The value must be a `word`, `int`, `num` or `bool`. Any other type is a type
   error.
 - Every segment must be a valid identifier — so it cannot be a keyword, in any
