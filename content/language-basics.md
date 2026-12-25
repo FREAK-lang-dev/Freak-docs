@@ -24,7 +24,8 @@ Three forms exist:
 > *"grounded pilot ..."*). Plain pilots can always be reassigned, with or
 > without `mut`, and with or without `--strict-borrow`.
 
-Assignment operators: `=`, `+=`, `-=`, `*=`, `/=`, `%=`.
+Assignment operators: `=`, `+=`, `-=`, `*=`, `/=`, `%=`, and since 0.16.1 `&=`,
+`|=`, `^=`, `<<=`, `>>=`.
 
 ## Type inference
 
@@ -88,6 +89,8 @@ A literal with a `.` is `num`; otherwise `int`.
 ```fk
 pilot i = 42        -- int
 pilot f = 42.0      -- num
+pilot h = 0xFF_FF   -- int, hexadecimal, since 0.16.1
+pilot b = 0b1010    -- int, binary, since 0.16.1
 ```
 
 There is **no negative literal**. `-5` parses as unary minus applied to `5`,
@@ -143,7 +146,7 @@ keyword, though: `Pilot x = 1` is a syntax error, not a declaration.
 Naming a shape `Pilot` produces:
 
 ```text
-error: expected an identifier for shape name, found 'Pilot'
+error: 'Pilot' is a FREAK keyword, so it can't be used as a shape name
 ```
 
 ### The full reserved list

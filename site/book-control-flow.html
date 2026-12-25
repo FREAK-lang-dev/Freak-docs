@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -807,7 +807,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/loops.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Three of V3&#x27;s loops, with break and continue, on V4.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -835,7 +835,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/when_int.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">order_code</span>(code<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> answer <span class="c-op">=</span> <span class="c-num">0</span>
@@ -858,7 +858,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/if_needs_bool.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> <span class="c-num">40</span>
@@ -867,14 +867,18 @@ FizzBuzz</code></pre>
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@45:68|if condition must be bool|got int</code></pre>
+    <pre class="stdout err"><code>error: if condition must be bool
+ --&gt; if_needs_bool.fk:3:5
+  |
+3 |     if fuel { give back 1 }
+  |     ^^^^^^^^^^^^^^^^^^^^^^^ got int</code></pre>
   </div>
 </figure>
 <p>A chain in which every branch gives back builds, like <code>status</code> in this chapter&#x27;s first listing:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/else_if_give_back.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Every branch gives back, so nothing follows the chain.</span>
 <span class="c-kw">task</span> <span class="c-fn">sign</span>(n<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -898,7 +902,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/else_if_trailing.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- The same decision, with the last case after the chain.</span>
 <span class="c-kw">task</span> <span class="c-fn">sign</span>(n<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -921,7 +925,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/for_each.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> total <span class="c-op">=</span> <span class="c-num">0</span>
@@ -938,7 +942,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/training_arc_cap.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- The condition here needs eleven passes; the cap allows three.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -957,7 +961,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/when_default_first.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> code <span class="c-op">=</span> <span class="c-num">0</span>
@@ -970,8 +974,17 @@ FizzBuzz</code></pre>
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@106:120|unreachable when arm|an earlier arm already matches every remaining value
-2|0@0:147|mir cfg unreachable live block|main block 3 has no predecessors but still carries live statements or control flow</code></pre>
+    <pre class="stdout err"><code>error: unreachable when arm
+ --&gt; when_default_first.fk:6:9
+  |
+6 |         5 -&gt; code += 4
+  |         ^^^^^^^^^^^^^^ an earlier arm already matches every remaining value
+
+error: mir cfg unreachable live block
+ --&gt; when_default_first.fk:1:1
+  |
+1 | task main() -&gt; int {
+  | ^^^^^^^^^^^^^^^^^^^^ main block 3 has no predecessors but still carries live statements or control flow</code></pre>
   </div>
 </figure>
 <p>The first line is the useful one. The second is the compiler tripping over the same arm again.</p>
@@ -979,7 +992,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/with_growth.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- `with growth`: the body must change the pilot the condition tests.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -997,7 +1010,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/with_growth_stalled.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> power <span class="c-op">=</span> <span class="c-num">0</span>
@@ -1009,7 +1022,11 @@ FizzBuzz</code></pre>
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@67:155|training arc with growth must mutate condition subject|Yuuko found no progress for power</code></pre>
+    <pre class="stdout err"><code>error: training arc with growth must mutate condition subject
+ --&gt; with_growth_stalled.fk:4:5
+  |
+4 |     training arc until power &gt;= 100 max 8 sessions with growth {
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Yuuko found no progress for power</code></pre>
   </div>
 </figure>
 <p>The name in that message, Yuuko, is one of the voices the specification gives to the compiler&#x27;s diagnostics. Part VII covers them.</p>
@@ -1023,10 +1040,10 @@ FizzBuzz</code></pre>
 <p>That completes the core of the language. With pilots, tasks and control flow you can write any computation. What you cannot do yet is hold more than one value at a time, or describe data of your own. Part II begins with the type you have used most and understood least: the word.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#if"><code>if</code></a></li><li><a href="#when"><code>when</code></a></li><li><a href="#repeat-times"><code>repeat ... times</code></a></li><li><a href="#repeat-until"><code>repeat until</code></a></li><li><a href="#training-arc"><code>training arc</code></a></li><li><a href="#for-each"><code>for each</code></a></li><li><a href="#counting-loops">Counting loops</a></li><li><a href="#while"><code>while</code></a></li><li><a href="#break-and-continue"><code>break</code> and <code>continue</code></a></li><li><a href="#putting-it-together">Putting it together</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>

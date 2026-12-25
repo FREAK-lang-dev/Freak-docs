@@ -1,6 +1,6 @@
 # Words & interpolation
 
-> `word` is the string type. Its methods are compiler builtins, and `{path}` interpolation has precise rules.
+> `word` is the string type. Its methods are compiler builtins, and `{...}` interpolation has precise rules.
 
 ## Literals and escapes
 
@@ -141,30 +141,35 @@ say s.char_at(1)   -- b, identical
 
 ## Interpolation
 
-`{path}` inside a double-quoted word substitutes a binding's value.
+`{...}` inside a double-quoted word substitutes a value: a binding, a field, or
+since 0.16.1 any expression.
 
 {{example:interpolation}}
+
+{{example:book_interpolation_expression}}
 
 The rules are exact:
 
 - A **path** is an identifier followed by zero or more `.field` hops:
   `name`, `p.score`, `self.engine.thrust`.
-- The path must resolve to `word`, `int`, `num` or `bool`. Any other type is a
-  type error.
+- Since 0.16.1 the braces also take an expression: `{1 + 2}`, `{f()}`,
+  `{p.sum()}`, `{xs[0]}`, `{n > 3}`. After trimming, the body must start with
+  a letter, a digit, `(`, `+`, `-`, `!` or `~`. `{"abc".length()}` prints
+  those braces; `{("abc").length()}` interpolates.
+- The value must be a `word`, `int`, `num` or `bool`. Any other type is a type
+  error.
 - Every segment must be a valid identifier — so it cannot be a keyword, in any
   casing.
-- A `{...}` whose body is an expression rather than a path is a compile error:
-  *"unsupported interpolation expression"*. That covers `{1 + 2}`, `{f()}`,
-  `{p.sum()}` and `{ n }` with spaces inside the braces.
 - A `{` with no closing `}` is a compile error: *"unterminated interpolation
   expression"*.
 - To print a brace, escape it: `"\{1 + 2\}"` prints `{1 + 2}`. A `}` on its
   own, and an empty `{}`, are printed as they are.
 - Unknown bindings are a compile error: *"unknown interpolation binding 'x'"*.
 
-> [!warn]
-> Interpolation substitutes **paths only** — never calls, never expressions.
-> Compute into a binding first:
+> [!note]
+> 0.16.0 and older accept paths only, and report *"unsupported interpolation
+> expression"* for the rest. Code that must build there computes into a binding
+> first:
 >
 > ```fk
 > pilot total: int = p.sum()
@@ -244,8 +249,8 @@ Since 0.16.0 `string_reverse` reverses characters, not bytes, so UTF-8 text
 comes back intact.
 
 > [!note]
-> These duplicate several builtin methods. The builtins are cheaper and work
-> under `freak check`; the `std/` tasks exist because the standard library is
+> These duplicate several builtin methods. The builtins are cheaper; the
+> `std/` tasks exist because the standard library is
 > itself written in FREAK. Where the two disagree — `substring` — prefer the
 > builtin and mind the length-vs-end-index difference.
 

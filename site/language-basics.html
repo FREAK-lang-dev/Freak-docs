@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -113,7 +113,7 @@ true
 <p>Three forms exist:</p>
 <div class="tablewrap"><table><thead><tr><th>Form</th><th>Meaning</th></tr></thead><tbody><tr><td><code>pilot x = expr</code></td><td>Ordinary binding; can be reassigned</td></tr><tr><td><code>pilot mut x = expr</code></td><td>The same; <code>mut</code> is optional</td></tr><tr><td><code>fixed pilot x = expr</code></td><td>Immutable binding</td></tr><tr><td><code>grounded pilot x = expr</code></td><td>The same as <code>fixed</code></td></tr></tbody></table></div>
 <div class="callout note"><div class="callout-title">Note</div><p><code>fixed</code> and <code>grounded</code> are always enforced, for every type and for shape fields: assigning to one reports <em>&quot;fixed pilot cannot be modified&quot;</em> (or <em>&quot;grounded pilot ...&quot;</em>). Plain pilots can always be reassigned, with or without <code>mut</code>, and with or without <code>--strict-borrow</code>.</p></div>
-<p>Assignment operators: <code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>.</p>
+<p>Assignment operators: <code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>, and since 0.16.1 <code>&amp;=</code>, <code>|=</code>, <code>^=</code>, <code>&lt;&lt;=</code>, <code>&gt;&gt;=</code>.</p>
 <h2 id="type-inference">Type inference<a class="anchor" href="#type-inference" aria-label="Link to this section">#</a></h2>
 <p>The annotation can always be omitted. V3 infers from the initialiser.</p>
 <figure class="example">
@@ -167,7 +167,9 @@ false</code></pre>
 <p>A literal with a <code>.</code> is <code>num</code>; otherwise <code>int</code>.</p>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
 <div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code><span class="c-kw">pilot</span> i <span class="c-op">=</span> <span class="c-num">42</span>        <span class="c-com">-- int</span>
-<span class="c-kw">pilot</span> f <span class="c-op">=</span> <span class="c-num">42.0</span>      <span class="c-com">-- num</span></code></pre></div>
+<span class="c-kw">pilot</span> f <span class="c-op">=</span> <span class="c-num">42.0</span>      <span class="c-com">-- num</span>
+<span class="c-kw">pilot</span> h <span class="c-op">=</span> <span class="c-num">0</span>xFF_FF   <span class="c-com">-- int, hexadecimal, since 0.16.1</span>
+<span class="c-kw">pilot</span> b <span class="c-op">=</span> <span class="c-num">0</span>b1010    <span class="c-com">-- int, binary, since 0.16.1</span></code></pre></div>
 <p>There is <strong>no negative literal</strong>. <code>-5</code> parses as unary minus applied to <code>5</code>, which is fine inside an expression but not as an initialiser in every position. The idiom used throughout the compiler&#x27;s own source is a subtraction:</p>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
 <div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code><span class="c-kw">pilot</span> below_zero<span class="c-op">:</span> <span class="c-type">int</span> <span class="c-op">=</span> <span class="c-num">0</span> <span class="c-op">-</span> <span class="c-num">5</span>
@@ -221,7 +223,7 @@ positive
   </div>
 </figure>
 <p>Naming a shape <code>Pilot</code> produces:</p>
-<div class="codeblock"><pre class="code"><code>error: expected an identifier for shape name, found &#x27;Pilot&#x27;</code></pre></div>
+<div class="codeblock"><pre class="code"><code>error: &#x27;Pilot&#x27; is a FREAK keyword, so it can&#x27;t be used as a shape name</code></pre></div>
 <h3 id="the-full-reserved-list">The full reserved list<a class="anchor" href="#the-full-reserved-list" aria-label="Link to this section">#</a></h3>
 <p>Every word below is reserved <strong>in any casing</strong>:</p>
 <div class="codeblock"><pre class="code"><code>pilot   fixed    task     say      shape    impl     doctrine
@@ -276,10 +278,10 @@ Valkyries x5</code></pre>
 <span class="c-kw">pilot</span> x <span class="c-op">=</span> <span class="c-num">1</span>    <span class="c-com">-- a trailing comment</span></code></pre></div>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#bindings">Bindings</a></li><li><a href="#type-inference">Type inference</a></li><li><a href="#the-type-table">The type table</a></li><li><a href="#reserved-words-are-case-insensitive">Reserved words are case-insensitive</a></li><li><a href="#top-level-code">Top-level code</a></li><li><a href="#comments">Comments</a></li></ul></aside>

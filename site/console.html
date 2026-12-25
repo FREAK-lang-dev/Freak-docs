@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -374,7 +374,7 @@ finished</code></pre>
 <h2 id="the-clis-palette">The CLI&#x27;s palette<a class="anchor" href="#the-clis-palette" aria-label="Link to this section">#</a></h2>
 <p><code>src/cli/version.fk</code> declares its whole palette as top-level <code>pilot</code> bindings. That file is plain FREAK compiled by V3, so it is a worked example you can copy.</p>
 <div class="tablewrap"><table><thead><tr><th>Group</th><th>Constants</th></tr></thead><tbody><tr><td>Styles</td><td><code>C_RESET</code> <code>C_BOLD</code> <code>C_DIM</code> <code>C_ITALIC</code> <code>C_ULINE</code> <code>C_BLINK</code> <code>C_STRIKE</code></td></tr><tr><td>Standard</td><td><code>C_RED</code> <code>C_GREEN</code> <code>C_YELLOW</code> <code>C_BLUE</code> <code>C_MAGENTA</code> <code>C_CYAN</code> <code>C_WHITE</code></td></tr><tr><td>Bold</td><td><code>C_BRED</code> <code>C_BGREEN</code> <code>C_BYELLOW</code> <code>C_BBLUE</code> <code>C_BMAGENTA</code> <code>C_BCYAN</code> <code>C_BWHITE</code></td></tr><tr><td>Truecolour gradient</td><td><code>C_G1</code>…<code>C_G6</code> — pink → purple → blue → cyan</td></tr><tr><td>Background</td><td><code>C_BG_DARK</code> = <code>\x1b[48;2;20;20;30m</code></td></tr></tbody></table></div>
-<p>The gradient is what produces the banner from <code>freak help</code>:</p>
+<p>The gradient is what colours the logo that plain <code>freak</code> prints:</p>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
 <div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code><span class="c-kw">pilot</span> <span class="c-type">C_G1</span> <span class="c-op">=</span> <span class="c-str">&quot;\x1b[38;2;255;100;200m&quot;</span>
 <span class="c-kw">pilot</span> <span class="c-type">C_G2</span> <span class="c-op">=</span> <span class="c-str">&quot;\x1b[38;2;220;80;220m&quot;</span>
@@ -417,13 +417,13 @@ finished</code></pre>
 <p class="lede">100-error bail-out) and <code>main.fk</code> (the abort summary). The caret line under a</p>
 <p>diagnostic is coloured the same way.</p>
 <h2 id="support-and-practical-notes">Support and practical notes<a class="anchor" href="#support-and-practical-notes" aria-label="Link to this section">#</a></h2>
-<ul><li><strong>Always reset.</strong> An unclosed sequence leaks into the shell prompt after your program exits.</li><li><strong>Safe floor:</strong> the 8 standard colours and <code>1</code>/<code>4</code>/<code>0</code>. Universally supported.</li><li><strong>Widely safe:</strong> bright colours, backgrounds, 256-colour, truecolour, <code>2</code>, <code>3</code>, <code>7</code>, <code>9</code>.</li><li><strong>Patchy:</strong> <code>5</code>/<code>6</code> blink (often ignored), <code>8</code> conceal, <code>21</code> double underline, <code>51</code>–<code>55</code> framed/encircled/overlined, <code>58</code> underline colour.</li><li><strong>Combine parameters</strong> in one sequence rather than emitting several.</li><li>Colour goes through <code>say</code>, which writes to stdout. There is no stderr writer in V3, so diagnostics and normal output share one stream.</li></ul>
+<ul><li><strong>Always reset.</strong> An unclosed sequence leaks into the shell prompt after your program exits.</li><li><strong>Safe floor:</strong> the 8 standard colours and <code>1</code>/<code>4</code>/<code>0</code>. Universally supported.</li><li><strong>Widely safe:</strong> bright colours, backgrounds, 256-colour, truecolour, <code>2</code>, <code>3</code>, <code>7</code>, <code>9</code>.</li><li><strong>Patchy:</strong> <code>5</code>/<code>6</code> blink (often ignored), <code>8</code> conceal, <code>21</code> double underline, <code>51</code>–<code>55</code> framed/encircled/overlined, <code>58</code> underline colour.</li><li><strong>Combine parameters</strong> in one sequence rather than emitting several.</li><li>Colour goes through <code>say</code>, which writes to stdout. Since 0.16.1 <code>say_err</code> writes a line to stderr, so diagnostics can stay out of a pipe.</li></ul>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#anatomy-of-a-sequence">Anatomy of a sequence</a></li><li><a href="#sgr-attributes">SGR: attributes</a></li><li><a href="#sgr-foreground-colour">SGR: foreground colour</a></li><li><a href="#sgr-background-colour">SGR: background colour</a></li><li><a href="#sgr-extended-colour">SGR: extended colour</a></li><li><a href="#cursor-and-screen-control">Cursor and screen control</a></li><li><a href="#printing-on-the-same-line">Printing on the same line</a></li><li><a href="#ansi-is-enabled-for-you">ANSI is enabled for you</a></li><li><a href="#the-escape-itself">The escape itself</a></li><li><a href="#the-clis-palette">The CLI&#x27;s palette</a></li><li><a href="#box-drawing-and-symbols">Box drawing and symbols</a></li><li><a href="#respecting-the-users-terminal">Respecting the user&#x27;s terminal</a></li><li><a href="#the-compilers-own-diagnostics">The compiler&#x27;s own diagnostics</a></li><li><a href="#support-and-practical-notes">Support and practical notes</a></li></ul></aside>

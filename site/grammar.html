@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -82,10 +82,13 @@ token         = number | word-literal | identifier | keyword
               | bool-literal | punctuation
 
 number        = digit { digit | &quot;.&quot; }
+              | (&quot;0x&quot; | &quot;0X&quot;) hex-digit { hex-digit | &quot;_&quot; }  -- since 0.16.1
+              | (&quot;0b&quot; | &quot;0B&quot;) ( &quot;0&quot; | &quot;1&quot; ) { &quot;0&quot; | &quot;1&quot; | &quot;_&quot; }  -- since 0.16.1
                 -- more than one &quot;.&quot; is a lex error
                 -- a &quot;.&quot; followed by another &quot;.&quot; ends the number, so 1..4
                 -- is  number &quot;..&quot; number
                 -- no sign, no exponent, no suffix
+                -- &quot;_&quot; separators only in 0x/0X and 0b/0B literals, 64 bits at most
 
 word-literal  = &#x27;&quot;&#x27; { char | escape } &#x27;&quot;&#x27;
 escape        = &quot;\\n&quot; | &quot;\\r&quot; | &quot;\\t&quot; | &quot;\\\&quot;&quot; | &quot;\\\\&quot; | &quot;\\{&quot; | &quot;\\}&quot;
@@ -100,6 +103,8 @@ identifier    = ( letter | &quot;_&quot; ) { letter | digit | &quot;_&quot; }
 
 punctuation   = &quot;==&quot; | &quot;!=&quot; | &quot;&lt;=&quot; | &quot;&gt;=&quot; | &quot;+=&quot; | &quot;-=&quot; | &quot;*=&quot; | &quot;/=&quot;
               | &quot;%=&quot; | &quot;-&gt;&quot; | &quot;=&gt;&quot; | &quot;**&quot; | &quot;|&gt;&quot; | &quot;||&quot; | &quot;::&quot;
+              | &quot;&amp;&quot; | &quot;^&quot; | &quot;~&quot; | &quot;&lt;&lt;&quot; | &quot;&gt;&gt;&quot;
+              | &quot;&amp;=&quot; | &quot;|=&quot; | &quot;^=&quot; | &quot;&lt;&lt;=&quot; | &quot;&gt;&gt;=&quot;
               | &quot;=&quot; | &quot;+&quot; | &quot;-&quot; | &quot;*&quot; | &quot;/&quot; | &quot;%&quot; | &quot;&lt;&quot; | &quot;&gt;&quot; | &quot;!&quot;
               | &quot;:&quot; | &quot;|&quot; | &quot;@&quot; | &quot;?&quot; | &quot;{&quot; | &quot;}&quot; | &quot;(&quot; | &quot;)&quot;
               | &quot;[&quot; | &quot;]&quot; | &quot;,&quot; | &quot;.&quot; | &quot;..=&quot; | &quot;..&quot; | &quot;;&quot;</code></pre></div>
@@ -170,7 +175,8 @@ eventually-stmt = &quot;eventually&quot; block
 block         = &quot;{&quot; { statement | &quot;;&quot; } &quot;}&quot;
 
 assign-or-expr = expression [ assign-op expression ]
-assign-op      = &quot;=&quot; | &quot;+=&quot; | &quot;-=&quot; | &quot;*=&quot; | &quot;/=&quot; | &quot;%=&quot;</code></pre></div>
+assign-op      = &quot;=&quot; | &quot;+=&quot; | &quot;-=&quot; | &quot;*=&quot; | &quot;/=&quot; | &quot;%=&quot;
+               | &quot;&amp;=&quot; | &quot;|=&quot; | &quot;^=&quot; | &quot;&lt;&lt;=&quot; | &quot;&gt;&gt;=&quot;</code></pre></div>
 <p><code>with</code> and <code>step</code> are ordinary identifiers that the parser recognises only in those positions; they are not reserved.</p>
 <p>Every type position — <code>pilot-decl</code>, <code>fixed-decl</code>, shape fields, parameters, return types, one-line <code>extern</code> signatures — goes through one rule:</p>
 <div class="codeblock"><pre class="code"><code>type        = identifier
@@ -203,11 +209,15 @@ ext-params  = [ identifier &quot;:&quot; type { &quot;,&quot; identifier &quot;:
 <p>Loosest to tightest:</p>
 <div class="codeblock"><pre class="code"><code>expression  = and-expr { &quot;or&quot; and-expr }
 and-expr    = cmp-expr { &quot;and&quot; cmp-expr }
-cmp-expr    = add-expr { ( &quot;==&quot; | &quot;!=&quot; | &quot;&lt;&quot; | &quot;&gt;&quot; | &quot;&lt;=&quot; | &quot;&gt;=&quot; ) add-expr }
+cmp-expr    = bor-expr { ( &quot;==&quot; | &quot;!=&quot; | &quot;&lt;&quot; | &quot;&gt;&quot; | &quot;&lt;=&quot; | &quot;&gt;=&quot; ) bor-expr }
+bor-expr    = xor-expr { &quot;|&quot; xor-expr }
+xor-expr    = band-expr { &quot;^&quot; band-expr }
+band-expr   = shift-expr { &quot;&amp;&quot; shift-expr }
+shift-expr  = add-expr { ( &quot;&lt;&lt;&quot; | &quot;&gt;&gt;&quot; ) add-expr }
 add-expr    = mul-expr { ( &quot;+&quot; | &quot;-&quot; | &quot;NAKAMA&quot; ) mul-expr }
 mul-expr    = unary { ( &quot;*&quot; | &quot;/&quot; | &quot;%&quot; ) unary }
 
-unary       = ( &quot;not&quot; | &quot;-&quot; | &quot;PLUS ULTRA&quot; | &quot;FINAL FORM&quot; | &quot;TSUNDERE&quot; ) unary
+unary       = ( &quot;not&quot; | &quot;-&quot; | &quot;~&quot; | &quot;PLUS ULTRA&quot; | &quot;FINAL FORM&quot; | &quot;TSUNDERE&quot; ) unary
             | postfix
 
 postfix     = primary { postfix-op }
@@ -230,9 +240,9 @@ args        = [ expression { &quot;,&quot; expression } ]</code></pre></div>
 <p><code>x |&gt; f(a)</code> desugars to <code>f(x, a)</code>; the pipe target must be a bare identifier.</p>
 <h2 id="string-interpolation">String interpolation<a class="anchor" href="#string-interpolation" aria-label="Link to this section">#</a></h2>
 <p>Interpolation is resolved by the parser after lexing, over the literal&#x27;s text.</p>
-<div class="codeblock"><pre class="code"><code>interp-path = identifier { &quot;.&quot; identifier }</code></pre></div>
-<p>A <code>{...}</code> whose body matches <code>interp-path</code>, where every segment is a valid identifier and not a keyword, becomes an interpolated expression. A body that is an expression instead, such as <code>{1 + 2}</code> or <code>{f()}</code>, is an error, and so is a <code>{</code> with no closing <code>}</code>. <code>\{</code> and <code>\}</code> are literal braces.</p>
-<p>The resolved path must have type <code>word</code>, <code>int</code>, <code>num</code> or <code>bool</code>.</p>
+<div class="codeblock"><pre class="code"><code>interpolation = &quot;{&quot; expression &quot;}&quot;      -- since 0.16.1; before that, a path only</code></pre></div>
+<p>The body is parsed as an ordinary expression when, after trimming, it starts with a letter, a digit, <code>(</code>, <code>+</code>, <code>-</code>, <code>!</code> or <code>~</code>. A body that starts with a quoted word, such as <code>{&quot;abc&quot;.length()}</code>, is printed as literal braces; <code>{(&quot;abc&quot;).length()}</code> interpolates. A <code>{</code> with an expression after it and no closing <code>}</code> is an error. <code>\{</code> and <code>\}</code> are literal braces, and an empty <code>{}</code> prints as it is.</p>
+<p>The expression must have type <code>word</code>, <code>int</code>, <code>num</code> or <code>bool</code>.</p>
 <h2 id="error-recovery">Error recovery<a class="anchor" href="#error-recovery" aria-label="Link to this section">#</a></h2>
 <p>The parser reports a diagnostic, skips one token, and continues. After 100 syntax errors it stops:</p>
 <div class="codeblock"><pre class="code"><code>error: too many errors, giving up (&gt;100 syntax errors in &lt;file&gt;)</code></pre></div>
@@ -243,10 +253,10 @@ args        = [ expression { &quot;,&quot; expression } ]</code></pre></div>
 <p>The whole compiler is one flattened translation unit with globally unique symbols; the file split is a maintenance convention, not a module system.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#lexical-structure">Lexical structure</a></li><li><a href="#program">Program</a></li><li><a href="#statements">Statements</a></li><li><a href="#declarations">Declarations</a></li><li><a href="#expressions">Expressions</a></li><li><a href="#string-interpolation">String interpolation</a></li><li><a href="#error-recovery">Error recovery</a></li><li><a href="#reading-the-real-thing">Reading the real thing</a></li></ul></aside>

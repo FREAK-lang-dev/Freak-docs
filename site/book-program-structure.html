@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -560,15 +560,14 @@ Code generation skipped due to source admission errors.</code></pre>
 <h3 id="other-projects">Other projects<a class="anchor" href="#other-projects" aria-label="Link to this section">#</a></h3>
 <p>A project can also use another project, a library, as a <em>dependency</em>. The library lists what it offers under <code>[exports]</code> in its manifest, and the project that uses it names it under <code>[dependencies]</code> and imports through that name, as in <code>use greeter::{greet}</code>. The <a href="hangar.html">Hangar page</a> covers the manifest in full, and Chapter 23 will cover Hangar and packages.</p>
 <h2 id="in-v4">In V4<a class="anchor" href="#in-v4" aria-label="Link to this section">#</a></h2>
-<p>The V4 preview builds one file at a time: <code>freak v4 build SOURCE.fk</code>. It reads no <code>hangar.toml</code>, so it has no modules yet. Within the one file, every task is visible everywhere, as in V3.</p>
-<p>The specification&#x27;s <code>launch</code> marks a task as public, visible outside its module. The preview refuses it, and says why:</p>
+<p>Inside a project, <code>freak build --v4</code> reads the same <code>hangar.toml</code> and builds its modules and packages. Within one file, every task is visible everywhere, as in V3.</p>
+<p>Between files there is a difference. A module&#x27;s tasks are private in V4 unless they are marked <code>launch</code>, so a project written for V3 needs that word on every task another file imports. It is accepted in a single file too:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/structure_launch.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- V4 preview: one file at a time, and no launch yet.</span>
-<span class="c-kw">launch</span> <span class="c-kw">task</span> <span class="c-fn">low</span>(amount<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">bool</span> {
+  <pre class="code"><code><span class="c-kw">launch</span> <span class="c-kw">task</span> <span class="c-fn">low</span>(amount<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">bool</span> {
     <span class="c-kw">give back</span> amount <span class="c-op">&lt;</span> <span class="c-num">20</span>
 }
 
@@ -576,13 +575,12 @@ Code generation skipped due to source admission errors.</code></pre>
     <span class="c-kw">say</span> <span class="c-fn">low</span>(<span class="c-num">12</span>)
 }</code></pre>
   <div class="ex-out">
-    <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@54:60|launch visibility is not supported by V4 yet|remove launch; V4 builds one file, so every task is already visible inside it
-2|0@54:120|unexpected token at top level|launch</code></pre>
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>true</code></pre>
   </div>
 </figure>
 <h2 id="planned">Planned<a class="anchor" href="#planned" aria-label="Link to this section">#</a></h2>
-<div class="callout planned"><div class="callout-title">Planned</div><p>The specification makes each file a module whose declarations are private unless marked <code>launch</code>, with <code>launch(package)</code> for names shared only inside a project, glob imports with <code>use module::*</code>, and re-exports with <code>launch use</code>. V3 has projects and <code>use</code> with named imports, but everything in a module is visible to any file that imports it, and <code>launch</code> and <code>*</code> do not parse. The V4 preview builds one file and has none of these yet.</p></div>
+<div class="callout planned"><div class="callout-title">Planned</div><p>The specification makes each file a module whose declarations are private unless marked <code>launch</code>, with <code>launch(package)</code> for names shared only inside a project, glob imports with <code>use module::*</code>, and re-exports with <code>launch use</code>. V3 has projects and <code>use</code> with named imports, but everything in a module is visible to any file that imports it, and <code>launch</code> and <code>*</code> do not parse. V4 has private modules and <code>launch</code>.</p></div>
 <h2 id="summary">Summary<a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
 <p>A one-file program has one namespace, shared with the standard library&#x27;s tasks. Two tasks cannot share a name, and a task cannot take a builtin&#x27;s name, but a task of yours silently replaces a standard library task of the same name. Prefixes such as <code>roster_</code> keep a flat namespace tidy.</p>
 <p>The standard library is listed in <code>std/std.toml</code>. Most of it is linked into every build. <code>use std::math3d</code> and the other <code>use</code> lines switch on the larger modules, whole.</p>
@@ -590,10 +588,10 @@ Code generation skipped due to source admission errors.</code></pre>
 <p>Part II continues with the chapters still to be written: <a href="book.html">the book&#x27;s contents</a> lists them.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#one-file-one-namespace">One file, one namespace</a></li><li><a href="#names-with-prefixes">Names with prefixes</a></li><li><a href="#how-the-standard-library-gets-in">How the standard library gets in</a></li><li><a href="#projects">Projects</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>

@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -284,7 +284,7 @@ Hayase leads with 31
 Braces: {callsign}, {} and } print as they are.</code></pre>
   </div>
 </figure>
-<ul><li>Between the braces goes a <em>path</em>: a name, optionally followed by <code>.field</code> steps into a shape, such as <code>lead.callsign</code>. Shapes are the next chapter&#x27;s subject.</li><li>The value must be a <code>word</code>, <code>int</code>, <code>num</code> or <code>bool</code>. A shape or a list cannot be interpolated whole:</li></ul>
+<ul><li>Between the braces goes an expression: a name, a <code>.field</code> of a shape such as <code>lead.callsign</code>, a calculation like <code>{sorties + 1}</code> or a call like <code>{count()}</code>. Shapes are the next chapter&#x27;s subject.</li><li>The value must be a <code>word</code>, <code>int</code>, <code>num</code> or <code>bool</code>. A shape or a list cannot be interpolated whole:</li></ul>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_interpolation_list.fk</span>
@@ -302,7 +302,7 @@ Braces: {callsign}, {} and } print as they are.</code></pre>
   | ^</code></pre>
   </div>
 </figure>
-<ul><li>Anything else between the braces is an error, including a calculation like <code>{sorties + 1}</code>, a call like <code>{count()}</code>, and spaces such as <code>{ sorties }</code>. Chapter 3 showed the message.</li><li><code>\{</code> and <code>\}</code> print braces. An empty <code>{}</code> and a lone <code>}</code> print as they are.</li><li>The name must exist. A misspelling is caught when the program is checked:</li></ul>
+<ul><li><code>\{</code> and <code>\}</code> print braces. An empty <code>{}</code> and a lone <code>}</code> print as they are.</li><li>The name must exist. A misspelling is caught when the program is checked:</li></ul>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_interpolation_unknown.fk</span>
@@ -320,7 +320,7 @@ Braces: {callsign}, {} and } print as they are.</code></pre>
   | ^</code></pre>
   </div>
 </figure>
-<p>When you want a calculated value in the middle of a word, work it out into a pilot first and interpolate the pilot.</p>
+<p>Calculations and calls work since 0.16.1. Keep them short: once an expression needs a second look, a pilot with a good name reads better.</p>
 <h2 id="joining-words-with">Joining words with <code>+</code><a class="anchor" href="#joining-words-with" aria-label="Link to this section">#</a></h2>
 <p><code>+</code> joins two words into a new one. <code>+=</code> appends to a word pilot. The book declares such a pilot <code>mut</code>, as it does every pilot that changes.</p>
 <figure class="example">
@@ -445,14 +445,14 @@ Valkyrie
   </div>
 </figure>
 <div class="tablewrap"><table><thead><tr><th>Task</th><th>Gives back</th></tr></thead><tbody><tr><td><code>string_reverse(s)</code></td><td>the characters in reverse order; UTF-8 safe</td></tr><tr><td><code>string_char_count(s)</code></td><td>the number of characters, not bytes</td></tr><tr><td><code>string_center(s, width, pad)</code></td><td><code>s</code> padded on both sides to <code>width</code></td></tr><tr><td><code>string_pad_left(s, width, pad)</code>, <code>string_pad_right(...)</code></td><td><code>s</code> padded on one side to <code>width</code></td></tr><tr><td><code>string_strip_prefix(s, p)</code>, <code>string_strip_suffix(s, p)</code></td><td><code>s</code> without <code>p</code> at its start or end, if it was there</td></tr><tr><td><code>string_index_of(s, part)</code>, <code>string_last_index_of(s, part)</code></td><td>the byte position of the first or last <code>part</code>, or -1</td></tr><tr><td><code>string_count(s, part)</code></td><td>how many times <code>part</code> appears, overlaps included: <code>&quot;aaaa&quot;</code> holds <code>&quot;aa&quot;</code> three times</td></tr><tr><td><code>string_trim_left(s)</code>, <code>string_trim_right(s)</code></td><td><code>s</code> trimmed on one side</td></tr></tbody></table></div>
-<p>Some of these overlap with methods. Where both exist, prefer the method: it is built into the compiler and works under <code>freak check</code>. One overlap is a trap: <code>string_substring(s, start, end)</code> takes an <em>end</em> position, where the method <code>substring</code> takes a length.</p>
+<p>Some of these overlap with methods. Where both exist, prefer the method: it is built into the compiler. One overlap is a trap: <code>string_substring(s, start, end)</code> takes an <em>end</em> position, where the method <code>substring</code> takes a length.</p>
 <p>The <a href="words.html">words reference</a> lists every method and task with its exact signature.</p>
 <h2 id="in-v4">In V4<a class="anchor" href="#in-v4" aria-label="Link to this section">#</a></h2>
 <p>V4&#x27;s words are its own design, and the preview already has the core of them. One difference shows up at once: <code>length()</code> counts characters, not bytes.</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/words.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- In V4, length() counts characters, not bytes.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -480,37 +480,57 @@ takeoff, climb
 true</code></pre>
   </div>
 </figure>
-<p><code>contains</code>, <code>starts_with</code>, <code>substring</code>, <code>+=</code> and <code>==</code> work as in V3. Several methods V3 has are not in the preview yet, <code>trim</code> among them:</p>
+<p><code>contains</code>, <code>starts_with</code>, <code>substring</code>, <code>replace</code>, <code>repeated</code>, <code>+=</code> and <code>==</code> work as in V3, and so do <code>trim</code>, <code>to_upper</code>, <code>to_lower</code> and <code>split</code>:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/word_trim.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> callsign <span class="c-op">=</span> <span class="c-str">&quot;  Valkyrie-1  &quot;</span>
-    <span class="c-kw">say</span> callsign.<span class="c-fn">trim</span>()
+    <span class="c-kw">say</span> callsign.<span class="c-fn">trim</span>().<span class="c-fn">to_upper</span>()
+    <span class="c-kw">for each</span> part <span class="c-kw">in</span> <span class="c-str">&quot;fuel,ammo&quot;</span>.<span class="c-fn">split</span>(<span class="c-str">&quot;,&quot;</span>) { <span class="c-kw">say</span> part }
+    <span class="c-kw">give back</span> <span class="c-num">0</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>VALKYRIE-1
+fuel
+ammo</code></pre>
+  </div>
+</figure>
+<p><code>parse_int</code> is missing:</p>
+<figure class="example v4">
+  <figcaption>
+    <span class="ex-name">examples-v4/word_parse_int.fk</span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">pilot</span> sorties <span class="c-op">=</span> <span class="c-str">&quot;12&quot;</span>.<span class="c-fn">parse_int</span>()
     <span class="c-kw">give back</span> <span class="c-num">0</span>
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@66:82|receiver has no matching method|word offers no method trim
-2|0@63:82|say value has no supported display contract|say currently displays word, int, num, or bool; got unknown</code></pre>
+    <pre class="stdout err"><code>error: receiver has no matching method
+ --&gt; word_parse_int.fk:2:20
+  |
+2 |     pilot sorties = &quot;12&quot;.parse_int()
+  |                    ^^^^^^^^^^^^^^^^^ word offers no method parse_int</code></pre>
   </div>
 </figure>
-<p><code>to_upper</code>, <code>to_lower</code>, <code>replace</code>, <code>repeated</code>, <code>split</code>, <code>parse_int</code> and <code>char_count</code> are missing the same way. <code>&quot;42&quot;.to_int()</code> exists, and gives back a <code>maybe&lt;int&gt;</code> rather than an int, which Chapter 33 explains.</p>
+<p>V4 has <code>&quot;42&quot;.to_int()</code> instead, which gives back a <code>maybe&lt;int&gt;</code> rather than an int. Chapter 33 explains that.</p>
 <h2 id="planned">Planned<a class="anchor" href="#planned" aria-label="Link to this section">#</a></h2>
 <div class="callout planned"><div class="callout-title">Planned</div><p>The specification describes <code>slice(from, to)</code> with an end position, a <code>chars()</code> iterator over characters, and a <code>char</code> type for one character. V3 has none of these. V4 has <code>char</code> already, as Chapter 3 showed.</p></div>
-<div class="callout planned"><div class="callout-title">Planned</div><p>The specification makes <code>{...}</code> take any expression, so <code>{sorties + 1}</code> would work. 0.16.0 does not accept it; the compiler&#x27;s main branch does, for the next release.</p></div>
 <h2 id="summary">Summary<a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
 <p>A word is UTF-8 text. <code>length()</code> and indexing count bytes, which equal characters only for ASCII, and <code>string_char_count</code> counts characters. Methods never change a word; they give back new values. <code>substring</code> takes a start and a length. <code>split</code> and <code>join</code> convert between a word and a list. <code>==</code> compares contents and <code>&lt;</code> orders byte by byte, with uppercase before lowercase.</p>
-<p>Interpolation takes a name or a <code>.field</code> path of a word, int, num or bool, and nothing else. <code>+</code> joins words only, so convert numbers with <code>to_word()</code>, and use <code>word_builder</code> when you build a long word in a loop. <code>parse_int()</code> and <code>parse_num()</code> are checked through a sticky <code>parse_status()</code>; <code>to_int()</code> and <code>to_num()</code> are not checked at all.</p>
+<p>Interpolation takes any expression that gives a word, int, num or bool. <code>+</code> joins words only, so convert numbers with <code>to_word()</code>, and use <code>word_builder</code> when you build a long word in a loop. <code>parse_int()</code> and <code>parse_num()</code> are checked through a sticky <code>parse_status()</code>; <code>to_int()</code> and <code>to_num()</code> are not checked at all.</p>
 <p><a href="book-shapes.html">Chapter 7</a> introduces shapes, the types you define yourself.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#writing-a-word">Writing a word</a></li><li><a href="#length-counts-bytes">Length counts bytes</a></li><li><a href="#methods">Methods</a></li><li><a href="#splitting-and-joining">Splitting and joining</a></li><li><a href="#comparing-words">Comparing words</a></li><li><a href="#interpolation-exactly">Interpolation, exactly</a></li><li><a href="#joining-words-with">Joining words with <code>+</code></a></li><li><a href="#building-a-word-from-many-pieces">Building a word from many pieces</a></li><li><a href="#from-words-to-numbers">From words to numbers</a></li><li><a href="#the-standard-librarys-word-tasks">The standard library&#x27;s word tasks</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>

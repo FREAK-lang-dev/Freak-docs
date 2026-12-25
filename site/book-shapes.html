@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -180,11 +180,11 @@ type error: shape constructor &#x27;Fighter&#x27; field 2 must be &#x27;fuel&#x2
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">Compiler diagnostic</div>
-    <pre class="stdout err"><code>error: expected an identifier for shape name, found &#x27;Pilot&#x27;
+    <pre class="stdout err"><code>error: &#x27;Pilot&#x27; is a FREAK keyword, so it can&#x27;t be used as a shape name
  --&gt; book_shape_keyword_name.fk:2:7
   |
 2 | shape Pilot {
-  |       ^ use an identifier here</code></pre>
+  |       ^ rename it, for example &#x27;Pilot_&#x27; or a longer name</code></pre>
   </div>
 </figure>
 <h2 id="fields">Fields<a class="anchor" href="#fields" aria-label="Link to this section">#</a></h2>
@@ -339,9 +339,13 @@ false</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">Compiler diagnostic</div>
     <pre class="stdout err"><code>borrowck: Shirogane. You gave this away. It no longer belongs to you. &#x27;lead&#x27; (line 13)
- --&gt; book_shape_moved.fk:13:1
+ --&gt; book_shape_moved.fk:13:9
 13 |     say lead.fuel
-  | ^</code></pre>
+   |         ^
+note: ownership of &#x27;lead&#x27; was transferred here on a path
+ --&gt; book_shape_moved.fk:12:12
+12 |     refuel(lead, 20)
+   |            ^</code></pre>
   </div>
 </figure>
 <p>The message is one of the borrow checker&#x27;s voices. It means: you gave this value to someone else, so it is no longer yours to use.</p>
@@ -378,7 +382,7 @@ false</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/shapes.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- V4 takes the fields in any order.</span>
 <span class="c-kw">shape</span> <span class="c-type">Engine</span> {
@@ -412,7 +416,7 @@ false</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/shape_moved.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.0 · 6704b88562</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">shape</span> <span class="c-type">Fighter</span> {
     callsign<span class="c-op">:</span> <span class="c-type">word</span>
@@ -427,7 +431,11 @@ false</code></pre>
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>2|0@166:179|Meiya remembers the field you already moved|lead was moved at statement 1, so statement 2 cannot use lead.fuel yet</code></pre>
+    <pre class="stdout err"><code>error: Meiya remembers the field you already moved
+ --&gt; shape_moved.fk:9:5
+  |
+9 |     say lead.fuel
+  |     ^^^^^^^^^^^^^ lead was moved at statement 1, so statement 2 cannot use lead.fuel yet</code></pre>
   </div>
 </figure>
 <p>That is the V4 counterpart of V3&#x27;s handle sharing: where V3 quietly gives you two names for one fighter, V4 makes you choose. Chapter 13 covers Meiya, and how V4 lends a value without moving it.</p>
@@ -440,10 +448,10 @@ false</code></pre>
 <p><a href="book-methods.html">Chapter 8</a> attaches tasks to shapes as methods.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#declaring-a-shape">Declaring a shape</a></li><li><a href="#fields">Fields</a></li><li><a href="#a-shape-value-is-a-handle">A shape value is a handle</a></li><li><a href="#shapes-under---strict-borrow">Shapes under <code>--strict-borrow</code></a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>

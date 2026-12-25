@@ -23,9 +23,9 @@ impl Aviator {
     }
 
     task greeting(self) -> word {
-        -- Interpolation substitutes PATHS only, never calls. Writing
-        -- "{self.rank()}" is a compile error, so the call result goes
-        -- into a binding first.
+        -- Compute the rank into a binding first. Since 0.16.1 a call such
+        -- as "{self.rank()}" also interpolates; a binding still reads
+        -- better once the expression grows.
         pilot rank: word = self.rank()
         give back "{self.name} - {self.sorties} sorties, rank {rank}"
     }

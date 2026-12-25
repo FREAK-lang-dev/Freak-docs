@@ -11,7 +11,7 @@ debts, route types, honour-gated unsafe blocks, death-flag analysis, and
 | Construct | Status in V3 |
 |---|---|
 | `training arc until C max N sessions { }` | **Works** — a real bounded loop |
-| `eventually { }` | **Parses and emits**, but inline, not deferred |
+| `eventually { }` | **Works** — deferred to the end of the block around it, last one first |
 | `@annotation` | **Parses**, then ignored. One per statement, no arguments |
 | `PLUS ULTRA`, `FINAL FORM`, `TSUNDERE`, `NAKAMA` | **Work**, with different semantics from the spec |
 
@@ -30,11 +30,9 @@ Full details in [Control flow](control-flow.html#training-arc).
 
 {{example:eventually}}
 
-> [!warn]
-> V3 emits the block **inline, at the point you wrote it**. It is not deferred
-> to end of scope, it does not run in LIFO order with other `eventually`
-> blocks, and it does not run on `give back`, `break` or `panic`. It is a
-> labelled section, not `defer`.
+The block runs when the block around it ends, including on `give back` and
+`break`, and several run in reverse order. It does not run after `panic`. More
+in [Control flow](control-flow.html#eventually).
 
 `eventually if cond { }` does not parse: `expected '{', found 'if'`.
 
@@ -139,5 +137,5 @@ task engage(power: int) -> word {
 }
 ```
 
-Bounded loops, prefix power scaling, a cleanup section and decorative
+Bounded loops, prefix power scaling, deferred cleanup and decorative
 annotations. Everything else is [V4](not-in-v3.html).

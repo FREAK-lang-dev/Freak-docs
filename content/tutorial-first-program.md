@@ -77,10 +77,9 @@ task main() -> void {
 `{path}` substitutes a binding. A *path* is an identifier plus optional
 `.field` hops — `callsign`, `unit.name`, `self.frame.thrust`.
 
-> [!warn]
-> Interpolation substitutes paths, **never calls**. `"{rank()}"` is a compile
-> error, *"unsupported interpolation expression"*, not a call. Compute into a
-> binding first — this is the single most common surprise in V3.
+Since 0.16.1 the braces also take expressions and calls, such as
+`{sorties + 1}` or `{rank_for(sorties)}`. This tutorial works values out into
+bindings, which reads better once an expression grows.
 
 ## Step 4 — A task of your own
 

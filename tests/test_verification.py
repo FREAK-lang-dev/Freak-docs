@@ -586,6 +586,7 @@ class BookEvidenceTests(unittest.TestCase):
         listing = self.root / 'examples-v4/expectations.json'
         for bad in [{'hello': {}, 'broken': {'rejected_with': 'x'}},
                     {'hello': {'stdout_any_of': ['']}, 'broken': {'rejected_with': ' '}},
+                    {'hello': {'stdout_any_of': ['']}, 'broken': {'rejected_with': 'x|'}},
                     {'hello': {'stdout_any_of': [''], 'rejected_with': 'x'}, 'broken': {'rejected_with': 'x'}},
                     {'hello': {'stdout_any_of': [''], 'exit_code': 999}, 'broken': {'rejected_with': 'x'}},
                     {'hello': {'stdout_any_of': ['']}}]:
@@ -612,12 +613,29 @@ class BookEvidenceTests(unittest.TestCase):
             self.assertIn(f'<div class="callout-title">{title}</div>', html_text)
         self.assertIn('class="callout planned"', html_text)
 
+    def test_callout_fenced_code_keeps_separate_lines(self):
+        html_text = self.render(
+            '> [!note]\n'
+            '> Compute into a binding first:\n'
+            '>\n'
+            '> ```fk\n'
+            '> pilot total: int = p.sum()\n'
+            '> say "sum={total}"\n'
+            '> ```\n'
+        )
+        self.assertIn('<div class="callout note">', html_text)
+        self.assertIn('<pre class="code"><code>', html_text)
+        self.assertIn('<span class="c-kw">pilot</span> total', html_text)
+        self.assertIn('<span class="c-kw">say</span>', html_text)
+        self.assertNotIn('``<code>', html_text)
+        self.assertIn('p.<span class="c-fn">sum</span>()\n', html_text)
+
     def test_v4_diagnostic_lines_exclude_build_noise(self):
         import verify_v4
         output = ('v4-build-stage=parse diagnostics=1\nV4 compilation failed:\n'
                   '2|0@0:16|unexpected token at top level|say\nv4-errors=1\n'
                   'v4-native-contract-error=native type not yet supported: unknown\nTraceback (most recent call last):\n')
-        self.assertEqual(verify_v4.diagnostic_lines(output),
+        self.assertEqual(verify_v4.diagnostic_lines(output, Path('broken.fk')),
                          '2|0@0:16|unexpected token at top level|say\n'
                          'v4-native-contract-error=native type not yet supported: unknown')
 
@@ -637,12 +655,43 @@ class BookEvidenceTests(unittest.TestCase):
         self.assertIn('<a href="#if"><code>if</code></a>', toc)
         self.assertNotIn('`', toc)
 
+    def test_v4_readable_diagnostics_are_kept_without_machine_paths(self):
+        import verify_v4
+        src = Path('/tmp/somewhere/broken.fk')
+        output = (f'error: unknown name: altitude\n --> {src.resolve()}:2:15\n  |\n2 |     give back altitude\n'
+                  '  |               ^^^^^^^^ nothing called altitude is in scope here\n\n'
+                  'FREAK V4 preview: 1 error after the resolve stage; no program was produced\n')
+        text = verify_v4.diagnostic_lines(output, src)
+        self.assertIn(' --> broken.fk:2:15', text)
+        self.assertNotIn('somewhere', text)
+        self.assertNotIn('FREAK V4 preview', text)
+        reviewed = 'unknown name: altitude|nothing called altitude is in scope here'
+        self.assertEqual(verify_v4.missing_fragments(reviewed, text), [])
+        self.assertEqual(verify_v4.missing_fragments('unknown name: altitude|other', text), ['other'])
+
+    def test_v4_rejection_fragments_ignore_echoed_source(self):
+        diagnostic = (
+            'error: unexpected token at top level\n'
+            ' --> toplevel_statement.fk:2:1\n'
+            '  |\n'
+            '2 | say "Hello, FREAK!"\n'
+            '  | ^^^^^^^^^^^^^^^^^^^\n'
+        )
+        self.assertEqual(evidence.missing_fragments('unexpected token at top level|say', diagnostic),
+                         ['say'])
+        explained = diagnostic + 'say\n'
+        self.assertEqual(evidence.missing_fragments('unexpected token at top level|say', explained), [])
+        coded = '2|0@0:16|unexpected token at top level|say'
+        self.assertEqual(evidence.missing_fragments('unexpected token at top level|say', coded), [])
+
     def test_v4_rejection_must_not_leave_an_executable(self):
         import verify_v4
         failures = {
             'checkout': b'V4 compilation failed:\n2|0@0:16|unexpected token at top level|say\n',
             'release': b'2|0@0:16|unexpected token at top level|say\n\n'
                        b'FREAK V4 preview: V4 compiler did not produce one successful LLVM module\n',
+            'readable': b'error: unexpected token at top level\n --> broken.fk:1:1\n\n'
+                        b'FREAK V4 preview: 1 error after the parse stage; no program was produced\n',
         }
         cases = [(False, 1, True), (True, 1, False), (False, 0, False)]
         for kind, failure in failures.items():

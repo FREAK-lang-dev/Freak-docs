@@ -177,7 +177,7 @@ step. Sums, minimums and maximums of a legacy array are also in
 
 ## std/algorithm.fk helpers
 
-Plain FREAK source, linked by `freak build` and `freak run` (not `freak check`).
+Plain FREAK source, linked by `freak build`, `freak run` and `freak check`.
 Every `array_*` helper takes a **legacy `int` handle**; the `list_sort_*`
 helpers take a `List`.
 
@@ -198,14 +198,14 @@ helpers take a `List`.
 
 {{example:algorithm_sorting}}
 
-> [!warn]
-> **`array_unique(h)` is broken**, re-confirmed against the compiler that
-> verified this site: it returns `0` and leaves the array empty. Remove
-> duplicates yourself after sorting, by comparing each element with the one
-> before it.
->
-> `array_sort_word` segfaulted up to 0.15.x; 0.16.0 rewrote it in FREAK and it
-> sorts correctly now.
+`array_unique(h)` drops repeats from a sorted array and gives back how many
+values are left. Read that many from the front:
+
+{{example:array_unique}}
+
+> [!note]
+> Older releases got both wrong: `array_sort_word` segfaulted up to 0.15.x, and
+> `array_unique` gave back `0` in 0.16.0.
 
 ## Memory
 

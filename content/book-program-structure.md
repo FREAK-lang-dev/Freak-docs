@@ -188,12 +188,13 @@ manifest in full, and Chapter 23 will cover Hangar and packages.
 
 ## In V4
 
-The V4 preview builds one file at a time: `freak v4 build SOURCE.fk`. It reads
-no `hangar.toml`, so it has no modules yet. Within the one file, every task is
-visible everywhere, as in V3.
+Inside a project, `freak build --v4` reads the same `hangar.toml` and builds its
+modules and packages. Within one file, every task is visible everywhere, as in
+V3.
 
-The specification's `launch` marks a task as public, visible outside its
-module. The preview refuses it, and says why:
+Between files there is a difference. A module's tasks are private in V4 unless
+they are marked `launch`, so a project written for V3 needs that word on every
+task another file imports. It is accepted in a single file too:
 
 {{v4:structure_launch}}
 
@@ -204,8 +205,8 @@ module. The preview refuses it, and says why:
 > unless marked `launch`, with `launch(package)` for names shared only inside a
 > project, glob imports with `use module::*`, and re-exports with `launch use`.
 > V3 has projects and `use` with named imports, but everything in a module is
-> visible to any file that imports it, and `launch` and `*` do not parse. The
-> V4 preview builds one file and has none of these yet.
+> visible to any file that imports it, and `launch` and `*` do not parse. V4
+> has private modules and `launch`.
 
 ## Summary
 

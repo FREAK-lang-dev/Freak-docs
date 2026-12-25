@@ -143,16 +143,21 @@ task main() -> void {
 
 ## eventually
 
-`eventually { ... }` is the cleanup block. Its V3 behaviour differs sharply
-from the specification.
+`eventually { ... }` is the cleanup block. It runs when the block around it
+ends, however that happens.
 
 {{example:eventually}}
 
+- It runs at the closing brace, on `give back` and on `break`.
+- Several in one block run in reverse order, the last one first.
+- It sees its pilots as they are when it runs, not as they were where you
+  wrote it.
+
 > [!warn]
-> V3 emits the block **inline, where you wrote it**. It is not deferred to the
-> end of scope, it does not run in LIFO order with other `eventually` blocks,
-> and it does not run on `give back`, `break` or `panic`. Treat it as a labelled
-> section, not as `defer`. True deferred semantics are V4.
+> `eventually` does not run after `panic`. The program stops at once.
+
+Up to 0.16.0 V3 ran the block where you wrote it. Check older code that relied
+on that.
 
 ## for each, ranges and counting loops
 
@@ -188,4 +193,3 @@ word.
 | `prob[0.3] chance { }`, `prob_when` | V4 |
 | `isekai { } bringing back { }` | V4 |
 | `eventually if cond { }` | V4 |
-| True deferred `eventually` | V4 |

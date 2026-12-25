@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -73,7 +73,7 @@
 <p class="lede">Full precedence table, exact type rules, and the four anime operators V3 really implements.</p>
 <h2 id="precedence">Precedence<a class="anchor" href="#precedence" aria-label="Link to this section">#</a></h2>
 <p>Loosest binding first. Everything on one row is left-associative.</p>
-<div class="tablewrap"><table><thead><tr><th>Level</th><th>Operators</th></tr></thead><tbody><tr><td>1</td><td><code>or</code></td></tr><tr><td>2</td><td><code>and</code></td></tr><tr><td>3</td><td><code>==</code> <code>!=</code> <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></td></tr><tr><td>4</td><td><code>+</code> <code>-</code> <code>NAKAMA</code></td></tr><tr><td>5</td><td><code>*</code> <code>/</code> <code>%</code></td></tr><tr><td>6 (prefix)</td><td><code>not</code> <code>-</code> <code>PLUS ULTRA</code> <code>FINAL FORM</code> <code>TSUNDERE</code></td></tr><tr><td>7 (postfix)</td><td><code>.field</code> <code>.method()</code> <code>[index]</code> <code>|&gt;</code></td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Level</th><th>Operators</th></tr></thead><tbody><tr><td>1</td><td><code>or</code></td></tr><tr><td>2</td><td><code>and</code></td></tr><tr><td>3</td><td><code>==</code> <code>!=</code> <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></td></tr><tr><td>4</td><td><code>|</code></td></tr><tr><td>5</td><td><code>^</code></td></tr><tr><td>6</td><td><code>&amp;</code></td></tr><tr><td>7</td><td><code>&lt;&lt;</code> <code>&gt;&gt;</code></td></tr><tr><td>8</td><td><code>+</code> <code>-</code> <code>NAKAMA</code></td></tr><tr><td>9</td><td><code>*</code> <code>/</code> <code>%</code></td></tr><tr><td>10 (prefix)</td><td><code>not</code> <code>-</code> <code>~</code> <code>PLUS ULTRA</code> <code>FINAL FORM</code> <code>TSUNDERE</code></td></tr><tr><td>11 (postfix)</td><td><code>.field</code> <code>.method()</code> <code>[index]</code> <code>|&gt;</code></td></tr></tbody></table></div>
 <p>Parentheses group as expected.</p>
 <figure class="example">
   <figcaption>
@@ -124,7 +124,7 @@ true
 </figure>
 <h2 id="type-rules">Type rules<a class="anchor" href="#type-rules" aria-label="Link to this section">#</a></h2>
 <p>The checker is strict — these are the exact rules, not approximations.</p>
-<div class="tablewrap"><table><thead><tr><th>Operator</th><th>Accepts</th><th>Produces</th></tr></thead><tbody><tr><td><code>+</code></td><td>both numeric (<code>int</code>/<code>num</code>), <strong>or</strong> both <code>word</code></td><td><code>num</code> if either side is <code>num</code>, else <code>int</code>; <code>word</code> for word+word</td></tr><tr><td><code>-</code> <code>*</code> <code>/</code></td><td>both numeric</td><td><code>num</code> if either side is <code>num</code>, else <code>int</code></td></tr><tr><td><code>%</code></td><td><strong>both <code>int</code></strong></td><td><code>int</code></td></tr><tr><td><code>NAKAMA</code></td><td><strong>both <code>int</code></strong></td><td><code>int</code></td></tr><tr><td><code>and</code> <code>or</code></td><td><strong>both <code>bool</code></strong></td><td><code>bool</code></td></tr><tr><td><code>==</code> <code>!=</code></td><td>equality-compatible types</td><td><code>bool</code></td></tr><tr><td><code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></td><td>both numeric</td><td><code>bool</code></td></tr><tr><td><code>not</code></td><td><code>bool</code></td><td><code>bool</code></td></tr><tr><td><code>-</code> (prefix)</td><td>numeric</td><td>same as operand</td></tr><tr><td><code>PLUS ULTRA</code> <code>FINAL FORM</code> <code>TSUNDERE</code></td><td><strong><code>int</code> only</strong></td><td><code>int</code></td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Operator</th><th>Accepts</th><th>Produces</th></tr></thead><tbody><tr><td><code>+</code></td><td>both numeric (<code>int</code>/<code>num</code>), <strong>or</strong> both <code>word</code></td><td><code>num</code> if either side is <code>num</code>, else <code>int</code>; <code>word</code> for word+word</td></tr><tr><td><code>-</code> <code>*</code> <code>/</code></td><td>both numeric</td><td><code>num</code> if either side is <code>num</code>, else <code>int</code></td></tr><tr><td><code>%</code></td><td><strong>both <code>int</code></strong></td><td><code>int</code></td></tr><tr><td><code>NAKAMA</code></td><td><strong>both <code>int</code></strong></td><td><code>int</code></td></tr><tr><td><code>&amp;</code> <code>|</code> <code>^</code> <code>&lt;&lt;</code> <code>&gt;&gt;</code></td><td><strong>both <code>int</code></strong></td><td><code>int</code></td></tr><tr><td><code>~</code> (prefix)</td><td><strong><code>int</code></strong></td><td><code>int</code></td></tr><tr><td><code>and</code> <code>or</code></td><td><strong>both <code>bool</code></strong></td><td><code>bool</code></td></tr><tr><td><code>==</code> <code>!=</code></td><td>equality-compatible types</td><td><code>bool</code></td></tr><tr><td><code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></td><td>both numeric</td><td><code>bool</code></td></tr><tr><td><code>not</code></td><td><code>bool</code></td><td><code>bool</code></td></tr><tr><td><code>-</code> (prefix)</td><td>numeric</td><td>same as operand</td></tr><tr><td><code>PLUS ULTRA</code> <code>FINAL FORM</code> <code>TSUNDERE</code></td><td><strong><code>int</code> only</strong></td><td><code>int</code></td></tr></tbody></table></div>
 <p>Two consequences worth internalising:</p>
 <ul><li><strong><code>%</code> is integer-only.</strong> <code>7.5 % 2.0</code> is a type error, not a float remainder.</li><li><strong><code>and</code> / <code>or</code> do not coerce.</strong> There is no truthiness. <code>if count and flag</code> is an error unless <code>count</code> is already <code>bool</code>.</li></ul>
 <p><code>+</code> is the only overloaded operator: numeric addition and word concatenation.</p>
@@ -132,6 +132,53 @@ true
 <div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code><span class="c-kw">say</span> <span class="c-str">&quot;Muv&quot;</span> <span class="c-op">+</span> <span class="c-str">&quot;-&quot;</span> <span class="c-op">+</span> <span class="c-str">&quot;Luv&quot;</span>
 <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-num">2</span> <span class="c-op">+</span> <span class="c-num">3</span>)</code></pre></div>
 <div class="callout v4"><div class="callout-title">Not in V3</div><p><code>**</code> (exponent) does not exist — you get <code>expected &#x27;,&#x27;, found &#x27;**&#x27;</code>. Use <code>math::pow(base, exp)</code> for <code>num</code>, or <code>std_pow(base, exp)</code> for <code>int</code>.</p></div>
+<h2 id="bitwise-operators">Bitwise operators<a class="anchor" href="#bitwise-operators" aria-label="Link to this section">#</a></h2>
+<p>Since 0.16.1 V3 has <code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code>, <code>&lt;&lt;</code> and <code>&gt;&gt;</code> on <code>int</code>, the compound forms <code>&amp;=</code>, <code>|=</code>, <code>^=</code>, <code>&lt;&lt;=</code> and <code>&gt;&gt;=</code>, and <code>0x</code> and <code>0b</code> literals.</p>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/bitwise.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- Bitwise operators work on `int`. `0x` and `0b` literals take `_` separators.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
+    <span class="c-kw">pilot</span> flags <span class="c-op">=</span> <span class="c-num">0</span>b0110
+    <span class="c-kw">say</span> flags <span class="c-op">&amp;</span> <span class="c-num">0</span>b0011
+    <span class="c-kw">say</span> flags <span class="c-op">|</span> <span class="c-num">0</span>b0001
+    <span class="c-kw">say</span> flags ^ <span class="c-num">0</span>xFF
+    <span class="c-kw">say</span> ~flags
+    <span class="c-kw">say</span> <span class="c-num">1</span> <span class="c-op">&lt;&lt;</span> <span class="c-num">4</span>
+    <span class="c-kw">say</span> <span class="c-op">-</span><span class="c-num">16</span> <span class="c-op">&gt;&gt;</span> <span class="c-num">2</span>
+
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> mask <span class="c-op">=</span> <span class="c-num">0</span>xFF_FF
+    mask <span class="c-op">&amp;=</span> <span class="c-num">0</span>x0F_F0
+    mask <span class="c-op">&gt;&gt;=</span> <span class="c-num">4</span>
+    <span class="c-kw">say</span> mask
+
+    <span class="c-com">-- Methods for hashing code: they wrap instead of stopping the program.</span>
+    <span class="c-kw">pilot</span> n <span class="c-op">=</span> <span class="c-op">-</span><span class="c-num">1</span>
+    <span class="c-kw">say</span> n.<span class="c-fn">shr_logical</span>(<span class="c-num">60</span>)
+    <span class="c-kw">say</span> n.<span class="c-fn">wrapping_mul</span>(<span class="c-num">5</span>)
+    <span class="c-kw">say</span> mask.<span class="c-fn">rotate_left</span>(<span class="c-num">8</span>)
+
+    <span class="c-com">-- Unlike C, `&amp;` binds tighter than `==`.</span>
+    <span class="c-kw">say</span> <span class="c-num">6</span> <span class="c-op">&amp;</span> <span class="c-num">3</span> <span class="c-op">==</span> <span class="c-num">2</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>2
+7
+249
+-7
+16
+-4
+255
+15
+-5
+65280
+true</code></pre>
+  </div>
+</figure>
+<ul><li><code>&gt;&gt;</code> keeps the sign. <code>.shr_logical(n)</code> fills with zeros instead.</li><li>A <code>0x</code> or <code>0b</code> literal is the bit pattern of an <code>int</code>, so <code>0xFFFF_FFFF_FFFF_FFFF</code> is <code>-1</code>. <code>_</code> separators work only in these literals.</li><li><code>.wrapping_add(n)</code>, <code>.wrapping_sub(n)</code> and <code>.wrapping_mul(n)</code> wrap on overflow, where <code>+</code>, <code>-</code> and <code>*</code> stop the program. <code>.rotate_left(n)</code> and <code>.rotate_right(n)</code> rotate the 64 bits.</li></ul>
 <h2 id="negative-numbers">Negative numbers<a class="anchor" href="#negative-numbers" aria-label="Link to this section">#</a></h2>
 <p>There is no negative literal. <code>-5</code> is unary minus applied to <code>5</code>. In an initialiser position, write the subtraction the compiler&#x27;s own source uses:</p>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
@@ -242,13 +289,13 @@ x |&gt; f() |&gt; g() is  g(f(x))</code></pre></div>
 <p><code>a..b</code> and <code>a..=b</code> are accepted in one place only, the header of a <a href="control-flow.html#for-each-ranges-and-counting-loops"><code>for each</code></a>. Anywhere else <code>..</code> is a syntax error.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
-  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#precedence">Precedence</a></li><li><a href="#type-rules">Type rules</a></li><li><a href="#negative-numbers">Negative numbers</a></li><li><a href="#the-anime-operators">The anime operators</a></li><li><a href="#the-pipe-operator">The pipe operator</a></li><li><a href="#postfix-forms">Postfix forms</a></li><li><a href="#operator-overloading">Operator overloading</a></li><li><a href="#not-implemented">Not implemented</a></li></ul></aside>
+  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#precedence">Precedence</a></li><li><a href="#type-rules">Type rules</a></li><li><a href="#bitwise-operators">Bitwise operators</a></li><li><a href="#negative-numbers">Negative numbers</a></li><li><a href="#the-anime-operators">The anime operators</a></li><li><a href="#the-pipe-operator">The pipe operator</a></li><li><a href="#postfix-forms">Postfix forms</a></li><li><a href="#operator-overloading">Operator overloading</a></li><li><a href="#not-implemented">Not implemented</a></li></ul></aside>
 </div>
 <script src="assets/search-index.js"></script>
 <script src="assets/app.js"></script>

@@ -45,6 +45,7 @@ significant. A failure is recorded with its diagnostics and blocks publication.
 ## Operators
 
 {{example:operators}}
+{{example:bitwise}}
 {{example:anime_operators}}
 
 ## Words

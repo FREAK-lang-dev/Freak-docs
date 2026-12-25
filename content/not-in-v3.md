@@ -204,7 +204,7 @@ identifier (or `List<T>`) anyway, so there is little to abbreviate.
 ## Borrowing, lifetimes and shared ownership
 
 ```text
-error: expected an identifier for parameter name, found 'lend'
+error: 'lend' is a FREAK keyword (it marks ownership), so it can't be used as a parameter name
 ```
 
 No `lend` / `lend mut` parameters, no `'a` lifetimes, no outlives bounds, no

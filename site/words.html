@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Words &amp; interpolation &middot; FREAK V3</title>
-<meta name="description" content="word is the string type. Its methods are compiler builtins, and {path} interpolation has precise rules.">
+<meta name="description" content="word is the string type. Its methods are compiler builtins, and {...} interpolation has precise rules.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -70,7 +70,7 @@
   <main id="main">
     <article class="prose">
 <h1 id="words-interpolation">Words &amp; interpolation<a class="anchor" href="#words-interpolation" aria-label="Link to this section">#</a></h1>
-<p class="lede"><code>word</code> is the string type. Its methods are compiler builtins, and <code>{path}</code> interpolation has precise rules.</p>
+<p class="lede"><code>word</code> is the string type. Its methods are compiler builtins, and <code>{...}</code> interpolation has precise rules.</p>
 <h2 id="literals-and-escapes">Literals and escapes<a class="anchor" href="#literals-and-escapes" aria-label="Link to this section">#</a></h2>
 <p>A <code>word</code> literal is double-quoted.</p>
 <div class="tablewrap"><table><thead><tr><th>Escape</th><th>Meaning</th></tr></thead><tbody><tr><td><code>\n</code></td><td>newline</td></tr><tr><td><code>\r</code></td><td>carriage return</td></tr><tr><td><code>\t</code></td><td>tab</td></tr><tr><td><code>\&quot;</code></td><td>double quote</td></tr><tr><td><code>\\</code></td><td>backslash</td></tr><tr><td><code>\xNN</code></td><td>byte with hex value <code>NN</code></td></tr></tbody></table></div>
@@ -163,16 +163,16 @@ F</code></pre>
 <span class="c-kw">say</span> s[<span class="c-num">1</span>]           <span class="c-com">-- b</span>
 <span class="c-kw">say</span> s.<span class="c-fn">char_at</span>(<span class="c-num">1</span>)   <span class="c-com">-- b, identical</span></code></pre></div>
 <h2 id="interpolation">Interpolation<a class="anchor" href="#interpolation" aria-label="Link to this section">#</a></h2>
-<p><code>{path}</code> inside a double-quoted word substitutes a binding&#x27;s value.</p>
+<p><code>{...}</code> inside a double-quoted word substitutes a value: a binding, a field, or since 0.16.1 any expression.</p>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/interpolation.fk</span>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- `{path}` inside a double-quoted word interpolates a binding.</span>
-<span class="c-com">-- A path is an identifier plus zero or more `.field` hops, and must</span>
-<span class="c-com">-- resolve to word, int, num or bool. Anything else in braces is an</span>
-<span class="c-com">-- error; write \{ and \} to print a brace.</span>
+  <pre class="code"><code><span class="c-com">-- `{...}` inside a double-quoted word interpolates a value.</span>
+<span class="c-com">-- A path is an identifier plus zero or more `.field` hops. Since 0.16.1</span>
+<span class="c-com">-- the braces also take expressions and calls. The value must resolve to</span>
+<span class="c-com">-- word, int, num or bool; write \{ and \} to print a brace.</span>
 <span class="c-com">-- (`Aviator`, not `Pilot`: V3 keywords are case-insensitive, so `Pilot`</span>
 <span class="c-com">-- is the `pilot` keyword and cannot name a shape.)</span>
 <span class="c-kw">shape</span> <span class="c-type">Aviator</span> {
@@ -211,9 +211,32 @@ Meiya scored 98
 literal {1 + 2} braces</code></pre>
   </div>
 </figure>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/book_interpolation_expression.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">double</span>(sorties<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">give back</span> sorties <span class="c-op">*</span> <span class="c-num">2</span>
+}
+
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">pilot</span> sorties <span class="c-op">=</span> <span class="c-num">12</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;{sorties + 1} sorties after today&quot;</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;{double(sorties)} by the end of the month&quot;</span>
+    <span class="c-kw">say</span> <span class="c-str">&quot;veteran: {sorties &gt;= 10}&quot;</span>
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>13 sorties after today
+24 by the end of the month
+veteran: true</code></pre>
+  </div>
+</figure>
 <p>The rules are exact:</p>
-<ul><li>A <strong>path</strong> is an identifier followed by zero or more <code>.field</code> hops: <code>name</code>, <code>p.score</code>, <code>self.engine.thrust</code>.</li><li>The path must resolve to <code>word</code>, <code>int</code>, <code>num</code> or <code>bool</code>. Any other type is a type error.</li><li>Every segment must be a valid identifier — so it cannot be a keyword, in any casing.</li><li>A <code>{...}</code> whose body is an expression rather than a path is a compile error: <em>&quot;unsupported interpolation expression&quot;</em>. That covers <code>{1 + 2}</code>, <code>{f()}</code>, <code>{p.sum()}</code> and <code>{ n }</code> with spaces inside the braces.</li><li>A <code>{</code> with no closing <code>}</code> is a compile error: <em>&quot;unterminated interpolation expression&quot;</em>.</li><li>To print a brace, escape it: <code>&quot;\{1 + 2\}&quot;</code> prints <code>{1 + 2}</code>. A <code>}</code> on its own, and an empty <code>{}</code>, are printed as they are.</li><li>Unknown bindings are a compile error: <em>&quot;unknown interpolation binding &#x27;x&#x27;&quot;</em>.</li></ul>
-<div class="callout warn"><div class="callout-title">Careful</div><p>Interpolation substitutes <strong>paths only</strong> — never calls, never expressions. Compute into a binding first: ``<code>fk pilot total: int = p.sum() say &quot;sum={total}&quot; </code>``</p></div>
+<ul><li>A <strong>path</strong> is an identifier followed by zero or more <code>.field</code> hops: <code>name</code>, <code>p.score</code>, <code>self.engine.thrust</code>.</li><li>Since 0.16.1 the braces also take an expression: <code>{1 + 2}</code>, <code>{f()}</code>, <code>{p.sum()}</code>, <code>{xs[0]}</code>, <code>{n &gt; 3}</code>. After trimming, the body must start with a letter, a digit, <code>(</code>, <code>+</code>, <code>-</code>, <code>!</code> or <code>~</code>. <code>{&quot;abc&quot;.length()}</code> prints those braces; <code>{(&quot;abc&quot;).length()}</code> interpolates.</li><li>The value must be a <code>word</code>, <code>int</code>, <code>num</code> or <code>bool</code>. Any other type is a type error.</li><li>Every segment must be a valid identifier — so it cannot be a keyword, in any casing.</li><li>A <code>{</code> with no closing <code>}</code> is a compile error: <em>&quot;unterminated interpolation expression&quot;</em>.</li><li>To print a brace, escape it: <code>&quot;\{1 + 2\}&quot;</code> prints <code>{1 + 2}</code>. A <code>}</code> on its own, and an empty <code>{}</code>, are printed as they are.</li><li>Unknown bindings are a compile error: <em>&quot;unknown interpolation binding &#x27;x&#x27;&quot;</em>.</li></ul>
+<div class="callout note"><div class="callout-title">Note</div><p>0.16.0 and older accept paths only, and report <em>&quot;unsupported interpolation expression&quot;</em> for the rest. Code that must build there computes into a binding first:</p><pre class="code"><code><span class="c-kw">pilot</span> total<span class="c-op">:</span> <span class="c-type">int</span> <span class="c-op">=</span> p.<span class="c-fn">sum</span>()
+<span class="c-kw">say</span> <span class="c-str">&quot;sum=<span class="c-interp">{total}</span>&quot;</span></code></pre></div>
 <p>Dotted shape interpolation, including <code>{self.field}</code> inside a method, is verified working on the LLVM backend. It is <strong>not</strong> a claimed executable path on the C backend.</p>
 <h2 id="printing-without-a-newline">Printing without a newline<a class="anchor" href="#printing-without-a-newline" aria-label="Link to this section">#</a></h2>
 <p><code>say</code> always appends a newline. To put several pieces on one line, build the word first and say it once — or use carriage-return and cursor-movement escapes to redraw. All three techniques are in <a href="console.html#printing-on-the-same-line">Printing on the same line</a>.</p>
@@ -291,7 +314,7 @@ true</code></pre>
 </figure>
 <div class="tablewrap"><table><thead><tr><th>Task</th><th>Signature</th></tr></thead><tbody><tr><td><code>string_repeat(s, count)</code></td><td><code>word, int -&gt; word</code></td></tr><tr><td><code>string_reverse(s)</code></td><td><code>word -&gt; word</code></td></tr><tr><td><code>string_count(haystack, needle)</code></td><td><code>word, word -&gt; int</code></td></tr><tr><td><code>string_index_of(s, needle)</code></td><td><code>word, word -&gt; int</code>, <code>-1</code> when absent</td></tr><tr><td><code>string_pad_left(s, width, pad)</code></td><td><code>word, int, word -&gt; word</code></td></tr><tr><td><code>string_pad_right(s, width, pad)</code></td><td><code>word, int, word -&gt; word</code></td></tr><tr><td><code>string_split(s, delim)</code></td><td><code>word, word -&gt; word</code> (an encoded word, not an array)</td></tr><tr><td><code>string_join(parts, sep)</code></td><td><code>word, word -&gt; word</code></td></tr><tr><td><code>string_trim(s)</code></td><td><code>word -&gt; word</code></td></tr><tr><td><code>string_substring(s, start, end)</code></td><td><code>word, int, int -&gt; word</code> — an <strong>end index</strong>, unlike the builtin</td></tr><tr><td><code>string_replace(s, old, new)</code></td><td><code>word, word, word -&gt; word</code></td></tr><tr><td><code>string_contains</code> / <code>string_starts_with</code> / <code>string_ends_with</code></td><td><code>-&gt; bool</code></td></tr><tr><td><code>is_digit(c)</code> / <code>is_alpha(c)</code> / <code>is_whitespace(c)</code></td><td><code>word -&gt; bool</code></td></tr><tr><td><code>string_trim_left(s)</code> / <code>string_trim_right(s)</code></td><td><code>word -&gt; word</code> — since 0.16.0</td></tr><tr><td><code>string_last_index_of(s, needle)</code></td><td><code>word, word -&gt; int</code> — since 0.16.0</td></tr><tr><td><code>string_index_of_from(s, needle, from)</code></td><td><code>word, word, int -&gt; int</code> — since 0.16.0</td></tr><tr><td><code>string_strip_prefix(s, prefix)</code> / <code>string_strip_suffix(s, suffix)</code></td><td><code>word, word -&gt; word</code> — since 0.16.0</td></tr><tr><td><code>string_center(s, width, pad)</code></td><td><code>word, int, word -&gt; word</code> — since 0.16.0</td></tr><tr><td><code>string_char_count(s)</code></td><td><code>word -&gt; int</code> — since 0.16.0</td></tr></tbody></table></div>
 <p>Since 0.16.0 <code>string_reverse</code> reverses characters, not bytes, so UTF-8 text comes back intact.</p>
-<div class="callout note"><div class="callout-title">Note</div><p>These duplicate several builtin methods. The builtins are cheaper and work under <code>freak check</code>; the <code>std/</code> tasks exist because the standard library is itself written in FREAK. Where the two disagree — <code>substring</code> — prefer the builtin and mind the length-vs-end-index difference.</p></div>
+<div class="callout note"><div class="callout-title">Note</div><p>These duplicate several builtin methods. The builtins are cheaper; the <code>std/</code> tasks exist because the standard library is itself written in FREAK. Where the two disagree — <code>substring</code> — prefer the builtin and mind the length-vs-end-index difference.</p></div>
 <h2 id="splitting-into-an-array">Splitting into an array<a class="anchor" href="#splitting-into-an-array" aria-label="Link to this section">#</a></h2>
 <p>Since 0.16.0 the builtin <code>.split(sep)</code> returns a real <code>List&lt;word&gt;</code>, and <code>.join(sep)</code> puts one back together; see <a href="arrays.html#searching-joining-and-comparing">Lists &amp; arrays</a>. <code>string_split</code> from <code>std/string.fk</code> still returns an encoded word, not a list. To split on anything other than one fixed separator, walk the characters yourself:</p>
 <figure class="example">
@@ -370,10 +393,10 @@ NEGOTIATE</code></pre>
 </figure>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#literals-and-escapes">Literals and escapes</a></li><li><a href="#methods">Methods</a></li><li><a href="#checked-parsing">Checked parsing</a></li><li><a href="#concatenation-and-conversion">Concatenation and conversion</a></li><li><a href="#indexing">Indexing</a></li><li><a href="#interpolation">Interpolation</a></li><li><a href="#printing-without-a-newline">Printing without a newline</a></li><li><a href="#building-words-incrementally">Building words incrementally</a></li><li><a href="#standard-library-word-tasks">Standard-library word tasks</a></li><li><a href="#splitting-into-an-array">Splitting into an array</a></li></ul></aside>

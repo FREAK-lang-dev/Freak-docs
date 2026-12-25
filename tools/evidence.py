@@ -166,6 +166,29 @@ def diagnostic_expectations(root: Path) -> dict:
     return data
 
 
+# Readable V4 diagnostics quote the source as `  2 | say "Hello"`. Those
+# excerpt lines are not the compiler's explanation, so a reviewed fragment
+# must appear in the message, caret detail, or notes.
+_V4_SOURCE_EXCERPT = re.compile(r'^\s*\d+\s+\|')
+
+
+def compiler_explanation(diagnostic: str) -> str:
+    """Drop echoed source lines from a readable V4 diagnostic.
+
+    Coded `severity|span|message|detail` records stay intact: they have no
+    spaces around the first `|`.
+    """
+    return '\n'.join(line for line in diagnostic.splitlines()
+                     if not _V4_SOURCE_EXCERPT.match(line))
+
+
+def missing_fragments(reviewed: str, diagnostic: str) -> list[str]:
+    """`rejected_with` holds `|`-separated fragments; V4's readable and
+    record formats must both show each one in the compiler explanation."""
+    text = compiler_explanation(diagnostic)
+    return [part for part in reviewed.split('|') if part not in text]
+
+
 def v4_expectations(root: Path) -> dict:
     folder = root / 'examples-v4'
     data = json.loads((folder / 'expectations.json').read_text(encoding='utf-8'))
@@ -176,7 +199,7 @@ def v4_expectations(root: Path) -> dict:
         keys = set(expectation)
         if keys and keys <= V4_REJECT_KEYS:
             fragment = expectation['rejected_with']
-            if not isinstance(fragment, str) or not fragment.strip():
+            if not isinstance(fragment, str) or not all(part.strip() for part in fragment.split('|')):
                 raise ValueError(f'{name}: rejected_with must name the expected diagnostic')
         elif 'stdout_any_of' in keys and keys <= V4_RUN_KEYS:
             _text_list(expectation['stdout_any_of'], name, 'stdout_any_of')
@@ -287,7 +310,7 @@ def validate_v4(data: dict, root: Path) -> None:
             raise ValueError(f'{name}: V4 example is not verified for the current source')
         want = expected[name]
         if 'rejected_with' in want:
-            if row.get('built') is not False or want['rejected_with'] not in row.get('diagnostic', ''):
+            if row.get('built') is not False or missing_fragments(want['rejected_with'], row.get('diagnostic', '')):
                 raise ValueError(f'{name}: V4 must reject this program with the reviewed diagnostic')
         else:
             if row.get('built') is not True or row.get('exit_code') != want.get('exit_code', 0) \

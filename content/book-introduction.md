@@ -40,19 +40,19 @@ project name is Maverick. It is a new design. V3 compiles a program from start
 to finish in one go. V4 is built from separate stages that each record what
 they learned, so that an editor can ask questions about your code while you
 type. V4 has no release of its own yet, but since 0.16.0 every V3 release
-carries a preview of it, which you run as `freak v4`. V4 already compiles
+carries a preview of it, which you run with `freak run --v4`. V4 already compiles
 itself and runs real programs, and it already differs from V3 in ways you will
 meet in the first chapter.
 
 **The specification** is a document in the compiler repository,
 `freak-full-bible.md`, which everyone calls the bible. It describes the whole
 language as it is meant to be. Neither compiler implements all of it. V3
-implements a core. V4 implements much more, and cannot yet load packages or do
-most of what V3's standard library does.
+implements a core. V4 implements much more. Since 0.16.2 it also loads packages
+and has most of V3's standard library.
 
 > [!note]
 > Releases 0.13 to 0.15 of the V3 compiler printed the name Maverick too.
-> Since 0.16.0 `freak --version` answers `freak 0.16.0 (Afterburner)`. In this book
+> Since 0.16.0 it is Afterburner: `freak --version` answers `freak 0.16.2 (Afterburner)`. In this book
 > "V3" always means the compiler you install, and "V4" always means the new one
 > under development.
 

@@ -199,12 +199,15 @@ It can also do what V3 cannot, and nest lists:
 
 {{v4:nested_lists}}
 
-Several methods V3 has are not in the preview yet. `pop` is one:
+`pop`, `contains`, `join` and `List::new` work as in V3:
 
 {{v4:list_pop}}
 
-`contains`, `join`, `List::new` and `==` on lists are missing too. An index out
-of range stops a V4 program with a message, as in V3.
+Comparing two lists with `==` is still missing:
+
+{{v4:list_equality}}
+
+An index out of range stops a V4 program with a message, as in V3.
 
 ## Planned
 

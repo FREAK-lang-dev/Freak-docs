@@ -36,13 +36,13 @@ directory in place of `/home/you`:
 > Detected platform: linux-x64
 > Clang is available
 > Fetching latest release...
-> Release: v0.16.0
+> Release: v0.16.2
 > Downloading freak-linux-x64.tar.gz...
 > Verified SHA-256 for freak-linux-x64.tar.gz
 > Extracting distribution...
 > Added /home/you/.freak/bin to PATH in /home/you/.bashrc
 >
-> FREAK v0.16.0 installed successfully!
+> FREAK v0.16.2 installed successfully!
 >   Compiler: /home/you/.freak/bin/freak
 >   Hangar:   /home/you/.freak/bin/hangar
 >   Runtime:  /home/you/.freak/runtime/
@@ -142,7 +142,7 @@ freak --version
 ```
 
 ```text
-freak 0.16.0 (Afterburner)
+freak 0.16.2 (Afterburner)
 ```
 
 If your shell answers `command not found`, the `PATH` change has not taken
@@ -167,7 +167,7 @@ shortened here, looks like this:
         ✓ LLVM runtime available
 
   [4/5] Checking standard library
-        ✓ 11/11 modules in /home/you/.freak/std
+        ✓ 18/18 modules in /home/you/.freak/std
 
   [5/5] Checking compile pipeline
         ✓ compile, link, and execution work
@@ -229,19 +229,18 @@ The compiler reports what it is doing, then your program runs:
   │    Backend: LLVM IR  Profile: O2
   ╰─────────────────────────────────────────────╯
 
-Source length: 51423
-  ✓  Lexing (41ms)
-  ✓  Parsing (18ms)
-  ✓  Type checking (10ms)
-  ✓  Emit LLVM IR (617ms)
-  ⚙  Compiling native binary...
-  ✓  Native binary (2521ms)
+  ✓  Sources & packages (0ms)
+  ✓  Lexing (0ms)
+  ✓  Parsing (0ms)
+  ✓  Type checking (0ms)
+  ✓  Emit LLVM (IRBuilder) (6ms)
+  ✓  Native binary (103ms)
 
   ╭─────────────────────────────────────────────╮
   │  ✨ BUILD SUCCESSFUL
   ├─────────────────────────────────────────────┤
   │   Binary: hello
-  │   Time:   3243ms
+  │   Time:   152ms
   ╰─────────────────────────────────────────────╯
 
   "The only ones who should kill are those prepared to be killed."
@@ -256,7 +255,9 @@ Hello, FREAK!
 ```
 
 `Hello, FREAK!` is your program's output. Everything around it comes from the
-compiler. The quotation changes from build to build; yours will differ.
+compiler. This is the plain report, as a pipe or a log file gets it. In a
+terminal the same stages are animated, and `--no-animation` keeps them still.
+The quotation changes from build to build; yours will differ.
 
 You have written, compiled and run a FREAK program.
 
@@ -304,17 +305,18 @@ through.
 
 | Stage | What happens |
 |---|---|
+| Sources & packages | Your file, the standard library and any packages are collected |
 | Lexing | The text is cut into tokens: names, numbers, words, punctuation |
 | Parsing | The tokens are arranged into the structure of the program |
 | Type checking | Every value is checked to have the type its use requires |
-| Emit LLVM IR | The checked program is written out in LLVM's intermediate form |
-| Native binary | Clang turns that into a program your machine can run |
+| Emit LLVM | The checked program is turned into LLVM's intermediate form, and that into machine code |
+| Native binary | Clang links it with FREAK's runtime into a program your machine can run |
 
-Look at the line `Source length: 51423`. Your file is 90 characters long.
 Before compiling, `freak run` places the standard library in front of your
-program and compiles the two together as one text. That is why standard-library
-tasks are available without importing anything, and it has consequences for how
-names work that Chapter 4 and Part IV come back to.
+program and compiles the two together, leaving out the tasks your program never
+uses. That is why standard-library tasks are available without importing
+anything, and it has consequences for how names work that Chapter 4 and Part IV
+come back to.
 
 ### When something is wrong
 
@@ -358,7 +360,7 @@ This stops after the build. Look at the directory afterwards:
 ```text
 hello
 hello.fk
-hello.fk.ll
+hello.obj.ib.o
 ```
 
 `hello` is the program. It is an ordinary native executable, and you can run it
@@ -379,8 +381,9 @@ another machine with the same operating system and processor, and it runs
 there using only the system libraries that every program on that machine
 uses.
 
-`hello.fk.ll` is the LLVM IR the compiler produced on the way. It is safe to
-delete, and interesting to read once you know the language. After `freak run`
+`hello.obj.ib.o` is your program as machine code before linking, and is safe to
+delete. To read the LLVM IR the compiler works with, build with `--llvm-text`,
+which writes `hello.fk.ll`. After `freak run`
 you will also find `hello.freak-run-cache`. It lets a second `freak run` of an
 unchanged file skip the build and start the program at once.
 
@@ -393,7 +396,6 @@ freak check hello.fk
 ```text
   ⚙ CHECKING hello.fk
 
-Source length: 90
   ✓  Lexing (0ms)
   ✓  Parsing (0ms)
   ✓  Type checking (0ms)
@@ -402,20 +404,13 @@ Source length: 90
 ```
 
 `check` runs the first three stages and stops. It is fast, because it never
-calls Clang. Compare the source length with the earlier one: `check` looks at
-your 90 characters alone, without the standard library in front of them.
+calls Clang.
 
-> [!warn]
-> Because `freak check` does not load the standard library, it rejects a
-> correct program that uses a standard-library task, with `unknown callable`.
-> For such programs, use `freak build` to find errors. Every listing in Part I
-> uses only what is built into the compiler, so `check` works on all of them.
-
-| Command | Builds | Runs | Standard library |
-|---|---|---|---|
-| `freak run hello.fk` | yes | yes | loaded |
-| `freak build hello.fk` | yes | no | loaded |
-| `freak check hello.fk` | no | no | not loaded |
+| Command | Builds | Runs |
+|---|---|---|
+| `freak run hello.fk` | yes | yes |
+| `freak build hello.fk` | yes | no |
+| `freak check hello.fk` | no | no |
 
 ## Comments
 
@@ -513,11 +508,10 @@ Hello, Ada!
 ## In V4
 
 Since 0.16.0 every release archive carries a V4 preview compiler, which you
-reach through `freak v4`. It wants absolute paths:
+reach by adding `--v4` to the commands you know:
 
 ```sh
-freak v4 build /abs/path/hello.fk --output=/abs/path/hello
-/abs/path/hello
+freak run hello.fk --v4
 ```
 
 The V4 notes in this book are checked with exactly that preview, the one inside
@@ -547,11 +541,9 @@ script, a file of statements with no `main`, does not build in V4:
 
 {{v4:toplevel_statement}}
 
-V4's diagnostics look different from V3's. The fields are separated by bars:
-`2` is the severity, `0@68:88` is file 0 from position 68 to position 88, then
-come the message and a detail or hint. V4 is built to hand these to an editor,
-which turns the positions into underlines. A readable command-line presentation
-is still to come.
+V4 lays its diagnostics out like V3's: the message, the file, line and column,
+and the source line with the place marked. A detail or a hint follows the
+marks.
 
 **`say` prints values.** Like V3, V4 prints a word, a whole number, a decimal
 number or a truth value, and fills in `{name}` inside a word. The listing
@@ -569,10 +561,9 @@ You installed FREAK and confirmed the installation with `freak doctor`. You
 wrote a program with one task, `main`, containing one statement, `say`, and saw
 that a FREAK program is built into a native executable by way of LLVM and
 Clang. You know three commands: `freak run` to build and run, `freak build` to
-build only, and `freak check` to look for errors quickly without the standard
-library. You created a project with `freak init`.
+build only, and `freak check` to look for errors quickly without building. You created a project with `freak init`.
 
-You also met V4 for the first time through `freak v4`, and saw that it runs
+You also met V4 for the first time through `--v4`, and saw that it runs
 the same first program and insists on keeping statements inside tasks.
 
 [Chapter 2](book-guessing-game.html) puts these pieces to work in a real

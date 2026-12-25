@@ -132,7 +132,7 @@ These are the `hangar` subcommands.
 | `hangar add <name> --path <dir>` | Add a local path dependency |
 | `hangar add <name> <repo> [version]` | Add a dependency from a git repo |
 | `hangar remove <name>` | Remove it |
-| `hangar install` | Download all dependencies into `hangar_modules/` |
+| `hangar install` | Download all dependencies into the project's `.freak/store/` |
 | `hangar install freak` | Install or update the FREAK toolchain itself |
 | `hangar update [package]` | Re-resolve and update `hangar.lock` |
 | `hangar outdated` | Report packages behind their constraint |
@@ -142,8 +142,8 @@ These are the `hangar` subcommands.
 | `hangar auth login` / `hangar auth status` / `hangar auth logout` | Sign in, see who you are, sign out (`hangar login` / `hangar logout` are shortcuts) |
 | `hangar publish [--dry-run]` | Publish to the registry. Needs a changelog entry for the version (since 0.16.0) |
 | `hangar std status\|list\|update\|install <file>\|use\|rollback\|pin\|unpin\|prune` | Manage [standard library bundles](#standard-library-bundles) (since 0.16.0) |
-
-`hangar search` from the specification does not exist in this build.
+| `hangar search <words>` | Find packages on the registry by name or description (since 0.16.1) |
+| `hangar tree` | Draw the locked dependency graph (since 0.16.1) |
 
 > [!note]
 > Since 0.16.0 Hangar only requires that you own the project folder. Projects
@@ -254,8 +254,8 @@ directly — see [Standard library](stdlib.html#stdversion).
 
 ### From a clean checkout
 
-Commit `hangar.toml` and `hangar.lock`. Leave `hangar_modules/` out of version
-control: `hangar install` fills it again. On a fresh clone:
+Commit `hangar.toml` and `hangar.lock`. Leave `.freak/` and `hangar_modules/`
+out of version control: `hangar install` fetches the packages again. On a fresh clone:
 
 ```sh
 hangar install

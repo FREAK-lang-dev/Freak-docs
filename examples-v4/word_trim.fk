@@ -1,5 +1,6 @@
 task main() -> int {
     pilot callsign = "  Valkyrie-1  "
-    say callsign.trim()
+    say callsign.trim().to_upper()
+    for each part in "fuel,ammo".split(",") { say part }
     give back 0
 }

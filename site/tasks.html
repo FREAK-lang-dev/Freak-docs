@@ -17,7 +17,7 @@
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.0 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -229,10 +229,10 @@ cat</code></pre>
 <div class="tablewrap"><table><thead><tr><th>Feature</th><th>Status</th></tr></thead><tbody><tr><td>Generic parameters <code>task f&lt;T&gt;(...)</code></td><td>V4 — <code>expected &#x27;(&#x27;, found &#x27;&lt;&#x27;</code></td></tr><tr><td>Named call arguments</td><td>V4</td></tr><tr><td>Default parameter values</td><td>V4</td></tr><tr><td>Variadic parameters</td><td>V4</td></tr><tr><td>Closures / lambdas <code>|x| =&gt; x * 2</code></td><td>V4 — <code>|</code> cannot start an expression</td></tr><tr><td>Arrow bodies <code>=&gt; expr</code></td><td>V4</td></tr><tr><td><code>done</code> as a block terminator</td><td>V4</td></tr><tr><td>Returning <code>maybe&lt;T&gt;</code> or <code>result&lt;T,E&gt;</code></td><td>V4 — no such types</td></tr><tr><td><code>?</code> error propagation, <code>or else</code></td><td>V4</td></tr><tr><td>Visibility modifiers <code>launch</code> / <code>launch(package)</code></td><td>V4</td></tr></tbody></table></div>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.0 (Afterburner)</strong>.
-      129/129 examples match their reviewed expected output. Illustrative snippets
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.0, built from <strong>6704b88562</strong> (2026-11-30); 61/61 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#declaring-a-task">Declaring a task</a></li><li><a href="#give-back"><code>give back</code></a></li><li><a href="#calling">Calling</a></li><li><a href="#order-does-not-matter">Order does not matter</a></li><li><a href="#main"><code>main</code></a></li><li><a href="#parameters-are-by-value">Parameters are by value</a></li><li><a href="#instance-and-associated-methods">Instance and associated methods</a></li><li><a href="#the-pipe-operator">The pipe operator</a></li><li><a href="#extern-tasks"><code>extern</code> tasks</a></li><li><a href="#what-tasks-cannot-do">What tasks cannot do</a></li></ul></aside>

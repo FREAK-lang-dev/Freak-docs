@@ -1,5 +1,7 @@
 task main() -> int {
     pilot fuel = [40, 75, 20]
     say fuel.pop()
+    say fuel.contains(75)
+    say ["Hayase", "Suzumiya"].join(", ")
     give back 0
 }

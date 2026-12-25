@@ -178,10 +178,8 @@ type error: call to 'array_join' argument 1 expects int, got List<word>
 The `array_*` **builtins** are more forgiving — `array_len`, `array_get`,
 `array_set`, `array_push` accept either. Builtins bridge; library tasks do not.
 
-> [!warn]
-> `array_unique()` is broken in the shipping compiler: it returns `0` and
-> empties the array, so deduplicate by hand. (`array_sort_word()` segfaulted up
-> to 0.15.x and works since 0.16.0.)
+To drop repeats, sort the array, call `array_unique()`, and read as many
+elements from the front as it gives back.
 
 ## Step 6 — Choosing between them
 
