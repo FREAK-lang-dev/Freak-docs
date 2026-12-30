@@ -179,9 +179,9 @@ Takemikazuchi thrust=880</code></pre>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- `impl Shape { ... }` attaches methods.</span>
-<span class="c-com">-- A method whose first parameter is `lend self` is an instance method,</span>
-<span class="c-com">-- called as `value.method(args)`.</span>
-<span class="c-com">-- A method without it is an associated method,</span>
+<span class="c-com">-- A method whose first parameter is `self` is an instance method, called as</span>
+<span class="c-com">-- `value.method(args)`. `lend self` borrows the value instead of taking it.</span>
+<span class="c-com">-- A method with no `self` is an associated method,</span>
 <span class="c-com">-- called as `Shape::method(args)`.</span>
 <span class="c-kw">shape</span> <span class="c-type">Rect</span> {
     w<span class="c-op">:</span> <span class="c-type">int</span>

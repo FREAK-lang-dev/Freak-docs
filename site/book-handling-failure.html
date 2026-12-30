@@ -413,7 +413,7 @@ fuel too low to launch</code></pre>
 <p>This program prints two lines and exits with code 3. In a shell, <code>echo $?</code> straight afterwards prints <code>3</code>. Use different codes for different failures when a script will act on them.</p>
 <p><code>process::exit</code> is for the expected kind of failure at the top of a program, in <code>main</code> or close to it: a missing argument, an input file that cannot be read. Deep inside a task it is usually the wrong tool, because it takes the decision away from every caller in between.</p>
 <h3 id="panic"><code>panic</code><a class="anchor" href="#panic" aria-label="Link to this section">#</a></h3>
-<p><code>panic(message)</code> is for mistakes. It prints <code>PANIC:</code> and the message to the error stream and ends the program with exit code 1:</p>
+<p><code>panic(message)</code> is for mistakes. It prints <code>PANIC:</code> and the message to the error stream and ends the program with exit code 101:</p>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/book_failure_panic.fk</span>

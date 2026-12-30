@@ -146,12 +146,12 @@
     }
 
     <span class="c-com">-- With self: an instance method, called value.rank()</span>
-    <span class="c-kw">task</span> <span class="c-fn">rank</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">task</span> <span class="c-fn">rank</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
         <span class="c-kw">if</span> <span class="c-type">self</span>.sorties <span class="c-op">&gt;=</span> <span class="c-num">50</span> { <span class="c-kw">give back</span> <span class="c-str">&quot;veteran&quot;</span> }
         <span class="c-kw">give back</span> <span class="c-str">&quot;rookie&quot;</span>
     }
 }</code></pre></div>
-<p>Write <code>self</code> bare, never <code>self: Aviator</code> — the compiler fills in the owning shape.</p>
+<p>Write <code>self</code> without a type, never <code>self: Aviator</code>: the compiler fills in the owning shape. <code>lend</code> borrows the value for the call. Without it the method takes the value over, and you could not use <code>takeru</code> again afterwards.</p>
 <h2 id="step-7-loops">Step 7 — Loops<a class="anchor" href="#step-7-loops" aria-label="Link to this section">#</a></h2>
 <p>Three of the loop forms. <a href="control-flow.html">Control flow</a> has the rest, including <code>for each</code> and <code>while</code>:</p>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>

@@ -120,8 +120,8 @@ Hex escapes: FREAK</code></pre>
   </div>
 </figure>
 <p>A word that needs to carry arbitrary bytes, a zero included, is a <code>ByteBuffer</code>. Chapter 10 covers it.</p>
-<h2 id="length-counts-bytes">Length counts bytes<a class="anchor" href="#length-counts-bytes" aria-label="Link to this section">#</a></h2>
-<p><code>length()</code> gives the size of a word in <em>bytes</em>, the units in which the text is stored. FREAK stores text as UTF-8, where each ASCII character, the unaccented Latin letters, digits and common punctuation, takes one byte, and every other character takes two, three or four.</p>
+<h2 id="characters-and-bytes">Characters and bytes<a class="anchor" href="#characters-and-bytes" aria-label="Link to this section">#</a></h2>
+<p><code>length()</code> gives the number of characters in a word. That is not always its size in <em>bytes</em>, the units in which the text is stored. FREAK stores text as UTF-8, where each ASCII character, the unaccented Latin letters, digits and common punctuation, takes one byte, and every other character takes two, three or four.</p>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/book_words_length.fk</span>
@@ -135,6 +135,7 @@ Hex escapes: FREAK</code></pre>
     <span class="c-kw">pilot</span> accented <span class="c-op">=</span> <span class="c-str">&quot;Café&quot;</span>
     <span class="c-kw">say</span> plain.<span class="c-fn">length</span>()
     <span class="c-kw">say</span> accented.<span class="c-fn">length</span>()
+    <span class="c-kw">say</span> accented.<span class="c-fn">byte_length</span>()
     <span class="c-kw">say</span> <span class="c-fn">string_char_count</span>(accented)
     <span class="c-kw">say</span> plain.<span class="c-fn">char_at</span>(<span class="c-num">0</span>)
     <span class="c-kw">say</span> plain.<span class="c-fn">char_at</span>(<span class="c-num">4</span>)
@@ -143,12 +144,13 @@ Hex escapes: FREAK</code></pre>
     <div class="ex-out-head">Program output</div>
     <pre class="stdout"><code>8
 4
+5
 4
 V
 y</code></pre>
   </div>
 </figure>
-<p><code>length()</code> counts characters, so <code>Café</code> is 4 long. V3.5 counts bytes there and says 5, because <code>é</code> takes two; <code>string_char_count</code> counts characters on both compilers, and <code>byte_length()</code> counts bytes on both.</p>
+<p><code>length()</code> counts characters, so <code>Café</code> is 4 long. V3.5 counts bytes there and says 5, because <code>é</code> takes two. <code>byte_length()</code> counts bytes, and <code>string_char_count</code> counts characters on both compilers.</p>
 <p><code>char_at(4)</code> gives back a word holding the character at that position, counting from 0. With <code>--v3.5</code> it gives back a byte, which can cut a character in half, and <code>plain[0]</code> means the same thing; V4 has no <code>[ ]</code> on words.</p>
 <div class="callout warn"><div class="callout-title">Careful</div><p>With <code>--v3.5</code>, index into a word only when you know its text is ASCII: a callsign, a code, a number. <code>&quot;Café&quot;.char_at(3)</code> gives back half of the <code>é</code>, which prints as a replacement character or as nothing at all, depending on your terminal.</p></div>
 <h2 id="methods">Methods<a class="anchor" href="#methods" aria-label="Link to this section">#</a></h2>
@@ -528,7 +530,7 @@ FREAK V4: 1 error after the mir stage; no program was produced</code></pre>
 <h2 id="planned">Planned<a class="anchor" href="#planned" aria-label="Link to this section">#</a></h2>
 <div class="callout planned"><div class="callout-title">Planned</div><p>The specification describes <code>slice(from, to)</code> with an end position, a <code>chars()</code> iterator over characters, and a <code>char</code> type for one character. V3 has none of these. V4 has <code>char</code> already, as Chapter 3 showed.</p></div>
 <h2 id="summary">Summary<a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
-<p>A word is UTF-8 text. <code>length()</code> and indexing count bytes, which equal characters only for ASCII, and <code>string_char_count</code> counts characters. Methods never change a word; they give back new values. <code>substring</code> takes a start and a length. <code>split</code> and <code>join</code> convert between a word and a list. <code>==</code> compares contents and <code>&lt;</code> orders byte by byte, with uppercase before lowercase.</p>
+<p>A word is UTF-8 text. <code>length()</code> and <code>char_at</code> count characters and <code>byte_length()</code> counts bytes; the two agree only for ASCII. With <code>--v3.5</code>, <code>length()</code> and indexing count bytes. Methods never change a word; they give back new values. <code>substring</code> takes a start and a length. <code>split</code> and <code>join</code> convert between a word and a list. <code>==</code> compares contents and <code>&lt;</code> orders byte by byte, with uppercase before lowercase.</p>
 <p>Interpolation takes any expression that gives a word, int, num or bool. <code>+</code> joins words only, so convert numbers with <code>to_word()</code>, and use <code>word_builder</code> when you build a long word in a loop. <code>parse_int()</code> and <code>parse_num()</code> are checked through a sticky <code>parse_status()</code>; <code>to_int()</code> and <code>to_num()</code> are not checked at all.</p>
 <p><a href="book-shapes.html">Chapter 7</a> introduces shapes, the types you define yourself.</p>
     </article>
@@ -539,7 +541,7 @@ FREAK V4: 1 error after the mir stage; no program was produced</code></pre>
       <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
-  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#writing-a-word">Writing a word</a></li><li><a href="#length-counts-bytes">Length counts bytes</a></li><li><a href="#methods">Methods</a></li><li><a href="#splitting-and-joining">Splitting and joining</a></li><li><a href="#comparing-words">Comparing words</a></li><li><a href="#interpolation-exactly">Interpolation, exactly</a></li><li><a href="#joining-words-with">Joining words with <code>+</code></a></li><li><a href="#building-a-word-from-many-pieces">Building a word from many pieces</a></li><li><a href="#from-words-to-numbers">From words to numbers</a></li><li><a href="#the-standard-librarys-word-tasks">The standard library&#x27;s word tasks</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>
+  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#writing-a-word">Writing a word</a></li><li><a href="#characters-and-bytes">Characters and bytes</a></li><li><a href="#methods">Methods</a></li><li><a href="#splitting-and-joining">Splitting and joining</a></li><li><a href="#comparing-words">Comparing words</a></li><li><a href="#interpolation-exactly">Interpolation, exactly</a></li><li><a href="#joining-words-with">Joining words with <code>+</code></a></li><li><a href="#building-a-word-from-many-pieces">Building a word from many pieces</a></li><li><a href="#from-words-to-numbers">From words to numbers</a></li><li><a href="#the-standard-librarys-word-tasks">The standard library&#x27;s word tasks</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>
 </div>
 <script src="assets/search-index.js"></script>
 <script src="assets/app.js"></script>
