@@ -2,6 +2,12 @@
 
 > There is no colour library. You write ANSI escape sequences into `word` values yourself — so this page is the full code reference.
 
+> [!note]
+> The listings here are V3.5 programs: build them with `--v3.5`. V4, the default
+> compiler, has no `\x` escapes yet and keeps only `fixed pilot` constants outside
+> tasks. There, make the escape character with `char_to_word(27)`:
+> `char_to_word(27) + "[1m"`.
+
 FREAK has no `std::term`, no `Color` type and no formatting helpers. Colour
 works because two things are true:
 

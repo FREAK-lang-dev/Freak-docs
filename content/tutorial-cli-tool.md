@@ -2,6 +2,12 @@
 
 > Read arguments, read a file, count what is in it, and print a coloured report that respects `NO_COLOR`. About 25 minutes.
 
+> [!note]
+> The listings here are V3.5 programs: build them with `--v3.5`. V4, the default
+> compiler, has no `\x` escapes yet and keeps only `fixed pilot` constants outside
+> tasks. There, make the escape character with `char_to_word(27)`:
+> `char_to_word(27) + "[1m"`.
+
 By the end you will have a small `wc`-style tool. Along the way: the argument
 API, file I/O without `result<T,E>`, hand-rolled text scanning, ANSI colour,
 and exit codes.

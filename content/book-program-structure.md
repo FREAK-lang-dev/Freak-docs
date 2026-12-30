@@ -188,7 +188,7 @@ manifest in full, and Chapter 23 will cover Hangar and packages.
 
 ## In V4
 
-Inside a project, `freak build --v4` reads the same `hangar.toml` and builds its
+Inside a project marked `edition = "alternative-4"`, `freak build` uses V4. It reads the same `hangar.toml` and builds its
 modules and packages. Within one file, every task is visible everywhere, as in
 V3.
 

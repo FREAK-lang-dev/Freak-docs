@@ -111,14 +111,13 @@ The standard library has two sorting tasks, `list_sort_int` and
 
 {{example:book_lists_sort}}
 
-Look at the second line of output. `list_sort_int` gives back the sorted list,
-and the list you passed in is sorted too: they sort in place and give back the
-same list. If you need the original order as well, push the elements into a new
-list with a loop and sort that one. Words sort by bytes, as Chapter 6
+`list_sort_int` takes the list and gives back the sorted one. V4 does not let
+you use a list after giving it away, so the listing passes a copy,
+`ranges.clone()`, and the original keeps its order. Words sort by bytes, as Chapter 6
 explained, so `Hayase` with its capital letter comes before `kagami`.
 
-This listing builds in the default mode only. Under `--strict-borrow`, passing
-`ranges` to the task moves it, so it cannot be printed afterwards.
+Without `.clone()`, V4 refuses the later `ranges.join(" ")`. V3.5 allows it and
+sorts the original in place, so both lines would show the sorted order.
 
 ## Lists of shapes
 

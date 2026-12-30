@@ -1,6 +1,6 @@
 # Compiler CLI
 
-> Every subcommand and flag the shipping V3 `freak` binary actually recognises.
+> Every subcommand and flag the `freak` binary actually recognises.
 
 ```sh
 freak <command> [file.fk] [options]
@@ -15,14 +15,15 @@ command and flag.
 |---|---|
 | `freak build <file.fk>` | Compile to a native binary beside the source |
 | `freak run <file.fk>` | Build, then execute |
-| `freak check <file.fk>` | Lex, parse and type-check only for errors, without building. Add `--v4` for V4 |
+| `freak check <file.fk>` | Lex, parse and type-check only for errors, without building |
 | `freak transpile <file.fk>` | Emit `.c` or `.ll` and stop |
 | `freak init NAME [--template=cli\|lib\|http]` | Create a project: manifest, sources and a test |
 | `freak doctor` | Validate the toolchain and payload |
 | `freak upgrade` | Download and stage a newer FREAK |
-| `freak build\|run\|check\|test --v4` | The same command with the bundled V4 compiler; see [below](#the-bundled-v4-preview) |
-| `freak v4 check\|emit\|build FILE.fk [--output=ABS]` | Run the bundled V4 preview compiler (since 0.16.0); see [below](#the-bundled-v4-preview) |
-| `freak bootstrap-v4 --source=DIR --output=NEW_DIR` | Build a V4 preview yourself from a source checkout |
+| `freak uninstall` | Remove FREAK: the install, its cache, the Hangar sign-in and the PATH entries. Asks first |
+| `freak build\|run\|check\|test --v3.5` | The same command with V3.5 instead of V4; see [below](#v4-and-v35) |
+| `freak v4 check\|emit\|build FILE.fk [--output=ABS]` | Call the V4 compiler directly; see [below](#v4-and-v35) |
+| `freak bootstrap-v4 --source=DIR --output=NEW_DIR` | Build V4 yourself from a source checkout |
 | `hangar <cmd>` | Package manager, its own command; see [below](#hangar) |
 | `freak version`, `freak --version`, `freak -V` | Print the version. `--verbose` adds the compiler, runtime and library versions that have to match |
 | `freak help`, `freak --help`, `freak -h` | List every command and flag |
@@ -135,9 +136,8 @@ Follow each runtime API's ownership and release rules, especially at the
 [native FFI boundary](ffi.html).
 
 [Tasks in the Freak Book](book-tasks.html) shows an ordinary word argument
-that moves and a separate V4 preview example that lends instead. The bundled
-V4 preview checks ownership without this switch; do not pass it to
-`freak v4`.
+that moves and a separate V4 example that lends instead. V4
+always checks ownership; passing this switch selects V3.5.
 
 ## Backends compared
 
@@ -204,44 +204,33 @@ comparison and `^`-constraint logic you can call directly — see
 > an app, `entry`, which both `freak init` and `hangar init` write. See
 > [Hangar & packages](hangar.html).
 
-## The bundled V4 preview
+## V4 and V3.5
 
-Since 0.16.0 every release archive carries a prebuilt V4 preview compiler under
-`v4/`, and the installers put it at `<install root>/v4/`. Add `--v4` to a
-command to use it:
+Since 0.17.0 `freak build`, `run`, `check` and `test` use V4 for a single file,
+and for a project when its `hangar.toml` and that of every package it uses say
+`edition = "alternative-4"`. Any other project keeps V3.5, with a one-line note
+saying why.
 
 ```sh
-freak build app.fk --v4
-freak run app.fk --v4
-freak check app.fk --v4
-freak build app.fk --v4 -g      # line tables for gdb and lldb
+freak build app.fk               # V4
+freak build app.fk --v3.5        # V3.5
+freak build app.fk --v4          # V4, also for a project that would get V3.5
+freak build app.fk -g            # line tables for gdb and lldb
+freak build app.fk --shared      # a .dll or .so; not on macOS yet
 ```
 
-In a project, leave the file name out. Since 0.16.2 `freak build --v4` also
-builds projects with Git and registry packages, with the same `hangar.lock` as
-`freak build`. The
+`FREAK_DEFAULT_COMPILER=v3.5` keeps V3.5 for a whole shell or CI job. The
+options `--c`, `--llvm-text` and `--strict-borrow` belong to V3.5 and select it.
+The
 [migration guide](https://github.com/FREAK-lang-dev/Freak-lang/blob/main/docs/v4-migration.md)
 lists what changes for a V3.5 program.
 
-`freak v4` calls the compiler itself. It forwards its arguments and returns the
-exit status:
+`freak v4` calls the compiler itself. Its paths must be absolute:
 
 ```sh
 freak v4 --version
-freak v4 check /abs/path/app.fk
 freak v4 build /abs/path/app.fk --output=/abs/path/app
 ```
-
-It is a preview, not the supported compiler. With `freak v4`, paths must be
-absolute. The output folder must be owned by you and not writable by other
-users (so `/tmp` itself is refused), and Clang 15 or newer is needed. Without
-`--v4`, `freak build` stays the V3 compiler this site documents.
-
-> [!warn]
-> On Windows, V4 in 0.16.2 needs the LLVM-MinGW Clang (what the installer sets
-> up when Clang is missing), not the one from Visual Studio, and it refuses to
-> write to folders on a second drive such as `D:`. Build under your user folder
-> on `C:`.
 
 ## Environment
 

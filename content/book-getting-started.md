@@ -36,13 +36,13 @@ directory in place of `/home/you`:
 > Detected platform: linux-x64
 > Clang is available
 > Fetching latest release...
-> Release: v0.16.2
+> Release: v0.17.0
 > Downloading freak-linux-x64.tar.gz...
 > Verified SHA-256 for freak-linux-x64.tar.gz
 > Extracting distribution...
 > Added /home/you/.freak/bin to PATH in /home/you/.bashrc
 >
-> FREAK v0.16.2 installed successfully!
+> FREAK v0.17.0 installed successfully!
 >   Compiler: /home/you/.freak/bin/freak
 >   Hangar:   /home/you/.freak/bin/hangar
 >   Runtime:  /home/you/.freak/runtime/
@@ -78,7 +78,8 @@ line does not appear. In that case put the `export` line in your shell's
 startup file yourself.
 
 On Linux and macOS, that block and the `~/.freak` directory are the whole
-installation. To remove FREAK, delete both. On Windows the installer changes
+installation. `freak uninstall` removes both; it lists what it will delete and
+asks first, and never touches your projects. On Windows the installer changes
 your user `PATH` and, when it finds Clang, sets a user variable named
 `FREAK_CLANG`.
 
@@ -142,7 +143,7 @@ freak --version
 ```
 
 ```text
-freak 0.16.2 (Afterburner)
+freak 0.17.0 (Takemikazuchi)
 ```
 
 If your shell answers `command not found`, the `PATH` change has not taken
@@ -224,40 +225,22 @@ freak run hello.fk
 The compiler reports what it is doing, then your program runs:
 
 ```text
-  ╭─────────────────────────────────────────────╮
-  │  ⚡ FREAK  hello.fk
-  │    Backend: LLVM IR  Profile: O2
-  ╰─────────────────────────────────────────────╯
+  ⚡ F R E A K  run  ›  hello.fk        v0.17.0 Takemikazuchi
+     V4 compiler, ownership checks on
+  ─────────────────────────────────────────────
+   ✓  V4 compiler                        266 ms
 
-  ✓  Sources & packages (0ms)
-  ✓  Lexing (0ms)
-  ✓  Parsing (0ms)
-  ✓  Type checking (0ms)
-  ✓  Emit LLVM (IRBuilder) (6ms)
-  ✓  Native binary (103ms)
-
-  ╭─────────────────────────────────────────────╮
-  │  ✨ BUILD SUCCESSFUL
-  ├─────────────────────────────────────────────┤
-  │   Binary: hello
-  │   Time:   152ms
-  ╰─────────────────────────────────────────────╯
-
-  "The only ones who should kill are those prepared to be killed."
-
-  ╭─────────────────────────────────────────────╮
-  │  ▸ RUNNING  hello
-  ╰─────────────────────────────────────────────╯
-
+  ▸▸▸ RUNNING  hello  (output below is the program's own)
+  ─────────────────────────────────────────────
 Hello, FREAK!
 
-  ✓ DONE (3ms)
+  ─────────────────────────────────────────────
+  ✓ DONE   program 22 ms  ·  build + checks 285 ms
 ```
 
 `Hello, FREAK!` is your program's output. Everything around it comes from the
-compiler. This is the plain report, as a pipe or a log file gets it. In a
-terminal the same stages are animated, and `--no-animation` keeps them still.
-The quotation changes from build to build; yours will differ.
+compiler, and is left out when the output goes to a pipe or a file. In a
+terminal the report is animated, and `--no-animation` keeps it still.
 
 You have written, compiled and run a FREAK program.
 
@@ -298,30 +281,22 @@ statements on one line, but the convention is one statement per line. The body i
 four spaces, which is the convention in FREAK code, but indentation is for
 readers. The compiler finds the structure from the braces.
 
-### Reading the build report
+### What the compiler did
 
-The lines between the first two boxes are the stages your program went
-through.
+The V4 compiler read your file, checked that every value has the type its use
+requires and that nothing is used after it was given away, and turned the
+program into LLVM's intermediate form. Clang then linked it with FREAK's runtime
+into a program your machine can run.
 
-| Stage | What happens |
-|---|---|
-| Sources & packages | Your file, the standard library and any packages are collected |
-| Lexing | The text is cut into tokens: names, numbers, words, punctuation |
-| Parsing | The tokens are arranged into the structure of the program |
-| Type checking | Every value is checked to have the type its use requires |
-| Emit LLVM | The checked program is turned into LLVM's intermediate form, and that into machine code |
-| Native binary | Clang links it with FREAK's runtime into a program your machine can run |
-
-Before compiling, `freak run` places the standard library in front of your
-program and compiles the two together, leaving out the tasks your program never
-uses. That is why standard-library tasks are available without importing
-anything, and it has consequences for how names work that Chapter 4 and Part IV
-come back to.
+Standard-library tasks need a `use` line in V4, such as
+`use std::string::{string_reverse}`. `say`, `ask` and the methods on words and
+numbers need nothing.
 
 ### When something is wrong
 
 Compilers are met mostly through their complaints, so make some mistakes on
-purpose. Delete the closing quote:
+purpose. The messages below are V3.5's, from a build with `--v3.5`; V4 refuses
+the same programs in slightly different words. Delete the closing quote:
 
 {{diagnostic:book_unterminated_word}}
 
@@ -344,7 +319,8 @@ and the program has nowhere to start, so it does not build:
 {{diagnostic:book_no_entry}}
 
 The message mentions a second possibility, a file of statements with no
-`main` at all. That is a script, and Chapter 4 shows how it runs.
+`main` at all. That is a script. It needs `--v3.5`, and Chapter 4 shows how it
+runs.
 
 ## Building, running and checking
 
@@ -360,7 +336,6 @@ This stops after the build. Look at the directory afterwards:
 ```text
 hello
 hello.fk
-hello.obj.ib.o
 ```
 
 `hello` is the program. It is an ordinary native executable, and you can run it
@@ -381,12 +356,6 @@ another machine with the same operating system and processor, and it runs
 there using only the system libraries that every program on that machine
 uses.
 
-`hello.obj.ib.o` is your program as machine code before linking, and is safe to
-delete. To read the LLVM IR the compiler works with, build with `--llvm-text`,
-which writes `hello.fk.ll`. After `freak run`
-you will also find `hello.freak-run-cache`. It lets a second `freak run` of an
-unchanged file skip the build and start the program at once.
-
 The third command neither builds nor runs:
 
 ```sh
@@ -394,17 +363,10 @@ freak check hello.fk
 ```
 
 ```text
-  ⚙ CHECKING hello.fk
-
-  ✓  Lexing (0ms)
-  ✓  Parsing (0ms)
-  ✓  Type checking (0ms)
-
-  ✨ PASSED -- no type errors found
+FREAK V4: checked hello.fk
 ```
 
-`check` runs the first three stages and stops. It is fast, because it never
-calls Clang.
+`check` looks for errors and stops. It is fast, because it never calls Clang.
 
 | Command | Builds | Runs |
 |---|---|---|
@@ -458,6 +420,7 @@ sortie/
 name = "sortie"
 version = "0.1.0"
 kind = "app"
+edition = "alternative-4"
 entry = "src/main.fk"
 readme = "README.md"
 license_file = "LICENSE"
@@ -507,31 +470,26 @@ Hello, Ada!
 
 ## In V4
 
-Since 0.16.0 every release archive carries a V4 preview compiler, which you
-reach by adding `--v4` to the commands you know:
+Since 0.17.0 V4 is the compiler behind `freak run`, `freak build` and
+`freak check`. Everything you ran in this chapter used it. The older compiler,
+V3.5, is still in every install:
 
 ```sh
-freak run hello.fk --v4
+freak run hello.fk --v3.5
 ```
 
-The V4 notes in this book are checked with exactly that preview, the one inside
-the release the book is pinned to, so you can rerun every V4 listing with the
-compiler you just installed. The badge on a V4 listing names the commit the
-preview was built from.
-
-V4 builds and runs this version of the first program:
+A listing with a `--v3.5` badge needs that flag. V4 also runs this version of
+the first program:
 
 {{v4:hello}}
 
-It is not quite the program you wrote for V3. The differences are the first
-concrete things to know about V4.
+A few things are worth knowing about it.
 
 **`-> int` on `main` is optional.** The arrow after the parentheses says that
 `main` gives back a whole number, and `give back 0` does it. That number
 becomes the program's exit code, the value the operating system receives when
 the program ends. Zero means success. Many V4 listings in this book use it to
-report a result. A task with no arrow gives nothing back, as in V3, so the
-program you wrote for V3 builds unchanged:
+report a result. A task with no arrow gives nothing back:
 
 {{v4:main_without_type}}
 
@@ -563,8 +521,8 @@ that a FREAK program is built into a native executable by way of LLVM and
 Clang. You know three commands: `freak run` to build and run, `freak build` to
 build only, and `freak check` to look for errors quickly without building. You created a project with `freak init`.
 
-You also met V4 for the first time through `--v4`, and saw that it runs
-the same first program and insists on keeping statements inside tasks.
+You also know that V4 is the default compiler, that it keeps statements inside
+tasks, and that `--v3.5` picks the older one.
 
 [Chapter 2](book-guessing-game.html) puts these pieces to work in a real
 program: a number-guessing game that reads what you type.

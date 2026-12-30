@@ -31,30 +31,26 @@ the book explains how the compilers work, for readers who want that.
 
 Three things carry the name FREAK, and it matters which one you are talking to.
 
-**V3** is the compiler you can install. It is written in FREAK and compiles
-itself. Every release so far, including the current one, is V3. When this book
-says something works, it means it works in V3.
+**V4** is the default compiler since 0.17.0: `freak build`, `run`, `check` and
+`test` use it. It is a new design, built from separate stages that each record
+what they learned, so that an editor can ask questions about your code while you
+type. It is written in FREAK and compiles itself.
 
-**V4** is the next compiler, being built beside V3 in the same repository. Its
-project name is Maverick. It is a new design. V3 compiles a program from start
-to finish in one go. V4 is built from separate stages that each record what
-they learned, so that an editor can ask questions about your code while you
-type. V4 has no release of its own yet, but since 0.16.0 every V3 release
-carries a preview of it, which you run with `freak run --v4`. V4 already compiles
-itself and runs real programs, and it already differs from V3 in ways you will
-meet in the first chapter.
+**V3**, by its full name V3.5, was the default up to 0.16. It is in the same
+install: add `--v3.5` to a command to use it. Projects that aren't marked for
+V4, or that use packages that aren't, keep building with it, and `freak` prints
+a note saying so.
 
 **The specification** is a document in the compiler repository,
 `freak-full-bible.md`, which everyone calls the bible. It describes the whole
 language as it is meant to be. Neither compiler implements all of it. V3
-implements a core. V4 implements much more. Since 0.16.2 it also loads packages
-and has most of V3's standard library.
+implements a core. V4 implements much more.
 
 > [!note]
-> Releases 0.13 to 0.15 of the V3 compiler printed the name Maverick too.
-> Since 0.16.0 it is Afterburner: `freak --version` answers `freak 0.16.2 (Afterburner)`. In this book
-> "V3" always means the compiler you install, and "V4" always means the new one
-> under development.
+> This book was written while V3.5 was the default and is being moved to V4.
+> Every listing builds with the 0.17.0 compiler, and one that needs V3.5 has a
+> `--v3.5` badge. Text that says "V3" describes V3.5 and may not hold for V4;
+> the *In V4* section of each chapter lists the differences.
 
 ## How the book marks what is real
 
@@ -62,17 +58,17 @@ A book about a language that is still being built could easily describe three
 different languages at once without telling you. This one separates them, in
 the same way on every page.
 
-### Ordinary text is V3, and it has been run
+### Listings have been run
 
-Outside the sections and boxes described below, everything you read describes
-the released V3 compiler. Listings are not typed into the page. Each one is a
-real file that was compiled with the released compiler and run, and whose
+Listings are not typed into the page. Each one is a real file that was compiled
+with the released compiler, by plain `freak build` or, where the badge says so,
+with `--v3.5`, and run, and whose
 output was compared with what the book says it prints. A listing looks like
 this:
 
 {{example:book_hello}}
 
-The file name, the two badges and the output all come from that run. If a
+The file name, the badges and the output all come from that run. If a
 later release changes what the program prints, this page fails its check and
 has to be corrected before it can be published again.
 
@@ -91,17 +87,17 @@ runs.
 ### "In V4" sections are one build of V4
 
 V4 changes quickly. A sentence about it is only true of the build it was
-checked against, so the book pins exactly one: the V4 preview that ships inside
-the V3 release this book is checked with, which you run as `freak v4`. Each
+checked against, so the book pins exactly one: the V4 compiler in the
+release this book is checked with. Each
 chapter keeps what it has to say about V4 together, under a heading *In V4*
-near its end. A V4 listing carries the commit that preview was built from in
+near its end. A V4 listing carries the commit it was built from in
 its badge:
 
 {{v4:hello}}
 
 When V4 rejects a program, the listing shows the diagnostic V4 printed. When V4
 has not caught up with V3 yet, the section says so plainly. Read every V4
-statement as "in this preview", never as "in the finished V4".
+statement as "in this release".
 
 > [!maverick]
 > Now and then a V4 difference is worth a mention in the middle of a chapter.

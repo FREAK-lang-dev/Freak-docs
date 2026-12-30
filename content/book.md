@@ -22,8 +22,9 @@ book never blurs them.
 
 | Mark | Means | Checked against |
 |---|---|---|
-| Ordinary text and listings | It works in **V3**, the compiler you can install | The released V3 compiler: each listing was built, run, and its output compared |
-| **In V4** sections and boxes | The next compiler, **V4**, behaves this way | The V4 preview bundled in that same release (`freak v4`), named on every page |
+| Listings | They work with the release: plain `freak build` (**V4**), or `--v3.5` where the badge says so | Each listing was built, run, and its output compared |
+| Ordinary text | It describes **V3.5**, unless it says V4. The text is being moved to V4 | The listings beside it |
+| **In V4** sections and boxes | The default compiler, **V4**, behaves this way | V4 in that same release, named on every page |
 | **Planned** boxes | The specification describes it; no compiler runs it yet | The specification only. Treat it as a plan, not a promise |
 
 [The introduction](book-introduction.html) explains each of these, and how the

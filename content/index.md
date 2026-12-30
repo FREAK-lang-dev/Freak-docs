@@ -1,11 +1,13 @@
 # FREAK V3
 
-> The complete, verified reference for the language the shipping FREAK V3 compiler actually accepts.
+> The verified reference for FREAK 0.17.0: V3.5 in full, and V4, the default compiler, where the pages say so.
 
 FREAK is a programming language written entirely by AI. Its compiler is
 self-hosted: the compiler that builds FREAK programs is itself written in FREAK.
-This site documents **V3** — the shipping, self-hosted generation that lives
-in `src/compiler/v3/`, as released in 0.16.2 "Afterburner".
+Since 0.17.0 "Takemikazuchi" the default compiler is **V4**. Most reference
+pages here were written for **V3.5**, which every install still carries: add
+`--v3.5` to a command to use it. Every listing was checked with 0.17.0, and one
+that needs V3.5 has a `--v3.5` badge.
 
 {{verified-summary}}
 
@@ -21,7 +23,7 @@ slightly smaller one — a fundamentally smaller one. Roughly a fifth of the
 bible's surface compiles today.
 
 Badged executable examples are real files under `examples/`, compiled by the
-released V3 compiler, executed, and checked against reviewed expected output.
+released compiler, executed, and checked against reviewed expected output.
 Inline illustrative fragments are labelled separately; they are not independently
 verified programs. Proposed or unsupported syntax must not borrow a working
 example's verification badge.
@@ -30,19 +32,19 @@ For the feature-by-feature comparison against the specification, see
 [Bible vs V3](conformance.html). For what to write instead of the features that
 are missing, see [Not in V3](not-in-v3.html).
 
-## Stable and preview
+## Two compilers
 
-One release ships two compilers. Use the stable one unless you are trying V4 on purpose.
-
-| | Stable: V3.5 | Preview: V4 |
+| | Default: V4 | V3.5 |
 |---|---|---|
-| Command | `freak build`, `freak run`, `freak check` | The same with `--v4`: `freak build --v4 app.fk` |
-| Hangar packages and `use pkg::{...}` | Yes | Yes, since 0.16.2 |
-| Standard library (`fs`, `process`, `time`, `json`, `http`, ...) | Yes | Most of it; some calls give back a `result` or need a `use` line, see the [migration guide](https://github.com/FREAK-lang-dev/Freak-lang/blob/main/docs/v4-migration.md) |
-| Generics, closures, `maybe`/`result` and `?`, Map/Set | No, see [Not in V3](not-in-v3.html) | Yes, partly |
-| Diagnostics | Source line and caret | Source line and caret |
-| Documented on this site | Everything outside the V4 notes | Only the V4 notes in The Freak Book, pinned to one commit |
-| Stability | Follows stable releases; changes are listed in the changelog | Changes between commits; no compatibility promise yet |
+| Command | `freak build`, `freak run`, `freak check`, `freak test` | The same with `--v3.5` |
+| Used for | Single files, and projects marked `edition = "alternative-4"` whose packages are marked too | Every other project, with a one-line note saying why |
+| Statements outside `task main()` | Refused | Run in order |
+| Standard library (`string`, `math`, `json`, ...) | Needs a `use std::...` line | Available without one |
+| Generics, closures, `maybe`/`result` and `?`, Map/Set | Yes, partly | No, see [Not in V3](not-in-v3.html) |
+| Using a word, list or shape after giving it away | Refused | Allowed, unless `--strict-borrow` |
+
+The [migration guide](https://github.com/FREAK-lang-dev/Freak-lang/blob/main/docs/v4-migration.md)
+lists every difference.
 
 To install and run your first program, start with
 [The Freak Book, chapter 1](book-getting-started.html).
@@ -128,15 +130,14 @@ older untyped array handle survives, addressed by an `int`.
 
 ## Two backends
 
-V3 emits either LLVM IR or portable C.
+V3.5 emits either LLVM IR or portable C.
 
 | Backend | Flag | Status |
 |---|---|---|
 | LLVM IR | `--llvm` (default) | Full surface, including shapes, methods and `std::ui` |
 | C | `--c` | Scalars, control flow, words, arrays and native calls. Shape storage is *not* a claimed executable path |
 
-If your program uses shapes, use the default LLVM backend. Every example on
-this site was verified through it.
+If your program uses shapes, use the default LLVM backend. V4 always uses LLVM.
 
 ## Where to go next
 

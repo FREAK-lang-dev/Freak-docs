@@ -260,12 +260,12 @@ never `.5`.
 
 {{example:book_num}}
 
-`say` prints a num with up to ten significant digits, and leaves off a
-fractional part that is zero. So `5.0` prints as `5`, and one third prints as
-`0.3333333333`. Very large and very small values are printed in scientific
-notation: `1.23456789e+11` is 1.23456789 times ten to the eleventh.
+`say` prints a num with up to six significant digits (ten with `--v3.5`), and
+leaves off a fractional part that is zero. So `5.0` prints as `5`, and one third
+prints as `0.333333`. Very large and very small values are printed in scientific
+notation: `1.23457e+11` is 1.23457 times ten to the eleventh.
 
-Ten digits is what is *printed*. The value itself is kept more precisely than
+Six digits is what is *printed*. The value itself is kept more precisely than
 that, and this is why `0.1 + 0.2` prints as `0.3` and still is not equal to
 `0.3`. Neither 0.1 nor 0.2 can be stored exactly in binary, and their sum
 differs from the stored 0.3 somewhere past the sixteenth digit. This is true
@@ -377,8 +377,8 @@ the fraction, and mixed arithmetic produces a num.
 
 {{v4:int_and_num}}
 
-Int arithmetic wraps at the limits in V4 today. V3 stops the program instead,
-as the specification says V4 will:
+Int arithmetic that passes the limits stops the program in V4 too, with exit
+code 101 where V3.5 uses 1:
 
 {{v4:overflow_wraps}}
 
@@ -466,7 +466,7 @@ single character.
 > [!planned]
 > The specification defines `big`, a whole number of any size, which cannot
 > overflow, with literals written like `999b`. V3 does not have it, and the
-> V4 preview recognises the type and cannot build it yet.
+> V4 recognises the type and cannot build it yet.
 
 {{v4:big_type}}
 

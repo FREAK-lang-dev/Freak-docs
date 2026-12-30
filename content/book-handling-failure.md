@@ -180,7 +180,17 @@ them:
 
 ```text
 PANIC: no formation slot 5
+
+ --> book_failure_panic.fk:6:14
+  |
+6 |         _ -> panic("no formation slot {slot}")
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = Task: slot_name
 ```
+
+The program exits with status 101. Built with `--v3.5` it prints only the first
+line and exits with 1.
 
 Notice that `slot_name` has no `give back` after the `when`. The compiler knows
 that `panic` never comes back, so an arm that panics counts as an end to that

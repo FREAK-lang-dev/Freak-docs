@@ -283,20 +283,20 @@ The pipe works as it does in V3:
 
 {{v4:pipe}}
 
-In this bundled V4 preview, ordinary by-value calls move a word without a
+In V4, ordinary by-value calls move a word without a
 flag. To let a read-only task use the word and leave it with the caller,
 write `lend` on both the parameter and the argument:
 
 {{v4:word_argument_lent}}
 
-Without the call-site `lend`, the preview rejects the call to that borrowed
+Without the call-site `lend`, V4 rejects the call to that borrowed
 parameter. V3.5 does not parse the borrowed parameter syntax.
 
 ## Planned
 
 > [!planned]
 > The specification writes the arrow form without a return type, leaving it to
-> be inferred: `task square(x: num) => x * x`. The V4 preview builds the
+> be inferred: `task square(x: num) => x * x`. V4 builds the
 > arrow form only when the type is written out. The specification also allows
 > a body with no braces at all, ended by the word `done`, and neither compiler
 > builds that.
