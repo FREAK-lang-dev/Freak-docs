@@ -1,12 +1,14 @@
 -- std/version.fk implements semver parsing and constraint matching.
+use std::version::{ver_parse, ver_major, ver_minor, ver_patch, ver_pre, ver_build, ver_to_string, ver_lt, ver_gt, ver_eq, ver_satisfies}
+
 task main() -> void {
     pilot parsed: word = ver_parse("2.14.1-rc.1+build7")
 
-    say word_from_int(ver_major(parsed))
-    say word_from_int(ver_minor(parsed))
-    say word_from_int(ver_patch(parsed))
-    say ver_pre(parsed)
-    say ver_build(parsed)
+    say word_from_int(ver_major(parsed.clone()))
+    say word_from_int(ver_minor(parsed.clone()))
+    say word_from_int(ver_patch(parsed.clone()))
+    say ver_pre(parsed.clone())
+    say ver_build(parsed.clone())
     say ver_to_string(parsed)
 
     say word_from_bool(ver_lt("1.2.3", "1.10.0"))

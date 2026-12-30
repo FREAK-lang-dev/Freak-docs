@@ -1,4 +1,4 @@
--- Past the largest int the value wraps around at this commit. V3 stops the program.
+-- Past the largest int V4 stops the program, as V3.5 does.
 task main() -> int {
     pilot largest: int = 9223372036854775807
     pilot next = largest + 1

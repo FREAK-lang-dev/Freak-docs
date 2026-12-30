@@ -1,10 +1,12 @@
--- length() counts bytes. Most letters outside ASCII take two or more.
+-- length() counts characters. (V3.5 counts bytes and prints 5 for "Café".)
+use std::string::{string_char_count}
+
 task main() {
     pilot plain = "Valkyrie"
     pilot accented = "Café"
     say plain.length()
     say accented.length()
     say string_char_count(accented)
-    say plain[0]
+    say plain.char_at(0)
     say plain.char_at(4)
 }

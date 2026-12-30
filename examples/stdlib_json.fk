@@ -1,4 +1,6 @@
 -- std/json.fk is a pure-FREAK parser. Values are `int` handles.
+use std::json::{json_init, json_parse, json_get_type, json_obj_len, json_obj_has, json_get_str, json_obj_get, json_get_int, json_get_bool, json_arr_len, json_arr_get}
+
 task main() -> void {
     json_init()
 

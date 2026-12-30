@@ -1,5 +1,5 @@
 -- Transform, filter and reduce a List<int> with `for each` and `push`.
--- V3 has no closures, so each step is a small task.
+-- Each step is a small task.
 task doubled(xs: List<int>) -> List<int> {
     pilot mut out: List<int> = []
     for each x in xs {
@@ -29,8 +29,8 @@ task total(xs: List<int>) -> int {
 task main() {
     pilot kills: List<int> = [3, 4, 5, 8]
     pilot twice = doubled(kills)
-    pilot big = over(twice, 8)
-    pilot sum = total(big)
+    pilot big = over(twice.clone(), 8)
+    pilot sum = total(big.clone())
     say twice.length()
     say big.length()
     say sum

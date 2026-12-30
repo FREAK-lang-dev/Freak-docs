@@ -1,5 +1,6 @@
-use std::crypto
-use std::random
+use std::convert::{bool_to_word}
+use std::crypto::{crypto_sha256}
+use std::random::{random_secure_range, random_secure_hex}
 
 task main() -> void {
     pilot data = ByteBuffer::new()

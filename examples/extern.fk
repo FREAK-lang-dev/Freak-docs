@@ -7,6 +7,8 @@
 extern task abs(v: int) -> int
 
 task main() -> void {
-    say word_from_int(abs(0 - 41))
-    say word_from_int(abs(41))
+    trust me "abs only looks at the number it is given" {
+        say word_from_int(abs(0 - 41))
+        say word_from_int(abs(41))
+    }
 }

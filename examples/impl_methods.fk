@@ -1,7 +1,7 @@
 -- `impl Shape { ... }` attaches methods.
--- A method whose first parameter is `self` is an instance method,
+-- A method whose first parameter is `lend self` is an instance method,
 -- called as `value.method(args)`.
--- A method without `self` is an associated method,
+-- A method without it is an associated method,
 -- called as `Shape::method(args)`.
 shape Rect {
     w: int
@@ -13,15 +13,15 @@ impl Rect {
         give back Rect { w: side, h: side }
     }
 
-    task area(self) -> int {
+    task area(lend self) -> int {
         give back self.w * self.h
     }
 
-    task perimeter(self) -> int {
+    task perimeter(lend self) -> int {
         give back 2 * (self.w + self.h)
     }
 
-    task scaled(self, factor: int) -> Rect {
+    task scaled(lend self, factor: int) -> Rect {
         give back Rect { w: self.w * factor, h: self.h * factor }
     }
 }

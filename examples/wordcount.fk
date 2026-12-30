@@ -6,7 +6,7 @@ shape Report {
 }
 
 impl Report {
-    task show(self) -> word {
+    task show(lend self) -> word {
         give back "total={self.total} longest={self.longest}"
     }
 }
@@ -43,12 +43,12 @@ task analyse(text: word) -> Report {
     repeat array_len(words) times {
         pilot w: word = array_get(words, i)
         if w.length() > longest.length() {
-            longest = w
+            longest = w.clone()
         }
         i += 1
     }
 
-    -- `result` is a reserved word in V3, so the binding is `summary`.
+    -- `result` is a reserved word, so the binding is `summary`.
     pilot summary: Report = Report { total: array_len(words), longest: longest }
     array_release(words)
     give back summary

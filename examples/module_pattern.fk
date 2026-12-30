@@ -47,8 +47,8 @@ task text_longest_word(source: word) -> word {
 
     repeat source.length() times {
         pilot c: word = source.char_at(i)
-        if text_is_blank(c) {
-            if current.length() > best.length() { best = current }
+        if text_is_blank(c.clone()) {
+            if current.length() > best.length() { best = current.clone() }
             current = ""
         } else {
             current = current + c
@@ -61,7 +61,7 @@ task text_longest_word(source: word) -> word {
 
 task text_analyse(source: word) -> TextStats {
     give back TextStats {
-        words: text_count_words(source),
+        words: text_count_words(source.clone()),
         longest: text_longest_word(source)
     }
 }

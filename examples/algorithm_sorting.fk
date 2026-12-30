@@ -1,4 +1,4 @@
-use std::algorithm
+use std::algorithm::{array_sort_word, array_join, list_sort_word, list_sort_int}
 
 task main() -> void {
     pilot h = array_new()
@@ -6,7 +6,7 @@ task main() -> void {
     array_push(h, "Meiya")
     array_push(h, "Chizuru")
     array_sort_word(h)
-    say word_join(h)
+    say array_join(h, "")
     pilot sorted = list_sort_word(["Yuuko", "Kasumi", "Marimo"])
     say sorted.join(", ")
     say list_sort_int([3, 1, 2]).join(" ")
