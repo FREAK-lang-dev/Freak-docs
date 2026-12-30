@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Handling failure &middot; FREAK V3</title>
+<title>Handling failure &middot; FREAK docs</title>
 <meta name="description" content="Tell the caller that something did not work, decide what to do about it, and stop the program when nothing else makes sense.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -86,6 +86,8 @@
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- A sentinel: a value the caller can test for, that a real answer never is.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>string<span class="c-op">::</span>{string_index_of}
+
 <span class="c-kw">task</span> <span class="c-fn">roster</span>() <span class="c-op">-&gt;</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">word</span><span class="c-op">&gt;</span> {
     <span class="c-kw">give back</span> [<span class="c-str">&quot;Valkyrie-1&quot;</span>, <span class="c-str">&quot;Valkyrie-2&quot;</span>, <span class="c-str">&quot;Black-6&quot;</span>]
 }
@@ -138,7 +140,7 @@ Black-6 flies alone
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/book_failure_parse.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Read numbers a person typed, and say which lines were not numbers.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() {
@@ -211,6 +213,8 @@ status after clear_status 0</code></pre>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- The JSON parser records what went wrong instead of stopping.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>json<span class="c-op">::</span>{json_parse, json_ok, json_last_error, json_error_pos}
+
 <span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> doc <span class="c-op">=</span> <span class="c-fn">json_parse</span>(<span class="c-str">&quot;{\&quot;fuel\&quot;: 75&quot;</span>)
     <span class="c-kw">if</span> <span class="c-kw">not</span> <span class="c-fn">json_ok</span>() {
@@ -230,7 +234,7 @@ status after clear_status 0</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/book_failure_outcome.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- A shape that carries a value and whether it worked.</span>
 <span class="c-kw">shape</span> <span class="c-type">Reading</span> {
@@ -275,7 +279,7 @@ fuel at 20</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_ok_field.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- ok is a keyword, so it cannot name a field.</span>
 <span class="c-kw">shape</span> <span class="c-type">Reading</span> {
@@ -332,7 +336,7 @@ error: &#x27;ok&#x27; is a FREAK keyword (it is a result or maybe value), so it 
     <div class="ex-out-head">Program output</div>
     <pre class="stdout"><code>sortie.log: 7 bytes
 empty.log: 0 bytes
-missing.log: cannot open file for reading</code></pre>
+missing.log: could not open filesystem file</code></pre>
   </div>
 </figure>
 <p><code>check result</code> takes a checked read and exactly two arms. The <code>ok(text)</code> arm runs when the file was read, with <code>text</code> holding its contents. The <code>err(reason)</code> arm runs when it was not, with <code>reason</code> saying why. The braces around each arm&#x27;s body are required. An empty file is a success with no text, which a missing file is not.</p>
@@ -340,7 +344,7 @@ missing.log: cannot open file for reading</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_check_result_other.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Only the value of fs::read_checked can be checked.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() {
@@ -362,7 +366,7 @@ missing.log: cannot open file for reading</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_checked_read_given_back.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- A checked read cannot leave the task it was made in.</span>
 <span class="c-kw">task</span> <span class="c-fn">load</span>(path<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
@@ -436,11 +440,19 @@ fuel too low to launch</code></pre>
 wing</code></pre>
   </div>
   <div class="ex-out">
-    <div class="ex-out-head">Exit code 1</div>
+    <div class="ex-out-head">Exit code 101</div>
   </div>
 </figure>
 <p>The first two calls give back words. The third asks for slot 5, which does not exist, and the program stops: <code>never printed</code> is never printed. The panic message goes to the error stream, not to standard output, so the output of the program is the two lines <code>lead</code> and <code>wing</code>, and the terminal shows this after them:</p>
-<div class="codeblock"><pre class="code"><code>PANIC: no formation slot 5</code></pre></div>
+<div class="codeblock"><pre class="code"><code>PANIC: no formation slot 5
+
+ --&gt; book_failure_panic.fk:6:14
+  |
+6 |         _ -&gt; panic(&quot;no formation slot {slot}&quot;)
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = Task: slot_name</code></pre></div>
+<p>The program exits with status 101. Built with <code>--v3.5</code> it prints only the first line and exits with 1.</p>
 <p>Notice that <code>slot_name</code> has no <code>give back</code> after the <code>when</code>. The compiler knows that <code>panic</code> never comes back, so an arm that panics counts as an end to that path, as a <code>give back</code> would.</p>
 <p>The program also stops by itself for some mistakes. An index past the end of a list stops it with exit code 1, as Chapter 9 showed, and so does <code>fs::read</code> on a file it cannot open.</p>
 <h2 id="which-to-use">Which to use<a class="anchor" href="#which-to-use" aria-label="Link to this section">#</a></h2>
@@ -450,7 +462,7 @@ wing</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_question_mark.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- V3 has no ? operator.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() {
@@ -471,7 +483,7 @@ wing</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/failure_result.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- V4 preview: a task can give back a result, and `?` passes an err up.</span>
 <span class="c-kw">task</span> <span class="c-fn">fuel_reading</span>(text<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-kw">result</span><span class="c-op">&lt;</span><span class="c-type">int</span>, <span class="c-type">word</span><span class="c-op">&gt;</span> {
@@ -504,7 +516,7 @@ failed: not a number</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/failure_maybe.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- V4 preview: maybe&lt;T&gt; for a value that may be missing.</span>
 <span class="c-kw">task</span> <span class="c-fn">find_slot</span>(wanted<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> maybe<span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> {
@@ -535,10 +547,10 @@ slot 2</code></pre>
 <p><a href="book-program-structure.html">Chapter 15</a> splits a program across several files.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#two-kinds-of-failure">Two kinds of failure</a></li><li><a href="#sentinels">Sentinels</a></li><li><a href="#checked-parsing">Checked parsing</a></li><li><a href="#values-that-record-their-failures">Values that record their failures</a></li><li><a href="#a-shape-that-says-whether-it-worked">A shape that says whether it worked</a></li><li><a href="#reading-files-check-result">Reading files: <code>check result</code></a></li><li><a href="#stopping-the-program">Stopping the program</a></li><li><a href="#which-to-use">Which to use</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>

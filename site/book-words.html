@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Words &middot; FREAK V3</title>
+<title>Words &middot; FREAK docs</title>
 <meta name="description" content="Write text, measure it, search it, change it, take it apart, and turn it into numbers and back.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -78,7 +78,7 @@
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/book_words_literals.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Escapes inside a word literal.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() {
@@ -104,7 +104,7 @@ Hex escapes: FREAK</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_nul_escape.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- FREAK words cannot hold a zero byte.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() {
@@ -127,28 +127,30 @@ Hex escapes: FREAK</code></pre>
     <span class="ex-name">examples/book_words_length.fk</span>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- length() counts bytes. Most letters outside ASCII take two or more.</span>
+  <pre class="code"><code><span class="c-com">-- length() counts characters. (V3.5 counts bytes and prints 5 for &quot;Café&quot;.)</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>string<span class="c-op">::</span>{string_char_count}
+
 <span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> plain <span class="c-op">=</span> <span class="c-str">&quot;Valkyrie&quot;</span>
     <span class="c-kw">pilot</span> accented <span class="c-op">=</span> <span class="c-str">&quot;Café&quot;</span>
     <span class="c-kw">say</span> plain.<span class="c-fn">length</span>()
     <span class="c-kw">say</span> accented.<span class="c-fn">length</span>()
     <span class="c-kw">say</span> <span class="c-fn">string_char_count</span>(accented)
-    <span class="c-kw">say</span> plain[<span class="c-num">0</span>]
+    <span class="c-kw">say</span> plain.<span class="c-fn">char_at</span>(<span class="c-num">0</span>)
     <span class="c-kw">say</span> plain.<span class="c-fn">char_at</span>(<span class="c-num">4</span>)
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">Program output</div>
     <pre class="stdout"><code>8
-5
+4
 4
 V
 y</code></pre>
   </div>
 </figure>
-<p><code>Valkyrie</code> is eight ASCII letters and eight bytes. <code>Café</code> is four characters, but <code>é</code> takes two bytes, so its length is 5. When you need the number of characters, <code>string_char_count</code> from the standard library counts them.</p>
-<p>Indexing works in bytes too. <code>plain[0]</code> and <code>plain.char_at(4)</code> each give back a word holding the byte at that position, counting from 0. On ASCII text a byte is a character, so these do what you expect. On other text they can cut a character in half.</p>
-<div class="callout warn"><div class="callout-title">Careful</div><p>Index into a word only when you know its text is ASCII: a callsign, a code, a number. <code>&quot;Café&quot;.char_at(3)</code> gives back half of the <code>é</code>, which prints as a replacement character or as nothing at all, depending on your terminal.</p></div>
+<p><code>length()</code> counts characters, so <code>Café</code> is 4 long. V3.5 counts bytes there and says 5, because <code>é</code> takes two; <code>string_char_count</code> counts characters on both compilers, and <code>byte_length()</code> counts bytes on both.</p>
+<p><code>char_at(4)</code> gives back a word holding the character at that position, counting from 0. With <code>--v3.5</code> it gives back a byte, which can cut a character in half, and <code>plain[0]</code> means the same thing; V4 has no <code>[ ]</code> on words.</p>
+<div class="callout warn"><div class="callout-title">Careful</div><p>With <code>--v3.5</code>, index into a word only when you know its text is ASCII: a callsign, a code, a number. <code>&quot;Café&quot;.char_at(3)</code> gives back half of the <code>é</code>, which prints as a replacement character or as nothing at all, depending on your terminal.</p></div>
 <h2 id="methods">Methods<a class="anchor" href="#methods" aria-label="Link to this section">#</a></h2>
 <p>A word has methods, called with a dot after the word. None of them changes the word it is called on. Each gives back a new value.</p>
 <figure class="example">
@@ -188,7 +190,7 @@ kyri
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_word_no_method.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> callsign <span class="c-op">=</span> <span class="c-str">&quot;Valkyrie-1&quot;</span>
@@ -288,7 +290,7 @@ Braces: {callsign}, {} and } print as they are.</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_interpolation_list.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> names <span class="c-op">=</span> <span class="c-str">&quot;Hayase,Kagami&quot;</span>.<span class="c-fn">split</span>(<span class="c-str">&quot;,&quot;</span>)
@@ -306,7 +308,7 @@ Braces: {callsign}, {} and } print as they are.</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_interpolation_unknown.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> callsign <span class="c-op">=</span> <span class="c-str">&quot;Valkyrie-1&quot;</span>
@@ -379,7 +381,7 @@ XM1 XM2 XM3</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/book_words_parse.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- parse_int() is checked: parse_status() says whether it worked.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() {
@@ -424,6 +426,8 @@ XM1 XM2 XM3</code></pre>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Tasks from std/string.fk take the word as their first argument.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>string<span class="c-op">::</span>{string_reverse, string_center, string_pad_left, string_strip_prefix, string_index_of, string_count}
+
 <span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">say</span> <span class="c-fn">string_reverse</span>(<span class="c-str">&quot;Café&quot;</span>)
     <span class="c-kw">say</span> <span class="c-fn">string_center</span>(<span class="c-str">&quot;TSF&quot;</span>, <span class="c-num">9</span>, <span class="c-str">&quot;*&quot;</span>)
@@ -448,11 +452,11 @@ Valkyrie
 <p>Some of these overlap with methods. Where both exist, prefer the method: it is built into the compiler. One overlap is a trap: <code>string_substring(s, start, end)</code> takes an <em>end</em> position, where the method <code>substring</code> takes a length.</p>
 <p>The <a href="words.html">words reference</a> lists every method and task with its exact signature.</p>
 <h2 id="in-v4">In V4<a class="anchor" href="#in-v4" aria-label="Link to this section">#</a></h2>
-<p>V4&#x27;s words are its own design, and the preview already has the core of them. One difference shows up at once: <code>length()</code> counts characters, not bytes.</p>
+<p>V4&#x27;s words are its own design, and it already has the core of them. One difference shows up at once: <code>length()</code> counts characters, not bytes.</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/words.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- In V4, length() counts characters, not bytes.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -484,7 +488,7 @@ true</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/word_trim.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> callsign <span class="c-op">=</span> <span class="c-str">&quot;  Valkyrie-1  &quot;</span>
@@ -503,7 +507,7 @@ ammo</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/word_parse_int.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> sorties <span class="c-op">=</span> <span class="c-str">&quot;12&quot;</span>.<span class="c-fn">parse_int</span>()
@@ -512,10 +516,12 @@ ammo</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
     <pre class="stdout err"><code>error: receiver has no matching method
- --&gt; word_parse_int.fk:2:20
+ --&gt; word_parse_int.fk:2:21
   |
 2 |     pilot sorties = &quot;12&quot;.parse_int()
-  |                    ^^^^^^^^^^^^^^^^^ word offers no method parse_int</code></pre>
+  |                     ^^^^^^^^^^^^^^^^ word offers no method parse_int
+
+FREAK V4: 1 error after the mir stage; no program was produced</code></pre>
   </div>
 </figure>
 <p>V4 has <code>&quot;42&quot;.to_int()</code> instead, which gives back a <code>maybe&lt;int&gt;</code> rather than an int. Chapter 33 explains that.</p>
@@ -527,10 +533,10 @@ ammo</code></pre>
 <p><a href="book-shapes.html">Chapter 7</a> introduces shapes, the types you define yourself.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#writing-a-word">Writing a word</a></li><li><a href="#length-counts-bytes">Length counts bytes</a></li><li><a href="#methods">Methods</a></li><li><a href="#splitting-and-joining">Splitting and joining</a></li><li><a href="#comparing-words">Comparing words</a></li><li><a href="#interpolation-exactly">Interpolation, exactly</a></li><li><a href="#joining-words-with">Joining words with <code>+</code></a></li><li><a href="#building-a-word-from-many-pieces">Building a word from many pieces</a></li><li><a href="#from-words-to-numbers">From words to numbers</a></li><li><a href="#the-standard-librarys-word-tasks">The standard library&#x27;s word tasks</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>

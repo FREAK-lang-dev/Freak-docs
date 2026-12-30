@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tutorial 3: Modelling data &middot; FREAK V3</title>
+<title>Tutorial 3: Modelling data &middot; FREAK docs</title>
 <meta name="description" content="Shapes, nested shapes, methods, and both of V3&#x27;s collection surfaces — including the restriction that catches everyone. About 25 minutes.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -186,6 +186,7 @@ queue.<span class="c-fn">push</span>(<span class="c-num">20</span>)
 <span class="c-com">-- Model a squadron with shapes, keep the members in a List, and compute</span>
 <span class="c-com">-- a summary. Shows the two collection surfaces working side by side and</span>
 <span class="c-com">-- the one restriction that catches people: a shape cannot hold a List.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>algorithm<span class="c-op">::</span>{array_sort_int, array_join, array_max_int}
 
 <span class="c-kw">shape</span> <span class="c-type">Airframe</span> {
     model<span class="c-op">:</span> <span class="c-type">word</span>
@@ -207,11 +208,11 @@ queue.<span class="c-fn">push</span>(<span class="c-num">20</span>)
         }
     }
 
-    <span class="c-kw">task</span> <span class="c-fn">veteran</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">bool</span> {
+    <span class="c-kw">task</span> <span class="c-fn">veteran</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">bool</span> {
         <span class="c-kw">give back</span> <span class="c-type">self</span>.sorties <span class="c-op">&gt;=</span> <span class="c-num">20</span>
     }
 
-    <span class="c-kw">task</span> <span class="c-fn">line</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">task</span> <span class="c-fn">line</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
         <span class="c-kw">give back</span> <span class="c-str">&quot;<span class="c-interp">{self.callsign}</span>  <span class="c-interp">{self.frame.model}</span>  thrust <span class="c-interp">{self.frame.thrust}</span>  sorties <span class="c-interp">{self.sorties}</span>&quot;</span>
     }
 }
@@ -244,11 +245,11 @@ queue.<span class="c-fn">push</span>(<span class="c-num">20</span>)
 
     <span class="c-com">-- A typed List holds the numbers we want to aggregate.</span>
     <span class="c-kw">pilot</span> counts<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> <span class="c-op">=</span> [ichi.sorties, ni.sorties, san.sorties]
-    <span class="c-kw">say</span> <span class="c-str">&quot;total sorties: &quot;</span> <span class="c-op">+</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">total_sorties</span>(counts))
+    <span class="c-kw">say</span> <span class="c-str">&quot;total sorties: &quot;</span> <span class="c-op">+</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">total_sorties</span>(counts.<span class="c-fn">clone</span>()))
     <span class="c-kw">say</span> <span class="c-str">&quot;squadron size: &quot;</span> <span class="c-op">+</span> <span class="c-fn">word_from_int</span>(counts.<span class="c-fn">length</span>())
 
     <span class="c-com">-- Names in a List&lt;word&gt;, indexed like any other list.</span>
-    <span class="c-kw">pilot</span> names<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">word</span><span class="c-op">&gt;</span> <span class="c-op">=</span> [ichi.callsign, ni.callsign, san.callsign]
+    <span class="c-kw">pilot</span> names<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">word</span><span class="c-op">&gt;</span> <span class="c-op">=</span> [ichi.callsign.<span class="c-fn">clone</span>(), ni.callsign.<span class="c-fn">clone</span>(), san.callsign.<span class="c-fn">clone</span>()]
     <span class="c-kw">pilot</span> <span class="c-kw">mut</span> i<span class="c-op">:</span> <span class="c-type">int</span> <span class="c-op">=</span> <span class="c-num">0</span>
     <span class="c-kw">repeat</span> names.<span class="c-fn">length</span>() <span class="c-kw">times</span> {
         <span class="c-kw">say</span> <span class="c-str">&quot;  member &quot;</span> <span class="c-op">+</span> <span class="c-fn">word_from_int</span>(i) <span class="c-op">+</span> <span class="c-str">&quot;: &quot;</span> <span class="c-op">+</span> names[i]
@@ -294,10 +295,10 @@ busiest pilot flew 31</code></pre>
 <ul><li><a href="arrays.html">Lists &amp; arrays</a> — the full reference for both surfaces</li><li><a href="shapes.html">Shapes &amp; impl</a> — operator doctrines and backend caveats</li><li><a href="stdlib.html">Standard library</a> — <code>ByteBuffer</code>, <code>word_builder</code>, JSON, semver</li><li><a href="conformance.html">Bible vs V3</a> — how far this is from the specification</li></ul>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#step-1-a-shape-with-behaviour">Step 1 — A shape with behaviour</a></li><li><a href="#step-2-nesting">Step 2 — Nesting</a></li><li><a href="#step-3-lists">Step 3 — Lists</a></li><li><a href="#step-4-the-restriction">Step 4 — The restriction</a></li><li><a href="#step-5-the-legacy-handle">Step 5 — The legacy handle</a></li><li><a href="#step-6-choosing-between-them">Step 6 — Choosing between them</a></li><li><a href="#the-finished-program">The finished program</a></li><li><a href="#where-to-go-next">Where to go next</a></li></ul></aside>

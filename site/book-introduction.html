@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Introduction &middot; FREAK V3</title>
+<title>Introduction &middot; FREAK docs</title>
 <meta name="description" content="What FREAK is, why there are two compilers, and how this book tells you which statements have been checked.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -79,14 +79,14 @@
 <p>You do not need to know C, LLVM, or anything about compilers. The last part of the book explains how the compilers work, for readers who want that.</p>
 <h2 id="one-language-two-compilers-one-specification">One language, two compilers, one specification<a class="anchor" href="#one-language-two-compilers-one-specification" aria-label="Link to this section">#</a></h2>
 <p>Three things carry the name FREAK, and it matters which one you are talking to.</p>
-<p><strong>V3</strong> is the compiler you can install. It is written in FREAK and compiles itself. Every release so far, including the current one, is V3. When this book says something works, it means it works in V3.</p>
-<p><strong>V4</strong> is the next compiler, being built beside V3 in the same repository. Its project name is Maverick. It is a new design. V3 compiles a program from start to finish in one go. V4 is built from separate stages that each record what they learned, so that an editor can ask questions about your code while you type. V4 has no release of its own yet, but since 0.16.0 every V3 release carries a preview of it, which you run with <code>freak run --v4</code>. V4 already compiles itself and runs real programs, and it already differs from V3 in ways you will meet in the first chapter.</p>
-<p><strong>The specification</strong> is a document in the compiler repository, <code>freak-full-bible.md</code>, which everyone calls the bible. It describes the whole language as it is meant to be. Neither compiler implements all of it. V3 implements a core. V4 implements much more. Since 0.16.2 it also loads packages and has most of V3&#x27;s standard library.</p>
-<div class="callout note"><div class="callout-title">Note</div><p>Releases 0.13 to 0.15 of the V3 compiler printed the name Maverick too. Since 0.16.0 it is Afterburner: <code>freak --version</code> answers <code>freak 0.16.2 (Afterburner)</code>. In this book &quot;V3&quot; always means the compiler you install, and &quot;V4&quot; always means the new one under development.</p></div>
+<p><strong>V4</strong> is the default compiler since 0.17.0: <code>freak build</code>, <code>run</code>, <code>check</code> and <code>test</code> use it. It is a new design, built from separate stages that each record what they learned, so that an editor can ask questions about your code while you type. It is written in FREAK and compiles itself.</p>
+<p><strong>V3</strong>, by its full name V3.5, was the default up to 0.16. It is in the same install: add <code>--v3.5</code> to a command to use it. Projects that aren&#x27;t marked for V4, or that use packages that aren&#x27;t, keep building with it, and <code>freak</code> prints a note saying so.</p>
+<p><strong>The specification</strong> is a document in the compiler repository, <code>freak-full-bible.md</code>, which everyone calls the bible. It describes the whole language as it is meant to be. Neither compiler implements all of it. V3 implements a core. V4 implements much more.</p>
+<div class="callout note"><div class="callout-title">Note</div><p>This book was written while V3.5 was the default and is being moved to V4. Every listing builds with the 0.17.0 compiler, and one that needs V3.5 has a <code>--v3.5</code> badge. Text that says &quot;V3&quot; describes V3.5 and may not hold for V4; the <em>In V4</em> section of each chapter lists the differences.</p></div>
 <h2 id="how-the-book-marks-what-is-real">How the book marks what is real<a class="anchor" href="#how-the-book-marks-what-is-real" aria-label="Link to this section">#</a></h2>
 <p>A book about a language that is still being built could easily describe three different languages at once without telling you. This one separates them, in the same way on every page.</p>
-<h3 id="ordinary-text-is-v3-and-it-has-been-run">Ordinary text is V3, and it has been run<a class="anchor" href="#ordinary-text-is-v3-and-it-has-been-run" aria-label="Link to this section">#</a></h3>
-<p>Outside the sections and boxes described below, everything you read describes the released V3 compiler. Listings are not typed into the page. Each one is a real file that was compiled with the released compiler and run, and whose output was compared with what the book says it prints. A listing looks like this:</p>
+<h3 id="listings-have-been-run">Listings have been run<a class="anchor" href="#listings-have-been-run" aria-label="Link to this section">#</a></h3>
+<p>Listings are not typed into the page. Each one is a real file that was compiled with the released compiler, by plain <code>freak build</code> or, where the badge says so, with <code>--v3.5</code>, and run, and whose output was compared with what the book says it prints. A listing looks like this:</p>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/book_hello.fk</span>
@@ -101,12 +101,12 @@
     <pre class="stdout"><code>Hello, FREAK!</code></pre>
   </div>
 </figure>
-<p>The file name, the two badges and the output all come from that run. If a later release changes what the program prints, this page fails its check and has to be corrected before it can be published again.</p>
+<p>The file name, the badges and the output all come from that run. If a later release changes what the program prints, this page fails its check and has to be corrected before it can be published again.</p>
 <p>The same applies to mistakes. Much of learning a language is learning what its compiler says when you get something wrong, so the book shows real rejections. A program that must not compile is checked too: the compiler has to refuse it, for the reason the book gives. What you see is the whole message it printed.</p>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_unknown_pilot.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">say</span> altitude
@@ -121,11 +121,11 @@
 </figure>
 <p>Now and then you will see a short fragment of code with a line above it saying <em>Illustrative snippet; not independently verified.</em> Those are there to show a shape or name a piece of syntax. They are not claims that a complete program runs.</p>
 <h3 id="in-v4-sections-are-one-build-of-v4">&quot;In V4&quot; sections are one build of V4<a class="anchor" href="#in-v4-sections-are-one-build-of-v4" aria-label="Link to this section">#</a></h3>
-<p>V4 changes quickly. A sentence about it is only true of the build it was checked against, so the book pins exactly one: the V4 preview that ships inside the V3 release this book is checked with, which you run as <code>freak v4</code>. Each chapter keeps what it has to say about V4 together, under a heading <em>In V4</em> near its end. A V4 listing carries the commit that preview was built from in its badge:</p>
+<p>V4 changes quickly. A sentence about it is only true of the build it was checked against, so the book pins exactly one: the V4 compiler in the release this book is checked with. Each chapter keeps what it has to say about V4 together, under a heading <em>In V4</em> near its end. A V4 listing carries the commit it was built from in its badge:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/hello.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- `-&gt; int` on `main` is optional in V4; this listing uses it.</span>
 <span class="c-com">-- An int given back from `main` becomes the exit code.</span>
@@ -138,7 +138,7 @@
     <pre class="stdout"><code>Hello, FREAK!</code></pre>
   </div>
 </figure>
-<p>When V4 rejects a program, the listing shows the diagnostic V4 printed. When V4 has not caught up with V3 yet, the section says so plainly. Read every V4 statement as &quot;in this preview&quot;, never as &quot;in the finished V4&quot;.</p>
+<p>When V4 rejects a program, the listing shows the diagnostic V4 printed. When V4 has not caught up with V3 yet, the section says so plainly. Read every V4 statement as &quot;in this release&quot;.</p>
 <div class="callout v4"><div class="callout-title">In V4</div><p>Now and then a V4 difference is worth a mention in the middle of a chapter. It appears in a box like this one, and is backed by a V4 listing in the same chapter.</p></div>
 <h3 id="planned-boxes-are-the-specification">&quot;Planned&quot; boxes are the specification<a class="anchor" href="#planned-boxes-are-the-specification" aria-label="Link to this section">#</a></h3>
 <div class="callout planned"><div class="callout-title">Planned</div><p>A box like this one describes something the bible specifies and no compiler runs today. It tells you where the language is heading. Nothing in a Planned box has been executed, and details can change before it is built.</p></div>
@@ -157,10 +157,10 @@
 <p>Turn to <a href="book-getting-started.html">Chapter 1</a> to install the compiler.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#who-this-book-is-for">Who this book is for</a></li><li><a href="#one-language-two-compilers-one-specification">One language, two compilers, one specification</a></li><li><a href="#how-the-book-marks-what-is-real">How the book marks what is real</a></li><li><a href="#what-you-can-rely-on">What you can rely on</a></li><li><a href="#how-to-read-it">How to read it</a></li><li><a href="#the-vocabulary">The vocabulary</a></li><li><a href="#a-word-on-how-freak-is-made">A word on how FREAK is made</a></li></ul></aside>

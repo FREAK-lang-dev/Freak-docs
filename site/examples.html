@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Verified examples &middot; FREAK V3</title>
+<title>Verified examples &middot; FREAK docs</title>
 <meta name="description" content="Every reference program on this site, compiled and executed by a real V3">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -71,7 +71,7 @@
     <article class="prose">
 <h1 id="verified-examples">Verified examples<a class="anchor" href="#verified-examples" aria-label="Link to this section">#</a></h1>
 <p class="lede">Every reference program on this site, compiled and executed by a real V3 binary. The Freak Book&#x27;s programs are verified the same way and appear in their chapters.</p>
-<div class="summary-card"><div class="sc-num">132/132</div><div class="sc-body"><strong>executable examples compile and pass</strong><span>Verified with freak 0.16.2 (Afterburner) on 2026-12-25T10:16:34Z. Every code block on this site marked <em>compiles</em> was built, executed, and checked against its reviewed expected output.</span></div></div>
+<div class="summary-card"><div class="sc-num">132/132</div><div class="sc-body"><strong>executable examples compile and pass</strong><span>Verified with freak 0.17.0 (Takemikazuchi) on 2026-12-30T12:42:01Z. Every code block on this site marked <em>compiles</em> was built, executed, and checked against its reviewed expected output.</span></div></div>
 <p>Each card below shows the exact source file under <code>examples/</code>, a badge for whether it compiled and ran, and the program&#x27;s captured output. Reproduce the whole set with:</p>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>python tools/refresh.py --jobs 6</code></pre></div>
 <p>The harness copies each example into a clean temporary directory, runs <code>freak build</code> with the default LLVM backend, executes the resulting binary, and checks stdout against reviewed expectations. It normalizes CRLF and omits at most one final newline; extra blank lines and standalone carriage returns remain significant. A failure is recorded with its diagnostics and blocks publication.</p>
@@ -195,7 +195,7 @@ positive
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/toplevel.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- A file does not need a `main`. Top-level statements run in order,</span>
 <span class="c-com">-- and top-level bindings are visible to every task in the file.</span>
@@ -584,7 +584,7 @@ true</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/anime_operators.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- The anime operators that V3 actually implements.</span>
 <span class="c-com">-- The three unary forms are PREFIX and accept `int` only.</span>
@@ -610,7 +610,7 @@ true</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/strings.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- `word` is FREAK&#x27;s string type. These methods are compiler builtins,</span>
 <span class="c-com">-- available with no import.</span>
@@ -786,9 +786,9 @@ true</code></pre>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- `impl Shape { ... }` attaches methods.</span>
-<span class="c-com">-- A method whose first parameter is `self` is an instance method,</span>
+<span class="c-com">-- A method whose first parameter is `lend self` is an instance method,</span>
 <span class="c-com">-- called as `value.method(args)`.</span>
-<span class="c-com">-- A method without `self` is an associated method,</span>
+<span class="c-com">-- A method without it is an associated method,</span>
 <span class="c-com">-- called as `Shape::method(args)`.</span>
 <span class="c-kw">shape</span> <span class="c-type">Rect</span> {
     w<span class="c-op">:</span> <span class="c-type">int</span>
@@ -800,15 +800,15 @@ true</code></pre>
         <span class="c-kw">give back</span> <span class="c-type">Rect</span> { w<span class="c-op">:</span> side, h<span class="c-op">:</span> side }
     }
 
-    <span class="c-kw">task</span> <span class="c-fn">area</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">task</span> <span class="c-fn">area</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
         <span class="c-kw">give back</span> <span class="c-type">self</span>.w <span class="c-op">*</span> <span class="c-type">self</span>.h
     }
 
-    <span class="c-kw">task</span> <span class="c-fn">perimeter</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">task</span> <span class="c-fn">perimeter</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
         <span class="c-kw">give back</span> <span class="c-num">2</span> <span class="c-op">*</span> (<span class="c-type">self</span>.w <span class="c-op">+</span> <span class="c-type">self</span>.h)
     }
 
-    <span class="c-kw">task</span> <span class="c-fn">scaled</span>(<span class="c-type">self</span>, factor<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">Rect</span> {
+    <span class="c-kw">task</span> <span class="c-fn">scaled</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>, factor<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">Rect</span> {
         <span class="c-kw">give back</span> <span class="c-type">Rect</span> { w<span class="c-op">:</span> <span class="c-type">self</span>.w <span class="c-op">*</span> factor, h<span class="c-op">:</span> <span class="c-type">self</span>.h <span class="c-op">*</span> factor }
     }
 }
@@ -912,7 +912,7 @@ Takemikazuchi thrust=880</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/lists.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- `List&lt;T&gt;` is V3&#x27;s typed sequence. The element type must be a scalar</span>
 <span class="c-com">-- (`int`, `num`, `word`, `bool`) or the name of a shape. Nesting is not</span>
@@ -1053,7 +1053,7 @@ charlie</code></pre>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Transform, filter and reduce a List&lt;int&gt; with `for each` and `push`.</span>
-<span class="c-com">-- V3 has no closures, so each step is a small task.</span>
+<span class="c-com">-- Each step is a small task.</span>
 <span class="c-kw">task</span> <span class="c-fn">doubled</span>(xs<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span>) <span class="c-op">-&gt;</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> {
     <span class="c-kw">pilot</span> <span class="c-kw">mut</span> out<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> <span class="c-op">=</span> []
     <span class="c-kw">for each</span> x <span class="c-kw">in</span> xs {
@@ -1083,8 +1083,8 @@ charlie</code></pre>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> kills<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> <span class="c-op">=</span> [<span class="c-num">3</span>, <span class="c-num">4</span>, <span class="c-num">5</span>, <span class="c-num">8</span>]
     <span class="c-kw">pilot</span> twice <span class="c-op">=</span> <span class="c-fn">doubled</span>(kills)
-    <span class="c-kw">pilot</span> big <span class="c-op">=</span> <span class="c-fn">over</span>(twice, <span class="c-num">8</span>)
-    <span class="c-kw">pilot</span> sum <span class="c-op">=</span> <span class="c-fn">total</span>(big)
+    <span class="c-kw">pilot</span> big <span class="c-op">=</span> <span class="c-fn">over</span>(twice.<span class="c-fn">clone</span>(), <span class="c-num">8</span>)
+    <span class="c-kw">pilot</span> sum <span class="c-op">=</span> <span class="c-fn">total</span>(big.<span class="c-fn">clone</span>())
     <span class="c-kw">say</span> twice.<span class="c-fn">length</span>()
     <span class="c-kw">say</span> big.<span class="c-fn">length</span>()
     <span class="c-kw">say</span> sum
@@ -1099,7 +1099,7 @@ charlie</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/array_literal.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- An array literal infers `List&lt;T&gt;` from its elements. Numbers stay</span>
 <span class="c-com">-- numbers -- there is no need to convert them to `word` any more.</span>
@@ -1162,6 +1162,8 @@ true</code></pre>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- std/string.fk ships as plain FREAK source and is always linked in by</span>
 <span class="c-com">-- `freak build` / `freak run`. Its tasks are global; there is no import.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>string<span class="c-op">::</span>{string_repeat, string_reverse, string_count, string_pad_left, string_pad_right, string_index_of, is_digit, is_alpha, is_whitespace}
+
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
     <span class="c-kw">say</span> <span class="c-fn">string_repeat</span>(<span class="c-str">&quot;ha&quot;</span>, <span class="c-num">3</span>)
     <span class="c-kw">say</span> <span class="c-fn">string_reverse</span>(<span class="c-str">&quot;FREAK&quot;</span>)
@@ -1194,6 +1196,8 @@ true</code></pre>
   <pre class="code"><code><span class="c-com">-- Two numeric surfaces exist side by side:</span>
 <span class="c-com">--   `math::*` are compiler builtins over `num` (floating point).</span>
 <span class="c-com">--   `std_*` come from std/math.fk and work on `int`.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>math<span class="c-op">::</span>{std_abs, std_max, std_min, std_clamp, std_pow, std_gcd, std_lcm, std_factorial, std_fibonacci, std_is_even, std_sign}
+
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
     <span class="c-com">-- builtins, num</span>
     <span class="c-kw">say</span> <span class="c-fn">format_num</span>(math<span class="c-op">::</span><span class="c-fn">sqrt</span>(<span class="c-num">144.0</span>))
@@ -1243,6 +1247,8 @@ true
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- std/convert.fk: base conversion and safe parsing.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>convert<span class="c-op">::</span>{int_to_hex, int_to_bin, int_to_oct, char_to_digit, word_to_int_safe, bool_to_word}
+
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
     <span class="c-kw">say</span> <span class="c-fn">int_to_hex</span>(<span class="c-num">255</span>)
     <span class="c-kw">say</span> <span class="c-fn">int_to_bin</span>(<span class="c-num">10</span>)
@@ -1269,6 +1275,8 @@ true</code></pre>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- std/json.fk is a pure-FREAK parser. Values are `int` handles.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>json<span class="c-op">::</span>{json_init, json_parse, json_get_type, json_obj_len, json_obj_has, json_get_str, json_obj_get, json_get_int, json_get_bool, json_arr_len, json_arr_get}
+
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
     <span class="c-fn">json_init</span>()
 
@@ -1304,14 +1312,16 @@ true
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- std/version.fk implements semver parsing and constraint matching.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>version<span class="c-op">::</span>{ver_parse, ver_major, ver_minor, ver_patch, ver_pre, ver_build, ver_to_string, ver_lt, ver_gt, ver_eq, ver_satisfies}
+
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
     <span class="c-kw">pilot</span> parsed<span class="c-op">:</span> <span class="c-type">word</span> <span class="c-op">=</span> <span class="c-fn">ver_parse</span>(<span class="c-str">&quot;2.14.1-rc.1+build7&quot;</span>)
 
-    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">ver_major</span>(parsed))
-    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">ver_minor</span>(parsed))
-    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">ver_patch</span>(parsed))
-    <span class="c-kw">say</span> <span class="c-fn">ver_pre</span>(parsed)
-    <span class="c-kw">say</span> <span class="c-fn">ver_build</span>(parsed)
+    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">ver_major</span>(parsed.<span class="c-fn">clone</span>()))
+    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">ver_minor</span>(parsed.<span class="c-fn">clone</span>()))
+    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">ver_patch</span>(parsed.<span class="c-fn">clone</span>()))
+    <span class="c-kw">say</span> <span class="c-fn">ver_pre</span>(parsed.<span class="c-fn">clone</span>())
+    <span class="c-kw">say</span> <span class="c-fn">ver_build</span>(parsed.<span class="c-fn">clone</span>())
     <span class="c-kw">say</span> <span class="c-fn">ver_to_string</span>(parsed)
 
     <span class="c-kw">say</span> <span class="c-fn">word_from_bool</span>(<span class="c-fn">ver_lt</span>(<span class="c-str">&quot;1.2.3&quot;</span>, <span class="c-str">&quot;1.10.0&quot;</span>))
@@ -1339,7 +1349,7 @@ false</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/colour.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Coloured console output. There is no colour library: you build the</span>
 <span class="c-com">-- ANSI escape sequences yourself as `word` values and concatenate them.</span>
@@ -1386,7 +1396,7 @@ false</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/ansi_codes.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- A tour of the SGR (Select Graphic Rendition) code space, to confirm</span>
 <span class="c-com">-- every family survives the V3 lexer, both backends and the runtime.</span>
@@ -1487,7 +1497,7 @@ blink
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/same_line.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Printing on the same line.</span>
 <span class="c-com">--</span>
@@ -1568,7 +1578,7 @@ finished</code></pre>
     fs<span class="c-op">::</span><span class="c-fn">append</span>(<span class="c-str">&quot;sortie.log&quot;</span>, <span class="c-str">&quot;engage\n&quot;</span>)
 
     <span class="c-kw">if</span> fs<span class="c-op">::</span><span class="c-fn">exists</span>(<span class="c-str">&quot;sortie.log&quot;</span>) {
-        <span class="c-kw">say</span> fs<span class="c-op">::</span><span class="c-fn">read</span>(<span class="c-str">&quot;sortie.log&quot;</span>).<span class="c-fn">trim</span>()
+        <span class="c-kw">say</span> (fs<span class="c-op">::</span><span class="c-fn">read</span>(<span class="c-str">&quot;sortie.log&quot;</span>) <span class="c-kw">or else</span> <span class="c-str">&quot;&quot;</span>).<span class="c-fn">trim</span>()
     }
 
     fs<span class="c-op">::</span><span class="c-fn">make_dir</span>(<span class="c-str">&quot;hangar_out&quot;</span>)
@@ -1688,7 +1698,7 @@ hi
 
     <span class="c-kw">pilot</span> <span class="c-kw">mut</span> i<span class="c-op">:</span> <span class="c-type">int</span> <span class="c-op">=</span> <span class="c-num">0</span>
     <span class="c-kw">repeat</span> argc <span class="c-kw">times</span> {
-        <span class="c-kw">say</span> <span class="c-str">&quot;arg <span class="c-interp">{i}</span>: &quot;</span> <span class="c-op">+</span> process<span class="c-op">::</span><span class="c-fn">arg</span>(i)
+        <span class="c-kw">say</span> <span class="c-str">&quot;arg <span class="c-interp">{i}</span>: &quot;</span> <span class="c-op">+</span> (process<span class="c-op">::</span><span class="c-fn">arg</span>(i) <span class="c-kw">or else</span> <span class="c-str">&quot;&quot;</span>)
         i <span class="c-op">+=</span> <span class="c-num">1</span>
     }
 
@@ -1729,8 +1739,10 @@ true</code></pre>
 <span class="c-kw">extern</span> <span class="c-kw">task</span> <span class="c-fn">abs</span>(v<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span>
 
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
-    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">abs</span>(<span class="c-num">0</span> <span class="c-op">-</span> <span class="c-num">41</span>))
-    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">abs</span>(<span class="c-num">41</span>))
+    <span class="c-kw">trust me</span> <span class="c-str">&quot;abs only looks at the number it is given&quot;</span> {
+        <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">abs</span>(<span class="c-num">0</span> <span class="c-op">-</span> <span class="c-num">41</span>))
+        <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">abs</span>(<span class="c-num">41</span>))
+    }
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">Program output</div>
@@ -1821,7 +1833,7 @@ old path</code></pre>
   <pre class="code"><code><span class="c-com">-- Tutorial 1, finished program.</span>
 <span class="c-com">--</span>
 <span class="c-com">-- A greeter that takes a name, decides how formal to be, and reports.</span>
-<span class="c-com">-- Everything here is core V3: bindings, a shape, a method, a task,</span>
+<span class="c-com">-- Everything here is core FREAK: bindings, a shape, a method, a task,</span>
 <span class="c-com">-- interpolation, a conditional and a counted loop.</span>
 
 <span class="c-kw">shape</span> <span class="c-type">Aviator</span> {
@@ -1835,14 +1847,14 @@ old path</code></pre>
         <span class="c-kw">give back</span> <span class="c-type">Aviator</span> { name<span class="c-op">:</span> name, sorties<span class="c-op">:</span> <span class="c-num">0</span> }
     }
 
-    <span class="c-com">-- An instance method: `self` is the receiver.</span>
-    <span class="c-kw">task</span> <span class="c-fn">rank</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-com">-- An instance method: `lend self` borrows the receiver.</span>
+    <span class="c-kw">task</span> <span class="c-fn">rank</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
         <span class="c-kw">if</span> <span class="c-type">self</span>.sorties <span class="c-op">&gt;=</span> <span class="c-num">50</span> { <span class="c-kw">give back</span> <span class="c-str">&quot;veteran&quot;</span> }
         <span class="c-kw">if</span> <span class="c-type">self</span>.sorties <span class="c-op">&gt;=</span> <span class="c-num">10</span> { <span class="c-kw">give back</span> <span class="c-str">&quot;regular&quot;</span> }
         <span class="c-kw">give back</span> <span class="c-str">&quot;rookie&quot;</span>
     }
 
-    <span class="c-kw">task</span> <span class="c-fn">greeting</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">task</span> <span class="c-fn">greeting</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
         <span class="c-com">-- Compute the rank into a binding first. Since 0.16.1 a call such</span>
         <span class="c-com">-- as &quot;{self.rank()}&quot; also interpolates; a binding still reads</span>
         <span class="c-com">-- better once the expression grows.</span>
@@ -1880,7 +1892,7 @@ cleared for the next operation</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/tut_cli.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Tutorial 2, finished program.</span>
 <span class="c-com">--</span>
@@ -2000,6 +2012,7 @@ cleared for the next operation</code></pre>
 <span class="c-com">-- Model a squadron with shapes, keep the members in a List, and compute</span>
 <span class="c-com">-- a summary. Shows the two collection surfaces working side by side and</span>
 <span class="c-com">-- the one restriction that catches people: a shape cannot hold a List.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>algorithm<span class="c-op">::</span>{array_sort_int, array_join, array_max_int}
 
 <span class="c-kw">shape</span> <span class="c-type">Airframe</span> {
     model<span class="c-op">:</span> <span class="c-type">word</span>
@@ -2021,11 +2034,11 @@ cleared for the next operation</code></pre>
         }
     }
 
-    <span class="c-kw">task</span> <span class="c-fn">veteran</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">bool</span> {
+    <span class="c-kw">task</span> <span class="c-fn">veteran</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">bool</span> {
         <span class="c-kw">give back</span> <span class="c-type">self</span>.sorties <span class="c-op">&gt;=</span> <span class="c-num">20</span>
     }
 
-    <span class="c-kw">task</span> <span class="c-fn">line</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">task</span> <span class="c-fn">line</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
         <span class="c-kw">give back</span> <span class="c-str">&quot;<span class="c-interp">{self.callsign}</span>  <span class="c-interp">{self.frame.model}</span>  thrust <span class="c-interp">{self.frame.thrust}</span>  sorties <span class="c-interp">{self.sorties}</span>&quot;</span>
     }
 }
@@ -2058,11 +2071,11 @@ cleared for the next operation</code></pre>
 
     <span class="c-com">-- A typed List holds the numbers we want to aggregate.</span>
     <span class="c-kw">pilot</span> counts<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> <span class="c-op">=</span> [ichi.sorties, ni.sorties, san.sorties]
-    <span class="c-kw">say</span> <span class="c-str">&quot;total sorties: &quot;</span> <span class="c-op">+</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">total_sorties</span>(counts))
+    <span class="c-kw">say</span> <span class="c-str">&quot;total sorties: &quot;</span> <span class="c-op">+</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">total_sorties</span>(counts.<span class="c-fn">clone</span>()))
     <span class="c-kw">say</span> <span class="c-str">&quot;squadron size: &quot;</span> <span class="c-op">+</span> <span class="c-fn">word_from_int</span>(counts.<span class="c-fn">length</span>())
 
     <span class="c-com">-- Names in a List&lt;word&gt;, indexed like any other list.</span>
-    <span class="c-kw">pilot</span> names<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">word</span><span class="c-op">&gt;</span> <span class="c-op">=</span> [ichi.callsign, ni.callsign, san.callsign]
+    <span class="c-kw">pilot</span> names<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">word</span><span class="c-op">&gt;</span> <span class="c-op">=</span> [ichi.callsign.<span class="c-fn">clone</span>(), ni.callsign.<span class="c-fn">clone</span>(), san.callsign.<span class="c-fn">clone</span>()]
     <span class="c-kw">pilot</span> <span class="c-kw">mut</span> i<span class="c-op">:</span> <span class="c-type">int</span> <span class="c-op">=</span> <span class="c-num">0</span>
     <span class="c-kw">repeat</span> names.<span class="c-fn">length</span>() <span class="c-kw">times</span> {
         <span class="c-kw">say</span> <span class="c-str">&quot;  member &quot;</span> <span class="c-op">+</span> <span class="c-fn">word_from_int</span>(i) <span class="c-op">+</span> <span class="c-str">&quot;: &quot;</span> <span class="c-op">+</span> names[i]
@@ -2159,8 +2172,8 @@ busiest pilot flew 31</code></pre>
 
     <span class="c-kw">repeat</span> source.<span class="c-fn">length</span>() <span class="c-kw">times</span> {
         <span class="c-kw">pilot</span> c<span class="c-op">:</span> <span class="c-type">word</span> <span class="c-op">=</span> source.<span class="c-fn">char_at</span>(i)
-        <span class="c-kw">if</span> <span class="c-fn">text_is_blank</span>(c) {
-            <span class="c-kw">if</span> current.<span class="c-fn">length</span>() <span class="c-op">&gt;</span> best.<span class="c-fn">length</span>() { best <span class="c-op">=</span> current }
+        <span class="c-kw">if</span> <span class="c-fn">text_is_blank</span>(c.<span class="c-fn">clone</span>()) {
+            <span class="c-kw">if</span> current.<span class="c-fn">length</span>() <span class="c-op">&gt;</span> best.<span class="c-fn">length</span>() { best <span class="c-op">=</span> current.<span class="c-fn">clone</span>() }
             current <span class="c-op">=</span> <span class="c-str">&quot;&quot;</span>
         } <span class="c-kw">else</span> {
             current <span class="c-op">=</span> current <span class="c-op">+</span> c
@@ -2173,7 +2186,7 @@ busiest pilot flew 31</code></pre>
 
 <span class="c-kw">task</span> <span class="c-fn">text_analyse</span>(source<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">TextStats</span> {
     <span class="c-kw">give back</span> <span class="c-type">TextStats</span> {
-        words<span class="c-op">:</span> <span class="c-fn">text_count_words</span>(source),
+        words<span class="c-op">:</span> <span class="c-fn">text_count_words</span>(source.<span class="c-fn">clone</span>()),
         longest<span class="c-op">:</span> <span class="c-fn">text_longest_word</span>(source)
     }
 }
@@ -2251,7 +2264,7 @@ FizzBuzz</code></pre>
 }
 
 <span class="c-kw">impl</span> <span class="c-type">Report</span> {
-    <span class="c-kw">task</span> <span class="c-fn">show</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">task</span> <span class="c-fn">show</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
         <span class="c-kw">give back</span> <span class="c-str">&quot;total=<span class="c-interp">{self.total}</span> longest=<span class="c-interp">{self.longest}</span>&quot;</span>
     }
 }
@@ -2288,12 +2301,12 @@ FizzBuzz</code></pre>
     <span class="c-kw">repeat</span> <span class="c-fn">array_len</span>(words) <span class="c-kw">times</span> {
         <span class="c-kw">pilot</span> w<span class="c-op">:</span> <span class="c-type">word</span> <span class="c-op">=</span> <span class="c-fn">array_get</span>(words, i)
         <span class="c-kw">if</span> w.<span class="c-fn">length</span>() <span class="c-op">&gt;</span> longest.<span class="c-fn">length</span>() {
-            longest <span class="c-op">=</span> w
+            longest <span class="c-op">=</span> w.<span class="c-fn">clone</span>()
         }
         i <span class="c-op">+=</span> <span class="c-num">1</span>
     }
 
-    <span class="c-com">-- `result` is a reserved word in V3, so the binding is `summary`.</span>
+    <span class="c-com">-- `result` is a reserved word, so the binding is `summary`.</span>
     <span class="c-kw">pilot</span> summary<span class="c-op">:</span> <span class="c-type">Report</span> <span class="c-op">=</span> <span class="c-type">Report</span> { total<span class="c-op">:</span> <span class="c-fn">array_len</span>(words), longest<span class="c-op">:</span> longest }
     <span class="c-fn">array_release</span>(words)
     <span class="c-kw">give back</span> summary
@@ -2314,10 +2327,10 @@ NEGOTIATE</code></pre>
 </figure>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#basics">Basics</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#control-flow">Control flow</a></li><li><a href="#operators">Operators</a></li><li><a href="#words">Words</a></li><li><a href="#shapes">Shapes</a></li><li><a href="#lists-arrays">Lists &amp; arrays</a></li><li><a href="#standard-library">Standard library</a></li><li><a href="#console">Console</a></li><li><a href="#system">System</a></li><li><a href="#anime-layer">Anime layer</a></li><li><a href="#tutorials">Tutorials</a></li><li><a href="#project-structure">Project structure</a></li><li><a href="#complete-programs">Complete programs</a></li></ul></aside>

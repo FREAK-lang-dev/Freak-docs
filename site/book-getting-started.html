@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Getting started &middot; FREAK V3</title>
+<title>Getting started &middot; FREAK docs</title>
 <meta name="description" content="Install the compiler, check that it works, write and run a first program, and create a first project.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -83,13 +83,13 @@
 <div class="codeblock"><pre class="code"><code>&gt; Detected platform: linux-x64
 &gt; Clang is available
 &gt; Fetching latest release...
-&gt; Release: v0.16.2
+&gt; Release: v0.17.0
 &gt; Downloading freak-linux-x64.tar.gz...
 &gt; Verified SHA-256 for freak-linux-x64.tar.gz
 &gt; Extracting distribution...
 &gt; Added /home/you/.freak/bin to PATH in /home/you/.bashrc
 &gt;
-&gt; FREAK v0.16.2 installed successfully!
+&gt; FREAK v0.17.0 installed successfully!
 &gt;   Compiler: /home/you/.freak/bin/freak
 &gt;   Hangar:   /home/you/.freak/bin/hangar
 &gt;   Runtime:  /home/you/.freak/runtime/
@@ -103,7 +103,7 @@
 <p>Everything lives in one directory, <code>~/.freak</code>. On Windows the installer uses <code>%APPDATA%\freak</code> instead.</p>
 <div class="tablewrap"><table><thead><tr><th>Path</th><th>What it is</th></tr></thead><tbody><tr><td><code>bin/freak</code></td><td>The compiler and its command-line tools</td></tr><tr><td><code>bin/hangar</code></td><td>The package manager</td></tr><tr><td><code>runtime/</code></td><td>C source that is compiled into every program you build</td></tr><tr><td><code>std/</code></td><td>The standard library, written in FREAK</td></tr></tbody></table></div>
 <p>The installer also appends a short block, a comment and one <code>export</code> line, to the shell startup files it finds, so that <code>~/.freak/bin</code> is on your <code>PATH</code>. It looks for <code>.zshrc</code> and <code>.bashrc</code>, and for <code>.bash_profile</code> when there is no <code>.bashrc</code>. It does not create a file that is missing. If you have none of them, as on a new macOS account, nothing is added and the <code>Added ... to PATH</code> line does not appear. In that case put the <code>export</code> line in your shell&#x27;s startup file yourself.</p>
-<p>On Linux and macOS, that block and the <code>~/.freak</code> directory are the whole installation. To remove FREAK, delete both. On Windows the installer changes your user <code>PATH</code> and, when it finds Clang, sets a user variable named <code>FREAK_CLANG</code>.</p>
+<p>On Linux and macOS, that block and the <code>~/.freak</code> directory are the whole installation. <code>freak uninstall</code> removes both; it lists what it will delete and asks first, and never touches your projects. On Windows the installer changes your user <code>PATH</code> and, when it finds Clang, sets a user variable named <code>FREAK_CLANG</code>.</p>
 <h3 id="freak-needs-clang">FREAK needs Clang<a class="anchor" href="#freak-needs-clang" aria-label="Link to this section">#</a></h3>
 <p>The FREAK compiler does not produce machine code by itself. It translates your program into LLVM IR, a lower-level form, and then runs Clang to turn that into a native program. Clang therefore has to be installed.</p>
 <p>The installer checks for it. In the output above it reported <code>Clang is available</code>. If Clang is missing, the installer still installs FREAK, warns you that programs cannot be built without Clang, and leaves your system&#x27;s packages alone. You can then install Clang with your system&#x27;s package manager, or ask the FREAK installer to do it:</p>
@@ -120,7 +120,7 @@ export FREAK_CLANG=clang-15</code></pre></div>
 <h2 id="checking-the-installation">Checking the installation<a class="anchor" href="#checking-the-installation" aria-label="Link to this section">#</a></h2>
 <p>Ask the compiler for its version:</p>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>freak --version</code></pre></div>
-<div class="codeblock"><pre class="code"><code>freak 0.16.2 (Afterburner)</code></pre></div>
+<div class="codeblock"><pre class="code"><code>freak 0.17.0 (Takemikazuchi)</code></pre></div>
 <p>If your shell answers <code>command not found</code>, the <code>PATH</code> change has not taken effect yet. Open a new terminal and try again. If it still fails, the installer found no startup file to change, and you need to add the <code>export</code> line by hand.</p>
 <p>A version number only proves the <code>freak</code> program starts. To check that the whole toolchain works, run the doctor:</p>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>freak doctor</code></pre></div>
@@ -165,35 +165,18 @@ cd freak-book</code></pre></div>
 <p>Save the file and run it:</p>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>freak run hello.fk</code></pre></div>
 <p>The compiler reports what it is doing, then your program runs:</p>
-<div class="codeblock"><pre class="code"><code>  ╭─────────────────────────────────────────────╮
-  │  ⚡ FREAK  hello.fk
-  │    Backend: LLVM IR  Profile: O2
-  ╰─────────────────────────────────────────────╯
+<div class="codeblock"><pre class="code"><code>  ⚡ F R E A K  run  ›  hello.fk        v0.17.0 Takemikazuchi
+     V4 compiler, ownership checks on
+  ─────────────────────────────────────────────
+   ✓  V4 compiler                        266 ms
 
-  ✓  Sources &amp; packages (0ms)
-  ✓  Lexing (0ms)
-  ✓  Parsing (0ms)
-  ✓  Type checking (0ms)
-  ✓  Emit LLVM (IRBuilder) (6ms)
-  ✓  Native binary (103ms)
-
-  ╭─────────────────────────────────────────────╮
-  │  ✨ BUILD SUCCESSFUL
-  ├─────────────────────────────────────────────┤
-  │   Binary: hello
-  │   Time:   152ms
-  ╰─────────────────────────────────────────────╯
-
-  &quot;The only ones who should kill are those prepared to be killed.&quot;
-
-  ╭─────────────────────────────────────────────╮
-  │  ▸ RUNNING  hello
-  ╰─────────────────────────────────────────────╯
-
+  ▸▸▸ RUNNING  hello  (output below is the program&#x27;s own)
+  ─────────────────────────────────────────────
 Hello, FREAK!
 
-  ✓ DONE (3ms)</code></pre></div>
-<p><code>Hello, FREAK!</code> is your program&#x27;s output. Everything around it comes from the compiler. This is the plain report, as a pipe or a log file gets it. In a terminal the same stages are animated, and <code>--no-animation</code> keeps them still. The quotation changes from build to build; yours will differ.</p>
+  ─────────────────────────────────────────────
+  ✓ DONE   program 22 ms  ·  build + checks 285 ms</code></pre></div>
+<p><code>Hello, FREAK!</code> is your program&#x27;s output. Everything around it comes from the compiler, and is left out when the output goes to a pipe or a file. In a terminal the report is animated, and <code>--no-animation</code> keeps it still.</p>
 <p>You have written, compiled and run a FREAK program.</p>
 <h3 id="anatomy-of-the-program">Anatomy of the program<a class="anchor" href="#anatomy-of-the-program" aria-label="Link to this section">#</a></h3>
 <p>Look at the program again, one piece at a time.</p>
@@ -208,16 +191,15 @@ Hello, FREAK!
 <div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code>    <span class="c-kw">say</span> <span class="c-str">&quot;Hello, FREAK!&quot;</span></code></pre></div>
 <p><code>say</code> prints a value followed by a new line. Here the value is a piece of text in double quotes. FREAK calls a piece of text a <em>word</em>, whatever its length. <code>say</code> is part of the language. There is nothing to import.</p>
 <p>Notice what is absent. There is no semicolon at the end of the statement: FREAK code does not need them. A semicolon is allowed, and lets you put two short statements on one line, but the convention is one statement per line. The body is indented by four spaces, which is the convention in FREAK code, but indentation is for readers. The compiler finds the structure from the braces.</p>
-<h3 id="reading-the-build-report">Reading the build report<a class="anchor" href="#reading-the-build-report" aria-label="Link to this section">#</a></h3>
-<p>The lines between the first two boxes are the stages your program went through.</p>
-<div class="tablewrap"><table><thead><tr><th>Stage</th><th>What happens</th></tr></thead><tbody><tr><td>Sources &amp; packages</td><td>Your file, the standard library and any packages are collected</td></tr><tr><td>Lexing</td><td>The text is cut into tokens: names, numbers, words, punctuation</td></tr><tr><td>Parsing</td><td>The tokens are arranged into the structure of the program</td></tr><tr><td>Type checking</td><td>Every value is checked to have the type its use requires</td></tr><tr><td>Emit LLVM</td><td>The checked program is turned into LLVM&#x27;s intermediate form, and that into machine code</td></tr><tr><td>Native binary</td><td>Clang links it with FREAK&#x27;s runtime into a program your machine can run</td></tr></tbody></table></div>
-<p>Before compiling, <code>freak run</code> places the standard library in front of your program and compiles the two together, leaving out the tasks your program never uses. That is why standard-library tasks are available without importing anything, and it has consequences for how names work that Chapter 4 and Part IV come back to.</p>
+<h3 id="what-the-compiler-did">What the compiler did<a class="anchor" href="#what-the-compiler-did" aria-label="Link to this section">#</a></h3>
+<p>The V4 compiler read your file, checked that every value has the type its use requires and that nothing is used after it was given away, and turned the program into LLVM&#x27;s intermediate form. Clang then linked it with FREAK&#x27;s runtime into a program your machine can run.</p>
+<p>Standard-library tasks need a <code>use</code> line in V4, such as <code>use std::string::{string_reverse}</code>. <code>say</code>, <code>ask</code> and the methods on words and numbers need nothing.</p>
 <h3 id="when-something-is-wrong">When something is wrong<a class="anchor" href="#when-something-is-wrong" aria-label="Link to this section">#</a></h3>
-<p>Compilers are met mostly through their complaints, so make some mistakes on purpose. Delete the closing quote:</p>
+<p>Compilers are met mostly through their complaints, so make some mistakes on purpose. The messages below are V3.5&#x27;s, from a build with <code>--v3.5</code>; V4 refuses the same programs in slightly different words. Delete the closing quote:</p>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_unterminated_word.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">say</span> <span class="c-str">&quot;Hello, FREAK!
@@ -236,7 +218,7 @@ Hello, FREAK!
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_misspelled_say.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     sya <span class="c-str">&quot;Hello, FREAK!&quot;</span>
@@ -262,7 +244,7 @@ type error: bare value is not a statement; use it in say, give back, a binding o
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_no_entry.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- The entry point is the task named `main`, in lowercase.</span>
 <span class="c-com">-- This file has no such task and nothing else to run, so it does not build.</span>
@@ -277,30 +259,22 @@ type error: bare value is not a statement; use it in say, give back, a binding o
   | ^</code></pre>
   </div>
 </figure>
-<p>The message mentions a second possibility, a file of statements with no <code>main</code> at all. That is a script, and Chapter 4 shows how it runs.</p>
+<p>The message mentions a second possibility, a file of statements with no <code>main</code> at all. That is a script. It needs <code>--v3.5</code>, and Chapter 4 shows how it runs.</p>
 <h2 id="building-running-and-checking">Building, running and checking<a class="anchor" href="#building-running-and-checking" aria-label="Link to this section">#</a></h2>
 <p><code>freak run</code> did two things: it built a program and then started it. You can do them separately.</p>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>freak build hello.fk</code></pre></div>
 <p>This stops after the build. Look at the directory afterwards:</p>
 <div class="codeblock"><pre class="code"><code>hello
-hello.fk
-hello.obj.ib.o</code></pre></div>
+hello.fk</code></pre></div>
 <p><code>hello</code> is the program. It is an ordinary native executable, and you can run it directly:</p>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>./hello</code></pre></div>
 <div class="codeblock"><pre class="code"><code>Hello, FREAK!</code></pre></div>
 <p>On Windows the file is named <code>hello.exe</code> and you run it as <code>.\hello.exe</code>.</p>
 <p>The program does not need FREAK or Clang to run. You can copy <code>hello</code> to another machine with the same operating system and processor, and it runs there using only the system libraries that every program on that machine uses.</p>
-<p><code>hello.obj.ib.o</code> is your program as machine code before linking, and is safe to delete. To read the LLVM IR the compiler works with, build with <code>--llvm-text</code>, which writes <code>hello.fk.ll</code>. After <code>freak run</code> you will also find <code>hello.freak-run-cache</code>. It lets a second <code>freak run</code> of an unchanged file skip the build and start the program at once.</p>
 <p>The third command neither builds nor runs:</p>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>freak check hello.fk</code></pre></div>
-<div class="codeblock"><pre class="code"><code>  ⚙ CHECKING hello.fk
-
-  ✓  Lexing (0ms)
-  ✓  Parsing (0ms)
-  ✓  Type checking (0ms)
-
-  ✨ PASSED -- no type errors found</code></pre></div>
-<p><code>check</code> runs the first three stages and stops. It is fast, because it never calls Clang.</p>
+<div class="codeblock"><pre class="code"><code>FREAK V4: checked hello.fk</code></pre></div>
+<p><code>check</code> looks for errors and stops. It is fast, because it never calls Clang.</p>
 <div class="tablewrap"><table><thead><tr><th>Command</th><th>Builds</th><th>Runs</th></tr></thead><tbody><tr><td><code>freak run hello.fk</code></td><td>yes</td><td>yes</td></tr><tr><td><code>freak build hello.fk</code></td><td>yes</td><td>no</td></tr><tr><td><code>freak check hello.fk</code></td><td>no</td><td>no</td></tr></tbody></table></div>
 <h2 id="comments">Comments<a class="anchor" href="#comments" aria-label="Link to this section">#</a></h2>
 <p>You have seen one comment already. The rules are short.</p>
@@ -341,6 +315,7 @@ hello.obj.ib.o</code></pre></div>
 name = &quot;sortie&quot;
 version = &quot;0.1.0&quot;
 kind = &quot;app&quot;
+edition = &quot;alternative-4&quot;
 entry = &quot;src/main.fk&quot;
 readme = &quot;README.md&quot;
 license_file = &quot;LICENSE&quot;
@@ -367,14 +342,13 @@ Hello, Ada!</code></pre></div>
 <div class="codeblock"><pre class="code"><code>  run: passed (11 ms), exit 0
 1 passed, 0 failed (1 tests)</code></pre></div>
 <h2 id="in-v4">In V4<a class="anchor" href="#in-v4" aria-label="Link to this section">#</a></h2>
-<p>Since 0.16.0 every release archive carries a V4 preview compiler, which you reach by adding <code>--v4</code> to the commands you know:</p>
-<div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>freak run hello.fk --v4</code></pre></div>
-<p>The V4 notes in this book are checked with exactly that preview, the one inside the release the book is pinned to, so you can rerun every V4 listing with the compiler you just installed. The badge on a V4 listing names the commit the preview was built from.</p>
-<p>V4 builds and runs this version of the first program:</p>
+<p>Since 0.17.0 V4 is the compiler behind <code>freak run</code>, <code>freak build</code> and <code>freak check</code>. Everything you ran in this chapter used it. The older compiler, V3.5, is still in every install:</p>
+<div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>freak run hello.fk --v3.5</code></pre></div>
+<p>A listing with a <code>--v3.5</code> badge needs that flag. V4 also runs this version of the first program:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/hello.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- `-&gt; int` on `main` is optional in V4; this listing uses it.</span>
 <span class="c-com">-- An int given back from `main` becomes the exit code.</span>
@@ -387,12 +361,12 @@ Hello, Ada!</code></pre></div>
     <pre class="stdout"><code>Hello, FREAK!</code></pre>
   </div>
 </figure>
-<p>It is not quite the program you wrote for V3. The differences are the first concrete things to know about V4.</p>
-<p><strong><code>-&gt; int</code> on <code>main</code> is optional.</strong> The arrow after the parentheses says that <code>main</code> gives back a whole number, and <code>give back 0</code> does it. That number becomes the program&#x27;s exit code, the value the operating system receives when the program ends. Zero means success. Many V4 listings in this book use it to report a result. A task with no arrow gives nothing back, as in V3, so the program you wrote for V3 builds unchanged:</p>
+<p>A few things are worth knowing about it.</p>
+<p><strong><code>-&gt; int</code> on <code>main</code> is optional.</strong> The arrow after the parentheses says that <code>main</code> gives back a whole number, and <code>give back 0</code> does it. That number becomes the program&#x27;s exit code, the value the operating system receives when the program ends. Zero means success. Many V4 listings in this book use it to report a result. A task with no arrow gives nothing back:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/main_without_type.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">say</span> <span class="c-str">&quot;Hello, FREAK!&quot;</span>
@@ -406,7 +380,7 @@ Hello, Ada!</code></pre></div>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/toplevel_statement.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- V4 follows the specification here: no statements outside a task.</span>
 <span class="c-kw">say</span> <span class="c-str">&quot;Hello, FREAK!&quot;</span></code></pre>
@@ -419,7 +393,9 @@ Hello, Ada!</code></pre></div>
   | ^^^^^^^^^^^^^^^^^^^ say
 
 note: V4 builds use the strict root scope (bible 17.4): only declarations and fixed pilot constants sit at top level.
-      A V3-style script runs root statements; move them into task main(), or pass --bootstrap-root to run them in source order.</code></pre>
+      A V3-style script runs root statements; move them into task main(), or pass --bootstrap-root to run them in source order.
+
+FREAK V4: 1 error after the parse stage; no program was produced</code></pre>
   </div>
 </figure>
 <p>V4 lays its diagnostics out like V3&#x27;s: the message, the file, line and column, and the source line with the place marked. A detail or a hint follows the marks.</p>
@@ -427,7 +403,7 @@ note: V4 builds use the strict root scope (bible 17.4): only declarations and fi
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/say_value.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> sorties <span class="c-op">=</span> <span class="c-num">12</span>
@@ -443,7 +419,7 @@ note: V4 builds use the strict root scope (bible 17.4): only declarations and fi
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/semicolon.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- V4 accepts a semicolon at the end of a statement, as V3 does.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -456,14 +432,14 @@ note: V4 builds use the strict root scope (bible 17.4): only declarations and fi
 </figure>
 <h2 id="summary">Summary<a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
 <p>You installed FREAK and confirmed the installation with <code>freak doctor</code>. You wrote a program with one task, <code>main</code>, containing one statement, <code>say</code>, and saw that a FREAK program is built into a native executable by way of LLVM and Clang. You know three commands: <code>freak run</code> to build and run, <code>freak build</code> to build only, and <code>freak check</code> to look for errors quickly without building. You created a project with <code>freak init</code>.</p>
-<p>You also met V4 for the first time through <code>--v4</code>, and saw that it runs the same first program and insists on keeping statements inside tasks.</p>
+<p>You also know that V4 is the default compiler, that it keeps statements inside tasks, and that <code>--v3.5</code> picks the older one.</p>
 <p><a href="book-guessing-game.html">Chapter 2</a> puts these pieces to work in a real program: a number-guessing game that reads what you type.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#installing-freak">Installing FREAK</a></li><li><a href="#checking-the-installation">Checking the installation</a></li><li><a href="#hello-freak">Hello, FREAK</a></li><li><a href="#building-running-and-checking">Building, running and checking</a></li><li><a href="#comments">Comments</a></li><li><a href="#a-first-project">A first project</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#summary">Summary</a></li></ul></aside>

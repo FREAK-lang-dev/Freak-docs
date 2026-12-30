@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Control flow &middot; FREAK V3</title>
+<title>Control flow &middot; FREAK docs</title>
 <meta name="description" content="Choose between paths with if and when, and repeat work with loops that count, loops that wait for a condition, and loops that visit a list.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -120,7 +120,7 @@ return to base</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_if_needs_braces.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> <span class="c-num">40</span>
@@ -150,7 +150,7 @@ error: unexpected end of file — missing &#x27;}&#x27;
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_if_needs_bool.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> <span class="c-num">40</span>
@@ -171,7 +171,7 @@ error: unexpected end of file — missing &#x27;}&#x27;
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_chained_comparison.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> <span class="c-num">40</span>
@@ -193,7 +193,7 @@ error: unexpected end of file — missing &#x27;}&#x27;
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_if_is_not_a_value.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> <span class="c-num">40</span>
@@ -276,7 +276,7 @@ lead element</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_when_unreachable.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> rank <span class="c-op">=</span> <span class="c-str">&quot;ace&quot;</span>
@@ -300,7 +300,7 @@ lead element</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_when_needs_literal.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> code <span class="c-op">=</span> <span class="c-num">3</span>
@@ -323,7 +323,7 @@ lead element</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_when_wrong_type.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> code <span class="c-op">=</span> <span class="c-num">3</span>
@@ -392,7 +392,7 @@ pass (passes is now 22)</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_repeat_needs_int.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">repeat</span> <span class="c-num">2.5</span> <span class="c-kw">times</span> {
@@ -618,7 +618,7 @@ Sumika, report in
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_for_each_word.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">for each</span> letter <span class="c-kw">in</span> <span class="c-str">&quot;Takeru&quot;</span> {
@@ -807,7 +807,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/loops.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Three of V3&#x27;s loops, with break and continue, on V4.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -835,7 +835,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/when_int.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">order_code</span>(code<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> answer <span class="c-op">=</span> <span class="c-num">0</span>
@@ -858,7 +858,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/if_needs_bool.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> <span class="c-num">40</span>
@@ -871,14 +871,16 @@ FizzBuzz</code></pre>
  --&gt; if_needs_bool.fk:3:5
   |
 3 |     if fuel { give back 1 }
-  |     ^^^^^^^^^^^^^^^^^^^^^^^ got int</code></pre>
+  |     ^^^^^^^^^^^^^^^^^^^^^^^ got int
+
+FREAK V4: 1 error after the mir stage; no program was produced</code></pre>
   </div>
 </figure>
 <p>A chain in which every branch gives back builds, like <code>status</code> in this chapter&#x27;s first listing:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/else_if_give_back.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Every branch gives back, so nothing follows the chain.</span>
 <span class="c-kw">task</span> <span class="c-fn">sign</span>(n<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -902,7 +904,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/else_if_trailing.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- The same decision, with the last case after the chain.</span>
 <span class="c-kw">task</span> <span class="c-fn">sign</span>(n<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -925,7 +927,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/for_each.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> total <span class="c-op">=</span> <span class="c-num">0</span>
@@ -942,7 +944,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/training_arc_cap.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- The condition here needs eleven passes; the cap allows three.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -961,7 +963,7 @@ FizzBuzz</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/when_default_first.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> code <span class="c-op">=</span> <span class="c-num">0</span>
@@ -984,7 +986,9 @@ error: mir cfg unreachable live block
  --&gt; when_default_first.fk:1:1
   |
 1 | task main() -&gt; int {
-  | ^^^^^^^^^^^^^^^^^^^^ main block 3 has no predecessors but still carries live statements or control flow</code></pre>
+  | ^^^^^^^^^^^^^^^^^^^^ main block 3 has no predecessors but still carries live statements or control flow
+
+FREAK V4: 2 errors after the mir stage; no program was produced</code></pre>
   </div>
 </figure>
 <p>The first line is the useful one. The second is the compiler tripping over the same arm again.</p>
@@ -992,7 +996,7 @@ error: mir cfg unreachable live block
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/with_growth.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- `with growth`: the body must change the pilot the condition tests.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -1010,7 +1014,7 @@ error: mir cfg unreachable live block
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/with_growth_stalled.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> power <span class="c-op">=</span> <span class="c-num">0</span>
@@ -1026,7 +1030,9 @@ error: mir cfg unreachable live block
  --&gt; with_growth_stalled.fk:4:5
   |
 4 |     training arc until power &gt;= 100 max 8 sessions with growth {
-  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Yuuko found no progress for power</code></pre>
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Yuuko found no progress for power
+
+FREAK V4: 1 error after the mir stage; no program was produced</code></pre>
   </div>
 </figure>
 <p>The name in that message, Yuuko, is one of the voices the specification gives to the compiler&#x27;s diagnostics. Part VII covers them.</p>
@@ -1040,10 +1046,10 @@ error: mir cfg unreachable live block
 <p>That completes the core of the language. With pilots, tasks and control flow you can write any computation. What you cannot do yet is hold more than one value at a time, or describe data of your own. Part II begins with the type you have used most and understood least: the word.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#if"><code>if</code></a></li><li><a href="#when"><code>when</code></a></li><li><a href="#repeat-times"><code>repeat ... times</code></a></li><li><a href="#repeat-until"><code>repeat until</code></a></li><li><a href="#training-arc"><code>training arc</code></a></li><li><a href="#for-each"><code>for each</code></a></li><li><a href="#counting-loops">Counting loops</a></li><li><a href="#while"><code>while</code></a></li><li><a href="#break-and-continue"><code>break</code> and <code>continue</code></a></li><li><a href="#putting-it-together">Putting it together</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>

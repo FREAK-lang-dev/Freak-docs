@@ -3,16 +3,16 @@
   "generation": "v3",
   "channel": "release",
   "provenance": {
-    "release": "v0.16.2",
+    "release": "v0.17.0",
     "repository": "FREAK-lang-dev/Freak-lang",
-    "compiler_commit": "1a379cf4a073958b6d06cca79ad4a8b2b4710f23",
+    "compiler_commit": "04a87dccdf71fa3581821eccfe5e40c01edd7f4a",
     "archive": "freak-linux-x64.tar.gz",
-    "archive_sha256": "972c393a3984778b11831f41ef4b285304100b65a75b102e71155427c6e3c068",
-    "compiler_sha256": "b41288de41ca33d98a80b38911504afe9852f0de2d56c6c8606cd23883424ddc"
+    "archive_sha256": "efd09fc995b7690996b4590541ecbb45d65a008f717922ff43762cbe292469fa",
+    "compiler_sha256": "d155943ba9ac3fa9eda0806a269cdd19547d8d96ae22fe59d39912b0e8ebd146"
   },
-  "input_sha256": "5619f5a331f7f526e1b88c22f71b47a18243880294c3b4f37c21fb5659b6143d",
-  "compiler": "freak 0.16.2 (Afterburner)",
-  "generated_utc": "2026-12-25T10:16:34Z",
+  "input_sha256": "5396bd56f77d9daac8ab0b6b0d1c44c54b45033f5039435f1926965eba2b744c",
+  "compiler": "freak 0.17.0 (Takemikazuchi)",
+  "generated_utc": "2026-12-30T12:42:01Z",
   "total": 132,
   "compiled": 132,
   "passed": 132,
@@ -20,7 +20,7 @@
     "algorithm_sorting": {
       "name": "algorithm_sorting",
       "file": "algorithm_sorting.fk",
-      "source": "use std::algorithm\n\ntask main() -> void {\n    pilot h = array_new()\n    array_push(h, \"Sumika\")\n    array_push(h, \"Meiya\")\n    array_push(h, \"Chizuru\")\n    array_sort_word(h)\n    say word_join(h)\n    pilot sorted = list_sort_word([\"Yuuko\", \"Kasumi\", \"Marimo\"])\n    say sorted.join(\", \")\n    say list_sort_int([3, 1, 2]).join(\" \")\n}\n",
+      "source": "use std::algorithm::{array_sort_word, array_join, list_sort_word, list_sort_int}\n\ntask main() -> void {\n    pilot h = array_new()\n    array_push(h, \"Sumika\")\n    array_push(h, \"Meiya\")\n    array_push(h, \"Chizuru\")\n    array_sort_word(h)\n    say array_join(h, \"\")\n    pilot sorted = list_sort_word([\"Yuuko\", \"Kasumi\", \"Marimo\"])\n    say sorted.join(\", \")\n    say list_sort_int([3, 1, 2]).join(\" \")\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "ChizuruMeiyaSumika\nKasumi, Marimo, Yuuko\n1 2 3",
@@ -28,7 +28,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 435
+      "elapsed_ms": 549
     },
     "anime_operators": {
       "name": "anime_operators",
@@ -40,8 +40,9 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
-      "elapsed_ms": 291
+      "elapsed_ms": 258
     },
     "annotations": {
       "name": "annotations",
@@ -54,7 +55,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 280
+      "elapsed_ms": 416
     },
     "ansi_codes": {
       "name": "ansi_codes",
@@ -66,8 +67,9 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
-      "elapsed_ms": 226
+      "elapsed_ms": 260
     },
     "array_literal": {
       "name": "array_literal",
@@ -79,13 +81,14 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
-      "elapsed_ms": 342
+      "elapsed_ms": 161
     },
     "array_unique": {
       "name": "array_unique",
       "file": "array_unique.fk",
-      "source": "-- array_unique works on a sorted array. It moves one of each value to the\n-- front and gives back how many there are. The array keeps its length.\ntask main() -> void {\n    pilot names = array_new()\n    for each name in [\"Meiya\", \"Sumika\", \"Meiya\", \"Chizuru\"] {\n        array_push(names, name)\n    }\n    array_sort_word(names)\n    pilot kept = array_unique(names)\n    repeat kept times with i {\n        say array_get(names, i)\n    }\n    say array_len(names)\n}\n",
+      "source": "-- array_unique works on a sorted array. It moves one of each value to the\n-- front and gives back how many there are. The array keeps its length.\nuse std::algorithm::{array_sort_word, array_unique}\n\ntask main() -> void {\n    pilot names = array_new()\n    for each name in [\"Meiya\", \"Sumika\", \"Meiya\", \"Chizuru\"] {\n        array_push(names, name)\n    }\n    array_sort_word(names)\n    pilot kept = array_unique(names)\n    repeat kept times with i {\n        say array_get(names, i)\n    }\n    say array_len(names)\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "Chizuru\nMeiya\nSumika\n4",
@@ -93,7 +96,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 302
+      "elapsed_ms": 366
     },
     "arrays": {
       "name": "arrays",
@@ -106,7 +109,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 331
+      "elapsed_ms": 237
     },
     "bitwise": {
       "name": "bitwise",
@@ -119,7 +122,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 330
+      "elapsed_ms": 242
     },
     "book_bool": {
       "name": "book_bool",
@@ -133,7 +136,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 537
+      "elapsed_ms": 372
     },
     "book_break_continue": {
       "name": "book_break_continue",
@@ -147,7 +150,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 582
+      "elapsed_ms": 387
     },
     "book_by_value": {
       "name": "book_by_value",
@@ -161,7 +164,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 598
+      "elapsed_ms": 401
     },
     "book_collatz": {
       "name": "book_collatz",
@@ -175,7 +178,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 648
+      "elapsed_ms": 427
     },
     "book_comments": {
       "name": "book_comments",
@@ -189,7 +192,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 544
+      "elapsed_ms": 355
     },
     "book_constants": {
       "name": "book_constants",
@@ -203,7 +206,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 600
+      "elapsed_ms": 392
     },
     "book_contextual_words": {
       "name": "book_contextual_words",
@@ -215,9 +218,10 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 563
+      "elapsed_ms": 245
     },
     "book_conversions": {
       "name": "book_conversions",
@@ -229,9 +233,10 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 526
+      "elapsed_ms": 232
     },
     "book_exit_code": {
       "name": "book_exit_code",
@@ -246,7 +251,7 @@
       "exit_code": 3,
       "expected_exit_code": 3,
       "strict_borrow": true,
-      "elapsed_ms": 446
+      "elapsed_ms": 399
     },
     "book_failure_bytes": {
       "name": "book_failure_bytes",
@@ -260,7 +265,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 633
+      "elapsed_ms": 369
     },
     "book_failure_exit": {
       "name": "book_failure_exit",
@@ -275,7 +280,7 @@
       "exit_code": 3,
       "expected_exit_code": 3,
       "strict_borrow": true,
-      "elapsed_ms": 524
+      "elapsed_ms": 402
     },
     "book_failure_files": {
       "name": "book_failure_files",
@@ -283,18 +288,18 @@
       "source": "-- `check result` tells a missing file from an empty one.\ntask report(path: word) {\n    check result fs::read_checked(path) {\n        ok(text) -> {\n            pilot size = text.length()\n            say \"{path}: {size} bytes\"\n        }\n        err(reason) -> {\n            say \"{path}: {reason}\"\n        }\n    }\n}\n\ntask main() {\n    fs::write(\"empty.log\", \"\")\n    fs::write(\"sortie.log\", \"launch\\n\")\n    report(\"sortie.log\")\n    report(\"empty.log\")\n    report(\"missing.log\")\n}\n",
       "compiled": true,
       "ran": true,
-      "stdout": "sortie.log: 7 bytes\nempty.log: 0 bytes\nmissing.log: cannot open file for reading",
+      "stdout": "sortie.log: 7 bytes\nempty.log: 0 bytes\nmissing.log: could not open filesystem file",
       "errors": [],
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 561
+      "elapsed_ms": 380
     },
     "book_failure_json": {
       "name": "book_failure_json",
       "file": "book_failure_json.fk",
-      "source": "-- The JSON parser records what went wrong instead of stopping.\ntask main() {\n    pilot doc = json_parse(\"{\\\"fuel\\\": 75\")\n    if not json_ok() {\n        pilot reason = json_last_error()\n        pilot at = json_error_pos()\n        say \"bad JSON at byte {at}: {reason}\"\n    }\n}\n",
+      "source": "-- The JSON parser records what went wrong instead of stopping.\nuse std::json::{json_parse, json_ok, json_last_error, json_error_pos}\n\ntask main() {\n    pilot doc = json_parse(\"{\\\"fuel\\\": 75\")\n    if not json_ok() {\n        pilot reason = json_last_error()\n        pilot at = json_error_pos()\n        say \"bad JSON at byte {at}: {reason}\"\n    }\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "bad JSON at byte 11: expected '}' but the input ended",
@@ -303,7 +308,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 875
+      "elapsed_ms": 918
     },
     "book_failure_outcome": {
       "name": "book_failure_outcome",
@@ -315,9 +320,10 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 605
+      "elapsed_ms": 261
     },
     "book_failure_panic": {
       "name": "book_failure_panic",
@@ -329,11 +335,11 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
-      "exit_code": 1,
-      "expected_exit_code": 1,
-      "stderr": "PANIC: no formation slot 5",
+      "exit_code": 101,
+      "expected_exit_code": 101,
+      "stderr": "PANIC: no formation slot 5\n\n --> book_failure_panic.fk:6:14\n  |\n6 |         _ -> panic(\"no formation slot {slot}\")\n  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  |\n  = Task: slot_name",
       "strict_borrow": true,
-      "elapsed_ms": 624
+      "elapsed_ms": 384
     },
     "book_failure_parse": {
       "name": "book_failure_parse",
@@ -345,15 +351,16 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "stdin": "40\nlots\n 35 \n\n",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 497
+      "elapsed_ms": 246
     },
     "book_failure_sentinels": {
       "name": "book_failure_sentinels",
       "file": "book_failure_sentinels.fk",
-      "source": "-- A sentinel: a value the caller can test for, that a real answer never is.\ntask roster() -> List<word> {\n    give back [\"Valkyrie-1\", \"Valkyrie-2\", \"Black-6\"]\n}\n\ntask find_slot(wanted: word) -> int {\n    pilot mut i = 0\n    for each callsign in roster() {\n        if callsign == wanted { give back i }\n        i += 1\n    }\n    give back -1\n}\n\ntask wingman_of(callsign: word) -> word {\n    if callsign == \"Valkyrie-1\" { give back \"Valkyrie-2\" }\n    give back \"\"\n}\n\ntask main() {\n    pilot slot = find_slot(\"Black-6\")\n    say \"Black-6 is in slot {slot}\"\n\n    pilot missing = find_slot(\"Storm-3\")\n    if missing == -1 {\n        say \"Storm-3 is not on the roster\"\n    }\n\n    pilot partner = wingman_of(\"Black-6\")\n    if partner == \"\" {\n        say \"Black-6 flies alone\"\n    }\n\n    say string_index_of(\"Valkyrie-1\", \"-\")\n    say string_index_of(\"Valkyrie-1\", \"#\")\n}\n",
+      "source": "-- A sentinel: a value the caller can test for, that a real answer never is.\nuse std::string::{string_index_of}\n\ntask roster() -> List<word> {\n    give back [\"Valkyrie-1\", \"Valkyrie-2\", \"Black-6\"]\n}\n\ntask find_slot(wanted: word) -> int {\n    pilot mut i = 0\n    for each callsign in roster() {\n        if callsign == wanted { give back i }\n        i += 1\n    }\n    give back -1\n}\n\ntask wingman_of(callsign: word) -> word {\n    if callsign == \"Valkyrie-1\" { give back \"Valkyrie-2\" }\n    give back \"\"\n}\n\ntask main() {\n    pilot slot = find_slot(\"Black-6\")\n    say \"Black-6 is in slot {slot}\"\n\n    pilot missing = find_slot(\"Storm-3\")\n    if missing == -1 {\n        say \"Storm-3 is not on the roster\"\n    }\n\n    pilot partner = wingman_of(\"Black-6\")\n    if partner == \"\" {\n        say \"Black-6 flies alone\"\n    }\n\n    say string_index_of(\"Valkyrie-1\", \"-\")\n    say string_index_of(\"Valkyrie-1\", \"#\")\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "Black-6 is in slot 2\nStorm-3 is not on the roster\nBlack-6 flies alone\n8\n-1",
@@ -362,7 +369,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 664
+      "elapsed_ms": 556
     },
     "book_fizzbuzz": {
       "name": "book_fizzbuzz",
@@ -376,7 +383,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 568
+      "elapsed_ms": 408
     },
     "book_for_each": {
       "name": "book_for_each",
@@ -390,7 +397,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 591
+      "elapsed_ms": 380
     },
     "book_for_ranges": {
       "name": "book_for_ranges",
@@ -404,7 +411,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 462
+      "elapsed_ms": 371
     },
     "book_give_back": {
       "name": "book_give_back",
@@ -418,15 +425,15 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 565
+      "elapsed_ms": 407
     },
     "book_guess": {
       "name": "book_guess",
       "file": "book_guess.fk",
-      "source": "-- guess.fk: the finished guessing game.\n--\n-- Run it with no arguments to play against the clock's choice of secret.\n-- Pass a number (`./guess 42`) to fix the secret, which is how this\n-- program is tested.\n\ntask secret_number() -> int {\n    if process::args_count() > 1 {\n        pilot chosen = process::arg(1).parse_int()\n        if parse_status() == 0 { give back chosen }\n        parse_clear_status()            -- not a number: fall back to the clock\n    }\n    pilot micros = time::monotonic_ns() / 1000\n    give back micros % 100 + 1\n}\n\ntask main() {\n    say \"Guess the number! It is between 1 and 100.\"\n\n    pilot secret = secret_number()\n    pilot mut attempts = 0\n    pilot mut solved = false\n\n    repeat until solved {\n        pilot text = ask(\"Your guess: \")\n\n        -- An empty line means the input ended (or the player just pressed\n        -- Enter). Stop instead of asking forever.\n        if text.trim() == \"\" {\n            say \"No guess given. The number was {secret}.\"\n            break\n        }\n\n        pilot guess = text.trim().parse_int()\n        if parse_status() != 0 {\n            parse_clear_status()\n            say \"'{text}' is not a whole number. Try again.\"\n            continue\n        }\n\n        attempts += 1\n\n        if guess < secret {\n            say \"Too low.\"\n        } else if guess > secret {\n            say \"Too high.\"\n        } else {\n            solved = true\n        }\n    }\n\n    if solved {\n        if attempts == 1 {\n            say \"You got it in one guess!\"\n        } else {\n            say \"You got it in {attempts} guesses!\"\n        }\n    }\n}\n",
+      "source": "-- guess.fk: the finished guessing game.\n--\n-- Run it with no arguments to play against the clock's choice of secret.\n-- Pass a number (`./guess 42`) to fix the secret, which is how this\n-- program is tested.\n\ntask secret_number() -> int {\n    pilot micros = time::monotonic_ns() / 1000\n    pilot from_clock = micros % 100 + 1\n\n    -- No argument, or one that is not a number: use the clock's secret.\n    pilot argument = process::arg(1) or else \"\"\n    give back argument.to_int() or else from_clock\n}\n\ntask main() {\n    say \"Guess the number! It is between 1 and 100.\"\n\n    pilot secret = secret_number()\n    pilot mut attempts = 0\n    pilot mut solved = false\n\n    repeat until solved {\n        pilot text = ask(\"Your guess: \")\n\n        -- An empty line means the input ended (or the player just pressed\n        -- Enter). Stop instead of asking forever.\n        if text.trim() == \"\" {\n            say \"No guess given. The number was {secret}.\"\n            break\n        }\n\n        pilot guess = text.trim().to_int() or else 0\n        if guess < 1 or guess > 100 {\n            say \"'{text}' is not a number from 1 to 100. Try again.\"\n            continue\n        }\n\n        attempts += 1\n\n        if guess < secret {\n            say \"Too low.\"\n        } else if guess > secret {\n            say \"Too high.\"\n        } else {\n            solved = true\n        }\n    }\n\n    if solved {\n        if attempts == 1 {\n            say \"You got it in one guess!\"\n        } else {\n            say \"You got it in {attempts} guesses!\"\n        }\n    }\n}\n",
       "compiled": true,
       "ran": true,
-      "stdout": "Guess the number! It is between 1 and 100.\nYour guess: Too high.\nYour guess: 'abc' is not a whole number. Try again.\nYour guess: Too low.\nYour guess: Too low.\nYour guess: You got it in 4 guesses!",
+      "stdout": "Guess the number! It is between 1 and 100.\nYour guess: Too high.\nYour guess: 'abc' is not a number from 1 to 100. Try again.\nYour guess: Too low.\nYour guess: Too low.\nYour guess: You got it in 4 guesses!",
       "errors": [],
       "backend": "llvm",
       "passed": true,
@@ -435,13 +442,12 @@
         "42"
       ],
       "exit_code": 0,
-      "strict_borrow": true,
-      "elapsed_ms": 469
+      "elapsed_ms": 277
     },
     "book_guess_compare": {
       "name": "book_guess_compare",
       "file": "book_guess_compare.fk",
-      "source": "-- Step 4: compare one guess with the secret.\ntask main() {\n    pilot secret = 42\n\n    pilot text = ask(\"Your guess: \")\n    pilot guess = text.trim().parse_int()\n\n    if guess < secret {\n        say \"Too low.\"\n    } else if guess > secret {\n        say \"Too high.\"\n    } else {\n        say \"You got it!\"\n    }\n}\n",
+      "source": "-- Step 4: compare one guess with the secret.\ntask main() {\n    pilot secret = 42\n\n    pilot text = ask(\"Your guess: \")\n    pilot guess = text.trim().to_int() or else 0\n\n    if guess < secret {\n        say \"Too low.\"\n    } else if guess > secret {\n        say \"Too high.\"\n    } else {\n        say \"You got it!\"\n    }\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "Your guess: Too high.",
@@ -450,8 +456,7 @@
       "passed": true,
       "stdin": "50\n",
       "exit_code": 0,
-      "strict_borrow": true,
-      "elapsed_ms": 516
+      "elapsed_ms": 243
     },
     "book_guess_input": {
       "name": "book_guess_input",
@@ -466,12 +471,12 @@
       "stdin": "50\n",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 535
+      "elapsed_ms": 398
     },
     "book_guess_parse": {
       "name": "book_guess_parse",
       "file": "book_guess_parse.fk",
-      "source": "-- Step 2: turn the typed text into a number, and notice when it is not one.\ntask main() {\n    pilot text = ask(\"Your guess: \")\n\n    pilot guess = text.trim().parse_int()\n    if parse_status() != 0 {\n        parse_clear_status()\n        say \"'{text}' is not a whole number.\"\n    } else {\n        pilot doubled = guess * 2\n        say \"Twice your guess is {doubled}.\"\n    }\n}\n",
+      "source": "-- Step 2: turn the typed text into a number, and notice when it is not one.\ntask main() {\n    pilot text = ask(\"Your guess: \")\n\n    check text.trim().to_int() {\n        got guess -> {\n            pilot doubled = guess * 2\n            say \"Twice your guess is {doubled}.\"\n        }\n        nobody -> say \"'{text}' is not a whole number.\"\n    }\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "Your guess: 'fifty' is not a whole number.",
@@ -480,8 +485,7 @@
       "passed": true,
       "stdin": "fifty\n",
       "exit_code": 0,
-      "strict_borrow": true,
-      "elapsed_ms": 494
+      "elapsed_ms": 264
     },
     "book_guess_secret": {
       "name": "book_guess_secret",
@@ -495,7 +499,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 618
+      "elapsed_ms": 419
     },
     "book_hello": {
       "name": "book_hello",
@@ -509,7 +513,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 522
+      "elapsed_ms": 395
     },
     "book_if": {
       "name": "book_if",
@@ -523,7 +527,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 521
+      "elapsed_ms": 398
     },
     "book_int": {
       "name": "book_int",
@@ -535,11 +539,11 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
-      "exit_code": 1,
-      "expected_exit_code": 1,
-      "stderr": "FREAK: integer overflow in addition",
+      "exit_code": 101,
+      "expected_exit_code": 101,
+      "stderr": "FREAK V4: int addition overflow\n\n  --> book_int.fk:15:9\n   |\n15 |     say largest + 1      -- past the largest value, the program stops here\n   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n   |\n   = Values: 9223372036854775807 + 1\n   = Task: main",
       "strict_borrow": true,
-      "elapsed_ms": 553
+      "elapsed_ms": 388
     },
     "book_interpolation_expression": {
       "name": "book_interpolation_expression",
@@ -553,7 +557,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 519
+      "elapsed_ms": 406
     },
     "book_keyword_case": {
       "name": "book_keyword_case",
@@ -567,7 +571,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 537
+      "elapsed_ms": 417
     },
     "book_lists_basics": {
       "name": "book_lists_basics",
@@ -581,7 +585,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 544
+      "elapsed_ms": 429
     },
     "book_lists_build": {
       "name": "book_lists_build",
@@ -595,7 +599,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 587
+      "elapsed_ms": 415
     },
     "book_lists_handles": {
       "name": "book_lists_handles",
@@ -607,9 +611,10 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
       "strict_borrow": false,
-      "elapsed_ms": 319
+      "elapsed_ms": 185
     },
     "book_lists_legacy": {
       "name": "book_lists_legacy",
@@ -623,7 +628,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 457
+      "elapsed_ms": 451
     },
     "book_lists_search": {
       "name": "book_lists_search",
@@ -635,9 +640,10 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 533
+      "elapsed_ms": 293
     },
     "book_lists_shapes": {
       "name": "book_lists_shapes",
@@ -649,23 +655,23 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 528
+      "elapsed_ms": 282
     },
     "book_lists_sort": {
       "name": "book_lists_sort",
       "file": "book_lists_sort.fk",
-      "source": "-- list_sort_int and list_sort_word sort the list you give them.\ntask main() {\n    pilot ranges = [40, 12, 75, 3]\n    pilot sorted = list_sort_int(ranges)\n    say sorted.join(\" \")\n    say ranges.join(\" \")\n\n    pilot names = list_sort_word([\"kagami\", \"Hayase\", \"mitsurugi\"])\n    say names.join(\" \")\n}\n",
+      "source": "-- list_sort_int and list_sort_word give back a sorted list.\n-- V4 takes the list you pass; clone it to keep the original.\nuse std::algorithm::{list_sort_int, list_sort_word}\n\ntask main() {\n    pilot ranges = [40, 12, 75, 3]\n    pilot sorted = list_sort_int(ranges.clone())\n    say sorted.join(\" \")\n    say ranges.join(\" \")\n\n    pilot names = list_sort_word([\"kagami\", \"Hayase\", \"mitsurugi\"])\n    say names.join(\" \")\n}\n",
       "compiled": true,
       "ran": true,
-      "stdout": "3 12 40 75\n3 12 40 75\nHayase kagami mitsurugi",
+      "stdout": "3 12 40 75\n40 12 75 3\nHayase kagami mitsurugi",
       "errors": [],
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "strict_borrow": false,
-      "elapsed_ms": 457
+      "elapsed_ms": 463
     },
     "book_loop_forever": {
       "name": "book_loop_forever",
@@ -679,7 +685,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 604
+      "elapsed_ms": 406
     },
     "book_methods": {
       "name": "book_methods",
@@ -691,9 +697,10 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 666
+      "elapsed_ms": 251
     },
     "book_methods_change": {
       "name": "book_methods_change",
@@ -705,9 +712,10 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 589
+      "elapsed_ms": 256
     },
     "book_methods_doctrine": {
       "name": "book_methods_doctrine",
@@ -721,7 +729,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 599
+      "elapsed_ms": 429
     },
     "book_methods_same_name": {
       "name": "book_methods_same_name",
@@ -735,7 +743,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 657
+      "elapsed_ms": 406
     },
     "book_num": {
       "name": "book_num",
@@ -743,13 +751,13 @@
       "source": "-- num: a 64-bit floating-point number.\ntask main() {\n    pilot thrust = 2.5\n    say thrust * 2.0       -- 5, printed without a trailing .0\n    say 10.0 / 4.0\n    say 1.0 / 3.0          -- at most ten significant digits are printed\n    say 0.1 + 0.2\n    say 0.1 + 0.2 == 0.3   -- false: the stored values differ beyond the digits shown\n\n    -- An int and a num can be mixed; the result is a num.\n    say 7 / 2\n    say 7 / 2.0\n    say 3 * 1.5\n\n    say 123456789012.5     -- large and small values switch to scientific notation\n    say 0.000001234\n}\n",
       "compiled": true,
       "ran": true,
-      "stdout": "5\n2.5\n0.3333333333\n0.3\nfalse\n3\n3.5\n4.5\n1.23456789e+11\n1.234e-06",
+      "stdout": "5\n2.5\n0.333333\n0.3\nfalse\n3\n3.5\n4.5\n1.23457e+11\n1.234e-06",
       "errors": [],
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 627
+      "elapsed_ms": 390
     },
     "book_order": {
       "name": "book_order",
@@ -763,7 +771,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 555
+      "elapsed_ms": 433
     },
     "book_pilots": {
       "name": "book_pilots",
@@ -777,7 +785,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 633
+      "elapsed_ms": 404
     },
     "book_pipe": {
       "name": "book_pipe",
@@ -791,7 +799,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 592
+      "elapsed_ms": 414
     },
     "book_repeat_times": {
       "name": "book_repeat_times",
@@ -805,7 +813,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 627
+      "elapsed_ms": 434
     },
     "book_repeat_until": {
       "name": "book_repeat_until",
@@ -819,7 +827,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 620
+      "elapsed_ms": 397
     },
     "book_scope": {
       "name": "book_scope",
@@ -833,7 +841,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 602
+      "elapsed_ms": 434
     },
     "book_script": {
       "name": "book_script",
@@ -845,9 +853,10 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 555
+      "elapsed_ms": 272
     },
     "book_shapes_declare": {
       "name": "book_shapes_declare",
@@ -861,7 +870,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 517
+      "elapsed_ms": 411
     },
     "book_shapes_fields": {
       "name": "book_shapes_fields",
@@ -875,7 +884,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 520
+      "elapsed_ms": 438
     },
     "book_shapes_give_back": {
       "name": "book_shapes_give_back",
@@ -889,7 +898,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 498
+      "elapsed_ms": 432
     },
     "book_shapes_handles": {
       "name": "book_shapes_handles",
@@ -901,9 +910,10 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
       "strict_borrow": false,
-      "elapsed_ms": 333
+      "elapsed_ms": 181
     },
     "book_shared_pilot": {
       "name": "book_shared_pilot",
@@ -915,9 +925,10 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 530
+      "elapsed_ms": 273
     },
     "book_statements": {
       "name": "book_statements",
@@ -931,7 +942,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 500
+      "elapsed_ms": 469
     },
     "book_structure_modules": {
       "name": "book_structure_modules",
@@ -951,12 +962,12 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 519
+      "elapsed_ms": 324
     },
     "book_structure_namespace": {
       "name": "book_structure_namespace",
       "file": "book_structure_namespace.fk",
-      "source": "-- One file, one namespace: your tasks and the standard library's tasks\n-- are all reachable by name, with no imports.\ntask roster_line(callsign: word, fuel: int) -> word {\n    pilot padded = string_pad_right(callsign, 12, \".\")\n    give back \"{padded} {fuel}\"\n}\n\ntask roster_total(fuel: List<int>) -> int {\n    pilot mut total = 0\n    for each amount in fuel {\n        total += amount\n    }\n    give back total\n}\n\ntask main() {\n    say roster_line(\"Valkyrie-1\", 75)\n    say roster_line(\"Black-6\", 40)\n    say roster_total([75, 40])\n    say string_reverse(\"Black-6\")\n}\n",
+      "source": "-- One file, one namespace: your tasks and the standard library's tasks\n-- are all reachable by name, with no imports.\nuse std::string::{string_pad_right, string_reverse}\n\ntask roster_line(callsign: word, fuel: int) -> word {\n    pilot padded = string_pad_right(callsign, 12, \".\")\n    give back \"{padded} {fuel}\"\n}\n\ntask roster_total(fuel: List<int>) -> int {\n    pilot mut total = 0\n    for each amount in fuel {\n        total += amount\n    }\n    give back total\n}\n\ntask main() {\n    say roster_line(\"Valkyrie-1\", 75)\n    say roster_line(\"Black-6\", 40)\n    say roster_total([75, 40])\n    say string_reverse(\"Black-6\")\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "Valkyrie-1.. 75\nBlack-6..... 40\n115\n6-kcalB",
@@ -965,7 +976,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 619
+      "elapsed_ms": 680
     },
     "book_structure_project": {
       "name": "book_structure_project",
@@ -984,7 +995,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 471
+      "elapsed_ms": 324
     },
     "book_structure_std_replaced": {
       "name": "book_structure_std_replaced",
@@ -998,7 +1009,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 504
+      "elapsed_ms": 464
     },
     "book_structure_use_std": {
       "name": "book_structure_use_std",
@@ -1012,7 +1023,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 767
+      "elapsed_ms": 694
     },
     "book_tasks": {
       "name": "book_tasks",
@@ -1026,7 +1037,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 508
+      "elapsed_ms": 405
     },
     "book_training_arc": {
       "name": "book_training_arc",
@@ -1040,7 +1051,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 521
+      "elapsed_ms": 400
     },
     "book_two_word_case": {
       "name": "book_two_word_case",
@@ -1052,9 +1063,10 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 494
+      "elapsed_ms": 282
     },
     "book_when": {
       "name": "book_when",
@@ -1068,7 +1080,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 488
+      "elapsed_ms": 403
     },
     "book_while": {
       "name": "book_while",
@@ -1082,7 +1094,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 518
+      "elapsed_ms": 429
     },
     "book_word_argument_default": {
       "name": "book_word_argument_default",
@@ -1094,9 +1106,10 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
       "strict_borrow": false,
-      "elapsed_ms": 312
+      "elapsed_ms": 172
     },
     "book_words_builder": {
       "name": "book_words_builder",
@@ -1110,7 +1123,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 505
+      "elapsed_ms": 424
     },
     "book_words_compare": {
       "name": "book_words_compare",
@@ -1124,7 +1137,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 487
+      "elapsed_ms": 449
     },
     "book_words_concat": {
       "name": "book_words_concat",
@@ -1138,7 +1151,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 489
+      "elapsed_ms": 471
     },
     "book_words_interpolation": {
       "name": "book_words_interpolation",
@@ -1152,7 +1165,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 457
+      "elapsed_ms": 469
     },
     "book_words_intro": {
       "name": "book_words_intro",
@@ -1166,21 +1179,21 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 458
+      "elapsed_ms": 453
     },
     "book_words_length": {
       "name": "book_words_length",
       "file": "book_words_length.fk",
-      "source": "-- length() counts bytes. Most letters outside ASCII take two or more.\ntask main() {\n    pilot plain = \"Valkyrie\"\n    pilot accented = \"Caf\u00e9\"\n    say plain.length()\n    say accented.length()\n    say string_char_count(accented)\n    say plain[0]\n    say plain.char_at(4)\n}\n",
+      "source": "-- length() counts characters. (V3.5 counts bytes and prints 5 for \"Caf\u00e9\".)\nuse std::string::{string_char_count}\n\ntask main() {\n    pilot plain = \"Valkyrie\"\n    pilot accented = \"Caf\u00e9\"\n    say plain.length()\n    say accented.length()\n    say string_char_count(accented)\n    say plain.char_at(0)\n    say plain.char_at(4)\n}\n",
       "compiled": true,
       "ran": true,
-      "stdout": "8\n5\n4\nV\ny",
+      "stdout": "8\n4\n4\nV\ny",
       "errors": [],
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 487
+      "elapsed_ms": 671
     },
     "book_words_literals": {
       "name": "book_words_literals",
@@ -1192,9 +1205,10 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 454
+      "elapsed_ms": 292
     },
     "book_words_methods": {
       "name": "book_words_methods",
@@ -1208,7 +1222,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 474
+      "elapsed_ms": 475
     },
     "book_words_parse": {
       "name": "book_words_parse",
@@ -1220,9 +1234,10 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 544
+      "elapsed_ms": 302
     },
     "book_words_split": {
       "name": "book_words_split",
@@ -1236,12 +1251,12 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 561
+      "elapsed_ms": 479
     },
     "book_words_stdlib": {
       "name": "book_words_stdlib",
       "file": "book_words_stdlib.fk",
-      "source": "-- Tasks from std/string.fk take the word as their first argument.\ntask main() {\n    say string_reverse(\"Caf\u00e9\")\n    say string_center(\"TSF\", 9, \"*\")\n    say string_pad_left(\"7\", 3, \"0\")\n    say string_strip_prefix(\"callsign:Valkyrie\", \"callsign:\")\n    say string_index_of(\"Valkyrie\", \"kyr\")\n    say string_index_of(\"Valkyrie\", \"xyz\")\n    say string_count(\"banana\", \"an\")\n}\n",
+      "source": "-- Tasks from std/string.fk take the word as their first argument.\nuse std::string::{string_reverse, string_center, string_pad_left, string_strip_prefix, string_index_of, string_count}\n\ntask main() {\n    say string_reverse(\"Caf\u00e9\")\n    say string_center(\"TSF\", 9, \"*\")\n    say string_pad_left(\"7\", 3, \"0\")\n    say string_strip_prefix(\"callsign:Valkyrie\", \"callsign:\")\n    say string_index_of(\"Valkyrie\", \"kyr\")\n    say string_index_of(\"Valkyrie\", \"xyz\")\n    say string_count(\"banana\", \"an\")\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "\u00e9faC\n***TSF***\n007\nValkyrie\n3\n-1\n2",
@@ -1250,7 +1265,7 @@
       "passed": true,
       "exit_code": 0,
       "strict_borrow": true,
-      "elapsed_ms": 616
+      "elapsed_ms": 707
     },
     "bounded_search": {
       "name": "bounded_search",
@@ -1263,7 +1278,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 272
+      "elapsed_ms": 326
     },
     "bytebuffer": {
       "name": "bytebuffer",
@@ -1276,7 +1291,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 320
+      "elapsed_ms": 282
     },
     "colour": {
       "name": "colour",
@@ -1288,8 +1303,9 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
-      "elapsed_ms": 301
+      "elapsed_ms": 135
     },
     "control_if": {
       "name": "control_if",
@@ -1302,7 +1318,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 274
+      "elapsed_ms": 259
     },
     "control_loops": {
       "name": "control_loops",
@@ -1315,7 +1331,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 255
+      "elapsed_ms": 270
     },
     "control_when": {
       "name": "control_when",
@@ -1328,7 +1344,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 275
+      "elapsed_ms": 268
     },
     "eventually": {
       "name": "eventually",
@@ -1341,12 +1357,12 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 256
+      "elapsed_ms": 311
     },
     "extern": {
       "name": "extern",
       "file": "extern.fk",
-      "source": "-- The one-line `extern task` form: one declaration, no block, no `link=`.\n-- Since 0.16.0 `extern [C] { ... }` blocks also exist (see extern & FFI).\n-- Parameter and return types are single identifiers.\n--\n-- The declared symbol must exist at link time and must not start with\n-- the reserved `__freak_` prefix.\nextern task abs(v: int) -> int\n\ntask main() -> void {\n    say word_from_int(abs(0 - 41))\n    say word_from_int(abs(41))\n}\n",
+      "source": "-- The one-line `extern task` form: one declaration, no block, no `link=`.\n-- Since 0.16.0 `extern [C] { ... }` blocks also exist (see extern & FFI).\n-- Parameter and return types are single identifiers.\n--\n-- The declared symbol must exist at link time and must not start with\n-- the reserved `__freak_` prefix.\nextern task abs(v: int) -> int\n\ntask main() -> void {\n    trust me \"abs only looks at the number it is given\" {\n        say word_from_int(abs(0 - 41))\n        say word_from_int(abs(41))\n    }\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "41\n41",
@@ -1354,7 +1370,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 910
+      "elapsed_ms": 282
     },
     "ffi_blocks": {
       "name": "ffi_blocks",
@@ -1366,13 +1382,14 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
-      "elapsed_ms": 997
+      "elapsed_ms": 646
     },
     "files": {
       "name": "files",
       "file": "files.fk",
-      "source": "-- `fs::*` are compiler builtins. Paths are plain `word` values.\ntask main() -> void {\n    fs::write(\"sortie.log\", \"launch\\n\")\n    fs::append(\"sortie.log\", \"engage\\n\")\n\n    if fs::exists(\"sortie.log\") {\n        say fs::read(\"sortie.log\").trim()\n    }\n\n    fs::make_dir(\"hangar_out\")\n    say word_from_bool(fs::exists(\"hangar_out\"))\n\n    -- `fs::delete` is file-only in V3, and reports true when the file is\n    -- gone -- whether this call removed it or it was already absent.\n    say word_from_bool(fs::delete(\"sortie.log\"))\n    say word_from_bool(fs::exists(\"sortie.log\"))\n}\n",
+      "source": "-- `fs::*` are compiler builtins. Paths are plain `word` values.\ntask main() -> void {\n    fs::write(\"sortie.log\", \"launch\\n\")\n    fs::append(\"sortie.log\", \"engage\\n\")\n\n    if fs::exists(\"sortie.log\") {\n        say (fs::read(\"sortie.log\") or else \"\").trim()\n    }\n\n    fs::make_dir(\"hangar_out\")\n    say word_from_bool(fs::exists(\"hangar_out\"))\n\n    -- `fs::delete` is file-only in V3, and reports true when the file is\n    -- gone -- whether this call removed it or it was already absent.\n    say word_from_bool(fs::delete(\"sortie.log\"))\n    say word_from_bool(fs::exists(\"sortie.log\"))\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "launch\nengage\ntrue\ntrue\nfalse",
@@ -1380,7 +1397,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 259
+      "elapsed_ms": 279
     },
     "files_checked": {
       "name": "files_checked",
@@ -1393,7 +1410,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 246
+      "elapsed_ms": 292
     },
     "fizzbuzz": {
       "name": "fizzbuzz",
@@ -1406,7 +1423,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 261
+      "elapsed_ms": 304
     },
     "hello": {
       "name": "hello",
@@ -1419,12 +1436,12 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 249
+      "elapsed_ms": 301
     },
     "impl_methods": {
       "name": "impl_methods",
       "file": "impl_methods.fk",
-      "source": "-- `impl Shape { ... }` attaches methods.\n-- A method whose first parameter is `self` is an instance method,\n-- called as `value.method(args)`.\n-- A method without `self` is an associated method,\n-- called as `Shape::method(args)`.\nshape Rect {\n    w: int\n    h: int\n}\n\nimpl Rect {\n    task square(side: int) -> Rect {\n        give back Rect { w: side, h: side }\n    }\n\n    task area(self) -> int {\n        give back self.w * self.h\n    }\n\n    task perimeter(self) -> int {\n        give back 2 * (self.w + self.h)\n    }\n\n    task scaled(self, factor: int) -> Rect {\n        give back Rect { w: self.w * factor, h: self.h * factor }\n    }\n}\n\ntask main() -> void {\n    pilot r: Rect = Rect { w: 3, h: 5 }\n    say word_from_int(r.area())\n    say word_from_int(r.perimeter())\n\n    pilot big: Rect = r.scaled(3)\n    say word_from_int(big.area())\n\n    pilot sq: Rect = Rect::square(4)\n    say word_from_int(sq.area())\n}\n",
+      "source": "-- `impl Shape { ... }` attaches methods.\n-- A method whose first parameter is `lend self` is an instance method,\n-- called as `value.method(args)`.\n-- A method without it is an associated method,\n-- called as `Shape::method(args)`.\nshape Rect {\n    w: int\n    h: int\n}\n\nimpl Rect {\n    task square(side: int) -> Rect {\n        give back Rect { w: side, h: side }\n    }\n\n    task area(lend self) -> int {\n        give back self.w * self.h\n    }\n\n    task perimeter(lend self) -> int {\n        give back 2 * (self.w + self.h)\n    }\n\n    task scaled(lend self, factor: int) -> Rect {\n        give back Rect { w: self.w * factor, h: self.h * factor }\n    }\n}\n\ntask main() -> void {\n    pilot r: Rect = Rect { w: 3, h: 5 }\n    say word_from_int(r.area())\n    say word_from_int(r.perimeter())\n\n    pilot big: Rect = r.scaled(3)\n    say word_from_int(big.area())\n\n    pilot sq: Rect = Rect::square(4)\n    say word_from_int(sq.area())\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "15\n16\n135\n16",
@@ -1432,7 +1449,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 258
+      "elapsed_ms": 289
     },
     "inference": {
       "name": "inference",
@@ -1445,7 +1462,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 249
+      "elapsed_ms": 282
     },
     "interpolation": {
       "name": "interpolation",
@@ -1458,7 +1475,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 240
+      "elapsed_ms": 301
     },
     "list_methods": {
       "name": "list_methods",
@@ -1470,13 +1487,14 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
-      "elapsed_ms": 294
+      "elapsed_ms": 141
     },
     "list_transform_reduce": {
       "name": "list_transform_reduce",
       "file": "list_transform_reduce.fk",
-      "source": "-- Transform, filter and reduce a List<int> with `for each` and `push`.\n-- V3 has no closures, so each step is a small task.\ntask doubled(xs: List<int>) -> List<int> {\n    pilot mut out: List<int> = []\n    for each x in xs {\n        out.push(x * 2)\n    }\n    give back out\n}\n\ntask over(xs: List<int>, limit: int) -> List<int> {\n    pilot mut out: List<int> = []\n    for each x in xs {\n        if x > limit {\n            out.push(x)\n        }\n    }\n    give back out\n}\n\ntask total(xs: List<int>) -> int {\n    pilot mut sum = 0\n    for each x in xs {\n        sum += x\n    }\n    give back sum\n}\n\ntask main() {\n    pilot kills: List<int> = [3, 4, 5, 8]\n    pilot twice = doubled(kills)\n    pilot big = over(twice, 8)\n    pilot sum = total(big)\n    say twice.length()\n    say big.length()\n    say sum\n}\n",
+      "source": "-- Transform, filter and reduce a List<int> with `for each` and `push`.\n-- Each step is a small task.\ntask doubled(xs: List<int>) -> List<int> {\n    pilot mut out: List<int> = []\n    for each x in xs {\n        out.push(x * 2)\n    }\n    give back out\n}\n\ntask over(xs: List<int>, limit: int) -> List<int> {\n    pilot mut out: List<int> = []\n    for each x in xs {\n        if x > limit {\n            out.push(x)\n        }\n    }\n    give back out\n}\n\ntask total(xs: List<int>) -> int {\n    pilot mut sum = 0\n    for each x in xs {\n        sum += x\n    }\n    give back sum\n}\n\ntask main() {\n    pilot kills: List<int> = [3, 4, 5, 8]\n    pilot twice = doubled(kills)\n    pilot big = over(twice.clone(), 8)\n    pilot sum = total(big.clone())\n    say twice.length()\n    say big.length()\n    say sum\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "4\n2\n26",
@@ -1484,7 +1502,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 237
+      "elapsed_ms": 299
     },
     "lists": {
       "name": "lists",
@@ -1496,13 +1514,14 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
-      "elapsed_ms": 258
+      "elapsed_ms": 138
     },
     "module_pattern": {
       "name": "module_pattern",
       "file": "module_pattern.fk",
-      "source": "-- Reusing code across files without a project.\n--\n-- A file built on its own is one translation unit, so outside a project\n-- a \"library\" is just source you concatenate ahead of your program:\n--\n--     cat lib/text.fk src/app.fk > build/combined.fk\n--     freak build build/combined.fk\n--\n-- This file is what that produces. Everything lands in one flat global\n-- namespace, so a library must prefix its names to avoid collisions --\n-- with your code, and with the std/ tasks the build already links.\n\n-- ===================================================================\n-- lib/text.fk  -- the \"package\"\n-- ===================================================================\n\nshape TextStats {\n    words: int\n    longest: word\n}\n\ntask text_is_blank(c: word) -> bool {\n    give back c == \" \" or c == \"\\n\" or c == \"\\t\" or c == \"\\r\"\n}\n\ntask text_count_words(source: word) -> int {\n    pilot mut total: int = 0\n    pilot mut in_word: bool = false\n    pilot mut i: int = 0\n\n    repeat source.length() times {\n        if text_is_blank(source.char_at(i)) {\n            in_word = false\n        } else {\n            if not in_word { total += 1 }\n            in_word = true\n        }\n        i += 1\n    }\n    give back total\n}\n\ntask text_longest_word(source: word) -> word {\n    pilot mut best: word = \"\"\n    pilot mut current: word = \"\"\n    pilot mut i: int = 0\n\n    repeat source.length() times {\n        pilot c: word = source.char_at(i)\n        if text_is_blank(c) {\n            if current.length() > best.length() { best = current }\n            current = \"\"\n        } else {\n            current = current + c\n        }\n        i += 1\n    }\n    if current.length() > best.length() { best = current }\n    give back best\n}\n\ntask text_analyse(source: word) -> TextStats {\n    give back TextStats {\n        words: text_count_words(source),\n        longest: text_longest_word(source)\n    }\n}\n\n-- ===================================================================\n-- src/app.fk  -- your program\n-- ===================================================================\n\ntask main() -> void {\n    pilot report: TextStats = text_analyse(\"the beta will not negotiate with humanity\")\n\n    say word_from_int(report.words)\n    say report.longest\n\n    -- No `use` line is needed, or possible, here: outside a project a\n    -- `use` must name a standard module.\n}\n",
+      "source": "-- Reusing code across files without a project.\n--\n-- A file built on its own is one translation unit, so outside a project\n-- a \"library\" is just source you concatenate ahead of your program:\n--\n--     cat lib/text.fk src/app.fk > build/combined.fk\n--     freak build build/combined.fk\n--\n-- This file is what that produces. Everything lands in one flat global\n-- namespace, so a library must prefix its names to avoid collisions --\n-- with your code, and with the std/ tasks the build already links.\n\n-- ===================================================================\n-- lib/text.fk  -- the \"package\"\n-- ===================================================================\n\nshape TextStats {\n    words: int\n    longest: word\n}\n\ntask text_is_blank(c: word) -> bool {\n    give back c == \" \" or c == \"\\n\" or c == \"\\t\" or c == \"\\r\"\n}\n\ntask text_count_words(source: word) -> int {\n    pilot mut total: int = 0\n    pilot mut in_word: bool = false\n    pilot mut i: int = 0\n\n    repeat source.length() times {\n        if text_is_blank(source.char_at(i)) {\n            in_word = false\n        } else {\n            if not in_word { total += 1 }\n            in_word = true\n        }\n        i += 1\n    }\n    give back total\n}\n\ntask text_longest_word(source: word) -> word {\n    pilot mut best: word = \"\"\n    pilot mut current: word = \"\"\n    pilot mut i: int = 0\n\n    repeat source.length() times {\n        pilot c: word = source.char_at(i)\n        if text_is_blank(c.clone()) {\n            if current.length() > best.length() { best = current.clone() }\n            current = \"\"\n        } else {\n            current = current + c\n        }\n        i += 1\n    }\n    if current.length() > best.length() { best = current }\n    give back best\n}\n\ntask text_analyse(source: word) -> TextStats {\n    give back TextStats {\n        words: text_count_words(source.clone()),\n        longest: text_longest_word(source)\n    }\n}\n\n-- ===================================================================\n-- src/app.fk  -- your program\n-- ===================================================================\n\ntask main() -> void {\n    pilot report: TextStats = text_analyse(\"the beta will not negotiate with humanity\")\n\n    say word_from_int(report.words)\n    say report.longest\n\n    -- No `use` line is needed, or possible, here: outside a project a\n    -- `use` must name a standard module.\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "7\nnegotiate",
@@ -1510,7 +1529,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 239
+      "elapsed_ms": 309
     },
     "nested_shapes": {
       "name": "nested_shapes",
@@ -1523,7 +1542,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 244
+      "elapsed_ms": 312
     },
     "operator_overload": {
       "name": "operator_overload",
@@ -1536,7 +1555,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 222
+      "elapsed_ms": 283
     },
     "operators": {
       "name": "operators",
@@ -1549,7 +1568,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 227
+      "elapsed_ms": 325
     },
     "pipe": {
       "name": "pipe",
@@ -1562,12 +1581,12 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 239
+      "elapsed_ms": 330
     },
     "process_time": {
       "name": "process_time",
       "file": "process_time.fk",
-      "source": "-- Process and clock builtins.\n-- Note: `process::args()` is deliberately rejected by V3. Use the\n-- indexed pair `process::args_count()` / `process::arg(i)` instead.\ntask main() -> void {\n    pilot argc: int = process::args_count()\n    say word_from_int(argc)\n\n    pilot mut i: int = 0\n    repeat argc times {\n        say \"arg {i}: \" + process::arg(i)\n        i += 1\n    }\n\n    pilot started: int = time::now_ms()\n    pilot mut spin: int = 0\n    repeat 1000 times {\n        spin += 1\n    }\n    pilot elapsed: int = time::now_ms() - started\n    say word_from_bool(elapsed >= 0)\n    say word_from_bool(process::env(\"PATH\").length() > 0)\n}\n",
+      "source": "-- Process and clock builtins.\n-- Note: `process::args()` is deliberately rejected by V3. Use the\n-- indexed pair `process::args_count()` / `process::arg(i)` instead.\ntask main() -> void {\n    pilot argc: int = process::args_count()\n    say word_from_int(argc)\n\n    pilot mut i: int = 0\n    repeat argc times {\n        say \"arg {i}: \" + (process::arg(i) or else \"\")\n        i += 1\n    }\n\n    pilot started: int = time::now_ms()\n    pilot mut spin: int = 0\n    repeat 1000 times {\n        spin += 1\n    }\n    pilot elapsed: int = time::now_ms() - started\n    say word_from_bool(elapsed >= 0)\n    say word_from_bool(process::env(\"PATH\").length() > 0)\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "3\narg 0: /build/process_time\narg 1: alpha\narg 2: bravo\ntrue\ntrue",
@@ -1579,7 +1598,7 @@
         "bravo"
       ],
       "exit_code": 0,
-      "elapsed_ms": 195
+      "elapsed_ms": 317
     },
     "recursion": {
       "name": "recursion",
@@ -1592,7 +1611,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 227
+      "elapsed_ms": 315
     },
     "reserved_words": {
       "name": "reserved_words",
@@ -1605,7 +1624,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 217
+      "elapsed_ms": 323
     },
     "same_line": {
       "name": "same_line",
@@ -1617,8 +1636,9 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
-      "elapsed_ms": 244
+      "elapsed_ms": 139
     },
     "shapes": {
       "name": "shapes",
@@ -1631,12 +1651,12 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 218
+      "elapsed_ms": 340
     },
     "stdlib_convert": {
       "name": "stdlib_convert",
       "file": "stdlib_convert.fk",
-      "source": "-- std/convert.fk: base conversion and safe parsing.\ntask main() -> void {\n    say int_to_hex(255)\n    say int_to_bin(10)\n    say int_to_oct(64)\n    say word_from_int(char_to_digit(\"7\"))\n    say word_from_int(word_to_int_safe(\"not a number\"))\n    say word_from_int(word_to_int_safe(\"123\"))\n    say bool_to_word(true)\n}\n",
+      "source": "-- std/convert.fk: base conversion and safe parsing.\nuse std::convert::{int_to_hex, int_to_bin, int_to_oct, char_to_digit, word_to_int_safe, bool_to_word}\n\ntask main() -> void {\n    say int_to_hex(255)\n    say int_to_bin(10)\n    say int_to_oct(64)\n    say word_from_int(char_to_digit(\"7\"))\n    say word_from_int(word_to_int_safe(\"not a number\"))\n    say word_from_int(word_to_int_safe(\"123\"))\n    say bool_to_word(true)\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "ff\n1010\n100\n7\n0\n123\ntrue",
@@ -1644,12 +1664,12 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 275
+      "elapsed_ms": 384
     },
     "stdlib_crypto": {
       "name": "stdlib_crypto",
       "file": "stdlib_crypto.fk",
-      "source": "use std::crypto\nuse std::random\n\ntask main() -> void {\n    pilot data = ByteBuffer::new()\n    data.write_word(\"abc\")\n    pilot digest = ByteBuffer::new()\n    say bool_to_word(crypto_sha256(data, digest))\n    say word_from_int(digest.length())\n    pilot roll = random_secure_range(1, 6)\n    say bool_to_word(roll >= 1 and roll <= 6)\n    say word_from_int(random_secure_hex(4).length())\n}\n",
+      "source": "use std::convert::{bool_to_word}\nuse std::crypto::{crypto_sha256}\nuse std::random::{random_secure_range, random_secure_hex}\n\ntask main() -> void {\n    pilot data = ByteBuffer::new()\n    data.write_word(\"abc\")\n    pilot digest = ByteBuffer::new()\n    say bool_to_word(crypto_sha256(data, digest))\n    say word_from_int(digest.length())\n    pilot roll = random_secure_range(1, 6)\n    say bool_to_word(roll >= 1 and roll <= 6)\n    say word_from_int(random_secure_hex(4).length())\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "true\n32\ntrue\n8",
@@ -1657,12 +1677,12 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 292
+      "elapsed_ms": 385
     },
     "stdlib_json": {
       "name": "stdlib_json",
       "file": "stdlib_json.fk",
-      "source": "-- std/json.fk is a pure-FREAK parser. Values are `int` handles.\ntask main() -> void {\n    json_init()\n\n    pilot doc: int = json_parse(\"{\\\"unit\\\":\\\"Valkyries\\\",\\\"members\\\":4,\\\"ready\\\":true}\")\n\n    say json_get_type(doc)\n    say word_from_int(json_obj_len(doc))\n    say word_from_bool(json_obj_has(doc, \"unit\"))\n\n    say json_get_str(json_obj_get(doc, \"unit\"))\n    say word_from_int(json_get_int(json_obj_get(doc, \"members\")))\n    say word_from_bool(json_get_bool(json_obj_get(doc, \"ready\")))\n\n    pilot list: int = json_parse(\"[10, 20, 30]\")\n    say word_from_int(json_arr_len(list))\n    say word_from_int(json_get_int(json_arr_get(list, 1)))\n}\n",
+      "source": "-- std/json.fk is a pure-FREAK parser. Values are `int` handles.\nuse std::json::{json_init, json_parse, json_get_type, json_obj_len, json_obj_has, json_get_str, json_obj_get, json_get_int, json_get_bool, json_arr_len, json_arr_get}\n\ntask main() -> void {\n    json_init()\n\n    pilot doc: int = json_parse(\"{\\\"unit\\\":\\\"Valkyries\\\",\\\"members\\\":4,\\\"ready\\\":true}\")\n\n    say json_get_type(doc)\n    say word_from_int(json_obj_len(doc))\n    say word_from_bool(json_obj_has(doc, \"unit\"))\n\n    say json_get_str(json_obj_get(doc, \"unit\"))\n    say word_from_int(json_get_int(json_obj_get(doc, \"members\")))\n    say word_from_bool(json_get_bool(json_obj_get(doc, \"ready\")))\n\n    pilot list: int = json_parse(\"[10, 20, 30]\")\n    say word_from_int(json_arr_len(list))\n    say word_from_int(json_get_int(json_arr_get(list, 1)))\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "o\n3\ntrue\nValkyries\n4\ntrue\n3\n20",
@@ -1670,12 +1690,12 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 382
+      "elapsed_ms": 775
     },
     "stdlib_math": {
       "name": "stdlib_math",
       "file": "stdlib_math.fk",
-      "source": "-- Two numeric surfaces exist side by side:\n--   `math::*` are compiler builtins over `num` (floating point).\n--   `std_*` come from std/math.fk and work on `int`.\ntask main() -> void {\n    -- builtins, num\n    say format_num(math::sqrt(144.0))\n    say format_num(math::pow(2.0, 10.0))\n    say format_num(math::floor(3.9))\n    say format_num(math::ceil(3.1))\n    say format_num(math::sin(0.0))\n    say format_num(math::cos(0.0))\n\n    -- std/math.fk, int\n    say word_from_int(std_abs(0 - 9))\n    say word_from_int(std_max(3, 8))\n    say word_from_int(std_min(3, 8))\n    say word_from_int(std_clamp(42, 0, 10))\n    say word_from_int(std_pow(2, 8))\n    say word_from_int(std_gcd(84, 30))\n    say word_from_int(std_lcm(4, 6))\n    say word_from_int(std_factorial(6))\n    say word_from_int(std_fibonacci(12))\n    say word_from_bool(std_is_even(4))\n    say word_from_int(std_sign(0 - 3))\n}\n",
+      "source": "-- Two numeric surfaces exist side by side:\n--   `math::*` are compiler builtins over `num` (floating point).\n--   `std_*` come from std/math.fk and work on `int`.\nuse std::math::{std_abs, std_max, std_min, std_clamp, std_pow, std_gcd, std_lcm, std_factorial, std_fibonacci, std_is_even, std_sign}\n\ntask main() -> void {\n    -- builtins, num\n    say format_num(math::sqrt(144.0))\n    say format_num(math::pow(2.0, 10.0))\n    say format_num(math::floor(3.9))\n    say format_num(math::ceil(3.1))\n    say format_num(math::sin(0.0))\n    say format_num(math::cos(0.0))\n\n    -- std/math.fk, int\n    say word_from_int(std_abs(0 - 9))\n    say word_from_int(std_max(3, 8))\n    say word_from_int(std_min(3, 8))\n    say word_from_int(std_clamp(42, 0, 10))\n    say word_from_int(std_pow(2, 8))\n    say word_from_int(std_gcd(84, 30))\n    say word_from_int(std_lcm(4, 6))\n    say word_from_int(std_factorial(6))\n    say word_from_int(std_fibonacci(12))\n    say word_from_bool(std_is_even(4))\n    say word_from_int(std_sign(0 - 3))\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "12\n1024\n3\n4\n0\n1\n9\n8\n3\n10\n256\n6\n12\n720\n144\ntrue\n-1",
@@ -1683,12 +1703,12 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 309
+      "elapsed_ms": 367
     },
     "stdlib_string": {
       "name": "stdlib_string",
       "file": "stdlib_string.fk",
-      "source": "-- std/string.fk ships as plain FREAK source and is always linked in by\n-- `freak build` / `freak run`. Its tasks are global; there is no import.\ntask main() -> void {\n    say string_repeat(\"ha\", 3)\n    say string_reverse(\"FREAK\")\n    say word_from_int(string_count(\"banana\", \"an\"))\n    say string_pad_left(\"7\", 4, \"0\")\n    say string_pad_right(\"7\", 4, \".\")\n    say word_from_int(string_index_of(\"alternative\", \"native\"))\n    say word_from_bool(is_digit(\"5\"))\n    say word_from_bool(is_alpha(\"x\"))\n    say word_from_bool(is_whitespace(\" \"))\n}\n",
+      "source": "-- std/string.fk ships as plain FREAK source and is always linked in by\n-- `freak build` / `freak run`. Its tasks are global; there is no import.\nuse std::string::{string_repeat, string_reverse, string_count, string_pad_left, string_pad_right, string_index_of, is_digit, is_alpha, is_whitespace}\n\ntask main() -> void {\n    say string_repeat(\"ha\", 3)\n    say string_reverse(\"FREAK\")\n    say word_from_int(string_count(\"banana\", \"an\"))\n    say string_pad_left(\"7\", 4, \"0\")\n    say string_pad_right(\"7\", 4, \".\")\n    say word_from_int(string_index_of(\"alternative\", \"native\"))\n    say word_from_bool(is_digit(\"5\"))\n    say word_from_bool(is_alpha(\"x\"))\n    say word_from_bool(is_whitespace(\" \"))\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "hahaha\nKAERF\n2\n0007\n7...\n5\ntrue\ntrue\ntrue",
@@ -1696,12 +1716,12 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 272
+      "elapsed_ms": 538
     },
     "stdlib_version": {
       "name": "stdlib_version",
       "file": "stdlib_version.fk",
-      "source": "-- std/version.fk implements semver parsing and constraint matching.\ntask main() -> void {\n    pilot parsed: word = ver_parse(\"2.14.1-rc.1+build7\")\n\n    say word_from_int(ver_major(parsed))\n    say word_from_int(ver_minor(parsed))\n    say word_from_int(ver_patch(parsed))\n    say ver_pre(parsed)\n    say ver_build(parsed)\n    say ver_to_string(parsed)\n\n    say word_from_bool(ver_lt(\"1.2.3\", \"1.10.0\"))\n    say word_from_bool(ver_gt(\"2.0.0\", \"1.9.9\"))\n    say word_from_bool(ver_eq(\"1.0.0\", \"1.0.0\"))\n    say word_from_bool(ver_satisfies(\"1.4.2\", \"^1.4\"))\n    say word_from_bool(ver_satisfies(\"2.0.0\", \"^1.4\"))\n}\n",
+      "source": "-- std/version.fk implements semver parsing and constraint matching.\nuse std::version::{ver_parse, ver_major, ver_minor, ver_patch, ver_pre, ver_build, ver_to_string, ver_lt, ver_gt, ver_eq, ver_satisfies}\n\ntask main() -> void {\n    pilot parsed: word = ver_parse(\"2.14.1-rc.1+build7\")\n\n    say word_from_int(ver_major(parsed.clone()))\n    say word_from_int(ver_minor(parsed.clone()))\n    say word_from_int(ver_patch(parsed.clone()))\n    say ver_pre(parsed.clone())\n    say ver_build(parsed.clone())\n    say ver_to_string(parsed)\n\n    say word_from_bool(ver_lt(\"1.2.3\", \"1.10.0\"))\n    say word_from_bool(ver_gt(\"2.0.0\", \"1.9.9\"))\n    say word_from_bool(ver_eq(\"1.0.0\", \"1.0.0\"))\n    say word_from_bool(ver_satisfies(\"1.4.2\", \"^1.4\"))\n    say word_from_bool(ver_satisfies(\"2.0.0\", \"^1.4\"))\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "2\n14\n1\nrc.1\nbuild7\n2.14.1-rc.1+build7\nfalse\ntrue\ntrue\ntrue\nfalse",
@@ -1709,7 +1729,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 294
+      "elapsed_ms": 580
     },
     "strings": {
       "name": "strings",
@@ -1721,8 +1741,9 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
-      "elapsed_ms": 213
+      "elapsed_ms": 172
     },
     "tasks": {
       "name": "tasks",
@@ -1735,7 +1756,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 232
+      "elapsed_ms": 319
     },
     "toplevel": {
       "name": "toplevel",
@@ -1747,8 +1768,9 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
-      "elapsed_ms": 210
+      "elapsed_ms": 183
     },
     "training_arc": {
       "name": "training_arc",
@@ -1761,7 +1783,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 244
+      "elapsed_ms": 307
     },
     "tut_cli": {
       "name": "tut_cli",
@@ -1773,13 +1795,14 @@
       "errors": [],
       "backend": "llvm",
       "passed": true,
+      "compiler_line": "v3.5",
       "exit_code": 0,
-      "elapsed_ms": 251
+      "elapsed_ms": 175
     },
     "tut_greet": {
       "name": "tut_greet",
       "file": "tut_greet.fk",
-      "source": "-- Tutorial 1, finished program.\n--\n-- A greeter that takes a name, decides how formal to be, and reports.\n-- Everything here is core V3: bindings, a shape, a method, a task,\n-- interpolation, a conditional and a counted loop.\n\nshape Aviator {\n    name: word\n    sorties: int\n}\n\nimpl Aviator {\n    -- An associated method: called as Aviator::recruit(...).\n    task recruit(name: word) -> Aviator {\n        give back Aviator { name: name, sorties: 0 }\n    }\n\n    -- An instance method: `self` is the receiver.\n    task rank(self) -> word {\n        if self.sorties >= 50 { give back \"veteran\" }\n        if self.sorties >= 10 { give back \"regular\" }\n        give back \"rookie\"\n    }\n\n    task greeting(self) -> word {\n        -- Compute the rank into a binding first. Since 0.16.1 a call such\n        -- as \"{self.rank()}\" also interpolates; a binding still reads\n        -- better once the expression grows.\n        pilot rank: word = self.rank()\n        give back \"{self.name} - {self.sorties} sorties, rank {rank}\"\n    }\n}\n\ntask main() -> void {\n    pilot mut takeru: Aviator = Aviator::recruit(\"Shirogane Takeru\")\n\n    -- Fly a few missions.\n    repeat 12 times {\n        takeru.sorties += 1\n    }\n\n    say takeru.greeting()\n\n    pilot rank: word = takeru.rank()\n    say \"logged as: {rank}\"\n\n    if takeru.sorties > 10 {\n        say \"cleared for the next operation\"\n    } else {\n        say \"needs more flight hours\"\n    }\n}\n",
+      "source": "-- Tutorial 1, finished program.\n--\n-- A greeter that takes a name, decides how formal to be, and reports.\n-- Everything here is core FREAK: bindings, a shape, a method, a task,\n-- interpolation, a conditional and a counted loop.\n\nshape Aviator {\n    name: word\n    sorties: int\n}\n\nimpl Aviator {\n    -- An associated method: called as Aviator::recruit(...).\n    task recruit(name: word) -> Aviator {\n        give back Aviator { name: name, sorties: 0 }\n    }\n\n    -- An instance method: `lend self` borrows the receiver.\n    task rank(lend self) -> word {\n        if self.sorties >= 50 { give back \"veteran\" }\n        if self.sorties >= 10 { give back \"regular\" }\n        give back \"rookie\"\n    }\n\n    task greeting(lend self) -> word {\n        -- Compute the rank into a binding first. Since 0.16.1 a call such\n        -- as \"{self.rank()}\" also interpolates; a binding still reads\n        -- better once the expression grows.\n        pilot rank: word = self.rank()\n        give back \"{self.name} - {self.sorties} sorties, rank {rank}\"\n    }\n}\n\ntask main() -> void {\n    pilot mut takeru: Aviator = Aviator::recruit(\"Shirogane Takeru\")\n\n    -- Fly a few missions.\n    repeat 12 times {\n        takeru.sorties += 1\n    }\n\n    say takeru.greeting()\n\n    pilot rank: word = takeru.rank()\n    say \"logged as: {rank}\"\n\n    if takeru.sorties > 10 {\n        say \"cleared for the next operation\"\n    } else {\n        say \"needs more flight hours\"\n    }\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "Shirogane Takeru - 12 sorties, rank regular\nlogged as: regular\ncleared for the next operation",
@@ -1787,12 +1810,12 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 239
+      "elapsed_ms": 355
     },
     "tut_roster": {
       "name": "tut_roster",
       "file": "tut_roster.fk",
-      "source": "-- Tutorial 3, finished program.\n--\n-- Model a squadron with shapes, keep the members in a List, and compute\n-- a summary. Shows the two collection surfaces working side by side and\n-- the one restriction that catches people: a shape cannot hold a List.\n\nshape Airframe {\n    model: word\n    thrust: int\n}\n\nshape Member {\n    callsign: word\n    sorties: int\n    frame: Airframe\n}\n\nimpl Member {\n    task enlist(callsign: word, model: word, thrust: int) -> Member {\n        give back Member {\n            callsign: callsign,\n            sorties: 0,\n            frame: Airframe { model: model, thrust: thrust }\n        }\n    }\n\n    task veteran(self) -> bool {\n        give back self.sorties >= 20\n    }\n\n    task line(self) -> word {\n        give back \"{self.callsign}  {self.frame.model}  thrust {self.frame.thrust}  sorties {self.sorties}\"\n    }\n}\n\n-- A List may be a parameter and a return type. It may NOT be a field on\n-- a shape: that reports\n--   \"V3 owned shape fields do not yet support List values\"\ntask total_sorties(counts: List<int>) -> int {\n    pilot mut sum: int = 0\n    pilot mut i: int = 0\n    repeat counts.length() times {\n        sum += counts[i]\n        i += 1\n    }\n    give back sum\n}\n\ntask main() -> void {\n    pilot mut ichi: Member = Member::enlist(\"Valkyrie-1\", \"Takemikazuchi\", 880)\n    pilot mut ni: Member = Member::enlist(\"Valkyrie-2\", \"Shiranui\", 640)\n    pilot mut san: Member = Member::enlist(\"Valkyrie-3\", \"Gekishin\", 520)\n\n    repeat 24 times { ichi.sorties += 1 }\n    repeat 8 times { ni.sorties += 1 }\n    repeat 31 times { san.sorties += 1 }\n\n    say ichi.line()\n    say ni.line()\n    say san.line()\n\n    -- A typed List holds the numbers we want to aggregate.\n    pilot counts: List<int> = [ichi.sorties, ni.sorties, san.sorties]\n    say \"total sorties: \" + word_from_int(total_sorties(counts))\n    say \"squadron size: \" + word_from_int(counts.length())\n\n    -- Names in a List<word>, indexed like any other list.\n    pilot names: List<word> = [ichi.callsign, ni.callsign, san.callsign]\n    pilot mut i: int = 0\n    repeat names.length() times {\n        say \"  member \" + word_from_int(i) + \": \" + names[i]\n        i += 1\n    }\n\n    -- Counting veterans needs the shapes themselves, so loop over them\n    -- directly rather than trying to put Members in a List.\n    pilot mut veterans: int = 0\n    if ichi.veteran() { veterans += 1 }\n    if ni.veteran() { veterans += 1 }\n    if san.veteran() { veterans += 1 }\n    say \"veterans: \" + word_from_int(veterans)\n\n    -- The legacy handle is still the right tool when you need the\n    -- std/algorithm.fk helpers, which are declared with `handle: int`.\n    pilot ranking: int = array_new()\n    array_push(ranking, word_from_int(ichi.sorties))\n    array_push(ranking, word_from_int(ni.sorties))\n    array_push(ranking, word_from_int(san.sorties))\n\n    array_sort_int(ranking)\n    say \"sorted sorties: \" + array_join(ranking, \", \")\n    say \"busiest pilot flew \" + word_from_int(array_max_int(ranking))\n    array_release(ranking)\n}\n",
+      "source": "-- Tutorial 3, finished program.\n--\n-- Model a squadron with shapes, keep the members in a List, and compute\n-- a summary. Shows the two collection surfaces working side by side and\n-- the one restriction that catches people: a shape cannot hold a List.\nuse std::algorithm::{array_sort_int, array_join, array_max_int}\n\nshape Airframe {\n    model: word\n    thrust: int\n}\n\nshape Member {\n    callsign: word\n    sorties: int\n    frame: Airframe\n}\n\nimpl Member {\n    task enlist(callsign: word, model: word, thrust: int) -> Member {\n        give back Member {\n            callsign: callsign,\n            sorties: 0,\n            frame: Airframe { model: model, thrust: thrust }\n        }\n    }\n\n    task veteran(lend self) -> bool {\n        give back self.sorties >= 20\n    }\n\n    task line(lend self) -> word {\n        give back \"{self.callsign}  {self.frame.model}  thrust {self.frame.thrust}  sorties {self.sorties}\"\n    }\n}\n\n-- A List may be a parameter and a return type. It may NOT be a field on\n-- a shape: that reports\n--   \"V3 owned shape fields do not yet support List values\"\ntask total_sorties(counts: List<int>) -> int {\n    pilot mut sum: int = 0\n    pilot mut i: int = 0\n    repeat counts.length() times {\n        sum += counts[i]\n        i += 1\n    }\n    give back sum\n}\n\ntask main() -> void {\n    pilot mut ichi: Member = Member::enlist(\"Valkyrie-1\", \"Takemikazuchi\", 880)\n    pilot mut ni: Member = Member::enlist(\"Valkyrie-2\", \"Shiranui\", 640)\n    pilot mut san: Member = Member::enlist(\"Valkyrie-3\", \"Gekishin\", 520)\n\n    repeat 24 times { ichi.sorties += 1 }\n    repeat 8 times { ni.sorties += 1 }\n    repeat 31 times { san.sorties += 1 }\n\n    say ichi.line()\n    say ni.line()\n    say san.line()\n\n    -- A typed List holds the numbers we want to aggregate.\n    pilot counts: List<int> = [ichi.sorties, ni.sorties, san.sorties]\n    say \"total sorties: \" + word_from_int(total_sorties(counts.clone()))\n    say \"squadron size: \" + word_from_int(counts.length())\n\n    -- Names in a List<word>, indexed like any other list.\n    pilot names: List<word> = [ichi.callsign.clone(), ni.callsign.clone(), san.callsign.clone()]\n    pilot mut i: int = 0\n    repeat names.length() times {\n        say \"  member \" + word_from_int(i) + \": \" + names[i]\n        i += 1\n    }\n\n    -- Counting veterans needs the shapes themselves, so loop over them\n    -- directly rather than trying to put Members in a List.\n    pilot mut veterans: int = 0\n    if ichi.veteran() { veterans += 1 }\n    if ni.veteran() { veterans += 1 }\n    if san.veteran() { veterans += 1 }\n    say \"veterans: \" + word_from_int(veterans)\n\n    -- The legacy handle is still the right tool when you need the\n    -- std/algorithm.fk helpers, which are declared with `handle: int`.\n    pilot ranking: int = array_new()\n    array_push(ranking, word_from_int(ichi.sorties))\n    array_push(ranking, word_from_int(ni.sorties))\n    array_push(ranking, word_from_int(san.sorties))\n\n    array_sort_int(ranking)\n    say \"sorted sorties: \" + array_join(ranking, \", \")\n    say \"busiest pilot flew \" + word_from_int(array_max_int(ranking))\n    array_release(ranking)\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "Valkyrie-1  Takemikazuchi  thrust 880  sorties 24\nValkyrie-2  Shiranui  thrust 640  sorties 8\nValkyrie-3  Gekishin  thrust 520  sorties 31\ntotal sorties: 63\nsquadron size: 3\n  member 0: Valkyrie-1\n  member 1: Valkyrie-2\n  member 2: Valkyrie-3\nveterans: 2\nsorted sorties: 8, 24, 31\nbusiest pilot flew 31",
@@ -1800,7 +1823,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 241
+      "elapsed_ms": 536
     },
     "variables": {
       "name": "variables",
@@ -1813,7 +1836,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 222
+      "elapsed_ms": 336
     },
     "word_builder": {
       "name": "word_builder",
@@ -1826,12 +1849,12 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 192
+      "elapsed_ms": 337
     },
     "wordcount": {
       "name": "wordcount",
       "file": "wordcount.fk",
-      "source": "-- A complete small program: split a sentence into words, count them,\n-- and report the longest one. Uses shapes, arrays, loops and std tasks.\nshape Report {\n    total: int\n    longest: word\n}\n\nimpl Report {\n    task show(self) -> word {\n        give back \"total={self.total} longest={self.longest}\"\n    }\n}\n\ntask split_words(text: word, out: int) -> void {\n    pilot mut current: word = \"\"\n    pilot mut i: int = 0\n\n    repeat text.length() times {\n        pilot c: word = text.char_at(i)\n        if c == \" \" {\n            if current.length() > 0 {\n                array_push(out, current)\n                current = \"\"\n            }\n        } else {\n            current = current + c\n        }\n        i += 1\n    }\n\n    if current.length() > 0 {\n        array_push(out, current)\n    }\n}\n\ntask analyse(text: word) -> Report {\n    pilot words: int = array_new()\n    split_words(text, words)\n\n    pilot mut longest: word = \"\"\n    pilot mut i: int = 0\n\n    repeat array_len(words) times {\n        pilot w: word = array_get(words, i)\n        if w.length() > longest.length() {\n            longest = w\n        }\n        i += 1\n    }\n\n    -- `result` is a reserved word in V3, so the binding is `summary`.\n    pilot summary: Report = Report { total: array_len(words), longest: longest }\n    array_release(words)\n    give back summary\n}\n\ntask main() -> void {\n    pilot r: Report = analyse(\"the beta will not negotiate with humanity\")\n    say r.show()\n    say word_from_int(r.total)\n    say r.longest.to_upper()\n}\n",
+      "source": "-- A complete small program: split a sentence into words, count them,\n-- and report the longest one. Uses shapes, arrays, loops and std tasks.\nshape Report {\n    total: int\n    longest: word\n}\n\nimpl Report {\n    task show(lend self) -> word {\n        give back \"total={self.total} longest={self.longest}\"\n    }\n}\n\ntask split_words(text: word, out: int) -> void {\n    pilot mut current: word = \"\"\n    pilot mut i: int = 0\n\n    repeat text.length() times {\n        pilot c: word = text.char_at(i)\n        if c == \" \" {\n            if current.length() > 0 {\n                array_push(out, current)\n                current = \"\"\n            }\n        } else {\n            current = current + c\n        }\n        i += 1\n    }\n\n    if current.length() > 0 {\n        array_push(out, current)\n    }\n}\n\ntask analyse(text: word) -> Report {\n    pilot words: int = array_new()\n    split_words(text, words)\n\n    pilot mut longest: word = \"\"\n    pilot mut i: int = 0\n\n    repeat array_len(words) times {\n        pilot w: word = array_get(words, i)\n        if w.length() > longest.length() {\n            longest = w.clone()\n        }\n        i += 1\n    }\n\n    -- `result` is a reserved word, so the binding is `summary`.\n    pilot summary: Report = Report { total: array_len(words), longest: longest }\n    array_release(words)\n    give back summary\n}\n\ntask main() -> void {\n    pilot r: Report = analyse(\"the beta will not negotiate with humanity\")\n    say r.show()\n    say word_from_int(r.total)\n    say r.longest.to_upper()\n}\n",
       "compiled": true,
       "ran": true,
       "stdout": "total=7 longest=negotiate\n7\nNEGOTIATE",
@@ -1839,7 +1862,7 @@
       "backend": "llvm",
       "passed": true,
       "exit_code": 0,
-      "elapsed_ms": 204
+      "elapsed_ms": 300
     }
   },
   "diagnostics": {

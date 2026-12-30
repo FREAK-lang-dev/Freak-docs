@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tutorial 1: Your first program &middot; FREAK V3</title>
+<title>Tutorial 1: Your first program &middot; FREAK docs</title>
 <meta name="description" content="Build and run a FREAK program from nothing, then grow it into something with a shape and a method. About 15 minutes.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -169,7 +169,7 @@
   <pre class="code"><code><span class="c-com">-- Tutorial 1, finished program.</span>
 <span class="c-com">--</span>
 <span class="c-com">-- A greeter that takes a name, decides how formal to be, and reports.</span>
-<span class="c-com">-- Everything here is core V3: bindings, a shape, a method, a task,</span>
+<span class="c-com">-- Everything here is core FREAK: bindings, a shape, a method, a task,</span>
 <span class="c-com">-- interpolation, a conditional and a counted loop.</span>
 
 <span class="c-kw">shape</span> <span class="c-type">Aviator</span> {
@@ -183,14 +183,14 @@
         <span class="c-kw">give back</span> <span class="c-type">Aviator</span> { name<span class="c-op">:</span> name, sorties<span class="c-op">:</span> <span class="c-num">0</span> }
     }
 
-    <span class="c-com">-- An instance method: `self` is the receiver.</span>
-    <span class="c-kw">task</span> <span class="c-fn">rank</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-com">-- An instance method: `lend self` borrows the receiver.</span>
+    <span class="c-kw">task</span> <span class="c-fn">rank</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
         <span class="c-kw">if</span> <span class="c-type">self</span>.sorties <span class="c-op">&gt;=</span> <span class="c-num">50</span> { <span class="c-kw">give back</span> <span class="c-str">&quot;veteran&quot;</span> }
         <span class="c-kw">if</span> <span class="c-type">self</span>.sorties <span class="c-op">&gt;=</span> <span class="c-num">10</span> { <span class="c-kw">give back</span> <span class="c-str">&quot;regular&quot;</span> }
         <span class="c-kw">give back</span> <span class="c-str">&quot;rookie&quot;</span>
     }
 
-    <span class="c-kw">task</span> <span class="c-fn">greeting</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">task</span> <span class="c-fn">greeting</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
         <span class="c-com">-- Compute the rank into a binding first. Since 0.16.1 a call such</span>
         <span class="c-com">-- as &quot;{self.rank()}&quot; also interpolates; a binding still reads</span>
         <span class="c-com">-- better once the expression grows.</span>
@@ -229,10 +229,10 @@ cleared for the next operation</code></pre>
 <ul><li><a href="tutorial-cli-tool.html">Tutorial 2</a> — a real command-line tool with files and colour</li><li><a href="tutorial-data.html">Tutorial 3</a> — lists, and modelling data properly</li><li><a href="control-flow.html">Control flow</a> — the loop and branch forms in detail</li><li><a href="not-in-v3.html">Not in V3</a> — what to write instead of the features the specification promises</li></ul>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#step-1-say-something">Step 1 — Say something</a></li><li><a href="#step-2-bindings">Step 2 — Bindings</a></li><li><a href="#step-3-interpolation">Step 3 — Interpolation</a></li><li><a href="#step-4-a-task-of-your-own">Step 4 — A task of your own</a></li><li><a href="#step-5-a-shape">Step 5 — A shape</a></li><li><a href="#step-6-methods">Step 6 — Methods</a></li><li><a href="#step-7-loops">Step 7 — Loops</a></li><li><a href="#the-finished-program">The finished program</a></li><li><a href="#where-to-go-next">Where to go next</a></li></ul></aside>

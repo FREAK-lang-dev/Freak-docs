@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hangar &amp; packages &middot; FREAK V3</title>
+<title>Hangar &amp; packages &middot; FREAK docs</title>
 <meta name="description" content="A project is a hangar.toml and the sources it names. This page covers what the compiler reads from that manifest, how one project uses another, and what is still missing.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -218,8 +218,8 @@ freak build build/combined.fk</code></pre></div>
 
     <span class="c-kw">repeat</span> source.<span class="c-fn">length</span>() <span class="c-kw">times</span> {
         <span class="c-kw">pilot</span> c<span class="c-op">:</span> <span class="c-type">word</span> <span class="c-op">=</span> source.<span class="c-fn">char_at</span>(i)
-        <span class="c-kw">if</span> <span class="c-fn">text_is_blank</span>(c) {
-            <span class="c-kw">if</span> current.<span class="c-fn">length</span>() <span class="c-op">&gt;</span> best.<span class="c-fn">length</span>() { best <span class="c-op">=</span> current }
+        <span class="c-kw">if</span> <span class="c-fn">text_is_blank</span>(c.<span class="c-fn">clone</span>()) {
+            <span class="c-kw">if</span> current.<span class="c-fn">length</span>() <span class="c-op">&gt;</span> best.<span class="c-fn">length</span>() { best <span class="c-op">=</span> current.<span class="c-fn">clone</span>() }
             current <span class="c-op">=</span> <span class="c-str">&quot;&quot;</span>
         } <span class="c-kw">else</span> {
             current <span class="c-op">=</span> current <span class="c-op">+</span> c
@@ -232,7 +232,7 @@ freak build build/combined.fk</code></pre></div>
 
 <span class="c-kw">task</span> <span class="c-fn">text_analyse</span>(source<span class="c-op">:</span> <span class="c-type">word</span>) <span class="c-op">-&gt;</span> <span class="c-type">TextStats</span> {
     <span class="c-kw">give back</span> <span class="c-type">TextStats</span> {
-        words<span class="c-op">:</span> <span class="c-fn">text_count_words</span>(source),
+        words<span class="c-op">:</span> <span class="c-fn">text_count_words</span>(source.<span class="c-fn">clone</span>()),
         longest<span class="c-op">:</span> <span class="c-fn">text_longest_word</span>(source)
     }
 }
@@ -271,10 +271,10 @@ mv build/combined.exe build/app.exe</code></pre></div>
 <p>The specification&#x27;s module system (§6 and §17) goes further than the manifest does. <code>launch</code> visibility does not parse, there is no <code>launch(package)</code>, and a glob import is refused. <code>[exports]</code> is the only visibility there is: it limits what another project can import. Inside one project, any module can import any task of another with <code>use self::</code>.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#a-project">A project</a></li><li><a href="#using-another-project">Using another project</a></li><li><a href="#what-does-get-linked">What does get linked</a></li><li><a href="#commands">Commands</a></li><li><a href="#hangartoml">hangar.toml</a></li><li><a href="#single-files">Single files</a></li><li><a href="#the-concatenated-pattern">The concatenated pattern</a></li><li><a href="#conventions-that-make-it-survivable">Conventions that make it survivable</a></li><li><a href="#a-makefile-shaped-example">A Makefile-shaped example</a></li><li><a href="#what-is-still-missing">What is still missing</a></li></ul></aside>

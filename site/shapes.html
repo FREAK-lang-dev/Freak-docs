@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shapes &amp; impl &middot; FREAK V3</title>
+<title>Shapes &amp; impl &middot; FREAK docs</title>
 <meta name="description" content="shape is the only user-defined type in V3. impl attaches methods to it.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -179,9 +179,9 @@ Takemikazuchi thrust=880</code></pre>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- `impl Shape { ... }` attaches methods.</span>
-<span class="c-com">-- A method whose first parameter is `self` is an instance method,</span>
+<span class="c-com">-- A method whose first parameter is `lend self` is an instance method,</span>
 <span class="c-com">-- called as `value.method(args)`.</span>
-<span class="c-com">-- A method without `self` is an associated method,</span>
+<span class="c-com">-- A method without it is an associated method,</span>
 <span class="c-com">-- called as `Shape::method(args)`.</span>
 <span class="c-kw">shape</span> <span class="c-type">Rect</span> {
     w<span class="c-op">:</span> <span class="c-type">int</span>
@@ -193,15 +193,15 @@ Takemikazuchi thrust=880</code></pre>
         <span class="c-kw">give back</span> <span class="c-type">Rect</span> { w<span class="c-op">:</span> side, h<span class="c-op">:</span> side }
     }
 
-    <span class="c-kw">task</span> <span class="c-fn">area</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">task</span> <span class="c-fn">area</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
         <span class="c-kw">give back</span> <span class="c-type">self</span>.w <span class="c-op">*</span> <span class="c-type">self</span>.h
     }
 
-    <span class="c-kw">task</span> <span class="c-fn">perimeter</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">task</span> <span class="c-fn">perimeter</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
         <span class="c-kw">give back</span> <span class="c-num">2</span> <span class="c-op">*</span> (<span class="c-type">self</span>.w <span class="c-op">+</span> <span class="c-type">self</span>.h)
     }
 
-    <span class="c-kw">task</span> <span class="c-fn">scaled</span>(<span class="c-type">self</span>, factor<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">Rect</span> {
+    <span class="c-kw">task</span> <span class="c-fn">scaled</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>, factor<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">Rect</span> {
         <span class="c-kw">give back</span> <span class="c-type">Rect</span> { w<span class="c-op">:</span> <span class="c-type">self</span>.w <span class="c-op">*</span> factor, h<span class="c-op">:</span> <span class="c-type">self</span>.h <span class="c-op">*</span> factor }
     }
 }
@@ -291,10 +291,10 @@ Takemikazuchi thrust=880</code></pre>
 <div class="tablewrap"><table><thead><tr><th>Feature</th><th>Status</th></tr></thead><tbody><tr><td>Generic fields <code>shape Pair&lt;A, B&gt;</code></td><td>V4</td></tr><tr><td>Field default values</td><td>V4</td></tr><tr><td><code>variant</code> sum types</td><td>V4</td></tr><tr><td><code>alias</code> type aliases</td><td>V4</td></tr><tr><td><code>doctrine</code> declarations</td><td>V4</td></tr><tr><td>Doctrine bounds on generics</td><td>V4</td></tr><tr><td><code>dyn Doctrine</code> and vtables</td><td>V4</td></tr><tr><td>Real operator dispatch through <code>Add</code> etc.</td><td>V4</td></tr><tr><td>Field visibility / <code>launch</code> on fields</td><td>V4</td></tr><tr><td><code>@layout(C)</code>, <code>@repr(u32)</code></td><td>V4</td></tr><tr><td><code>Shared&lt;T&gt;</code> / <code>Weak&lt;T&gt;</code></td><td>V4</td></tr><tr><td>A destructor or <code>drop</code> hook</td><td>V4</td></tr></tbody></table></div>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#declaring-a-shape">Declaring a shape</a></li><li><a href="#construction">Construction</a></li><li><a href="#field-access-and-assignment">Field access and assignment</a></li><li><a href="#methods">Methods</a></li><li><a href="#operator-doctrines">Operator doctrines</a></li><li><a href="#shapes-as-values">Shapes as values</a></li><li><a href="#backend-support">Backend support</a></li><li><a href="#what-shapes-cannot-do">What shapes cannot do</a></li></ul></aside>

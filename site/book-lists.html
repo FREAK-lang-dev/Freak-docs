@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lists &middot; FREAK V3</title>
+<title>Lists &middot; FREAK docs</title>
 <meta name="description" content="Keep any number of values of one type in order, grow and shrink the collection, and walk through it.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -113,7 +113,7 @@ total fuel: 140</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_list_mixed.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> [<span class="c-num">40</span>, <span class="c-str">&quot;full&quot;</span>, <span class="c-num">20</span>]
@@ -173,7 +173,7 @@ total fuel: 140</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/book_lists_search.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> squad <span class="c-op">=</span> [<span class="c-str">&quot;Hayase&quot;</span>, <span class="c-str">&quot;Kagami&quot;</span>, <span class="c-str">&quot;Mitsurugi&quot;</span>]
@@ -201,12 +201,15 @@ false</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/book_lists_sort.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">default mode only</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- list_sort_int and list_sort_word sort the list you give them.</span>
+  <pre class="code"><code><span class="c-com">-- list_sort_int and list_sort_word give back a sorted list.</span>
+<span class="c-com">-- V4 takes the list you pass; clone it to keep the original.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>algorithm<span class="c-op">::</span>{list_sort_int, list_sort_word}
+
 <span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> ranges <span class="c-op">=</span> [<span class="c-num">40</span>, <span class="c-num">12</span>, <span class="c-num">75</span>, <span class="c-num">3</span>]
-    <span class="c-kw">pilot</span> sorted <span class="c-op">=</span> <span class="c-fn">list_sort_int</span>(ranges)
+    <span class="c-kw">pilot</span> sorted <span class="c-op">=</span> <span class="c-fn">list_sort_int</span>(ranges.<span class="c-fn">clone</span>())
     <span class="c-kw">say</span> sorted.<span class="c-fn">join</span>(<span class="c-str">&quot; &quot;</span>)
     <span class="c-kw">say</span> ranges.<span class="c-fn">join</span>(<span class="c-str">&quot; &quot;</span>)
 
@@ -216,18 +219,18 @@ false</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">Program output</div>
     <pre class="stdout"><code>3 12 40 75
-3 12 40 75
+40 12 75 3
 Hayase kagami mitsurugi</code></pre>
   </div>
 </figure>
-<p>Look at the second line of output. <code>list_sort_int</code> gives back the sorted list, and the list you passed in is sorted too: they sort in place and give back the same list. If you need the original order as well, push the elements into a new list with a loop and sort that one. Words sort by bytes, as Chapter 6 explained, so <code>Hayase</code> with its capital letter comes before <code>kagami</code>.</p>
-<p>This listing builds in the default mode only. Under <code>--strict-borrow</code>, passing <code>ranges</code> to the task moves it, so it cannot be printed afterwards.</p>
+<p><code>list_sort_int</code> takes the list and gives back the sorted one. V4 does not let you use a list after giving it away, so the listing passes a copy, <code>ranges.clone()</code>, and the original keeps its order. Words sort by bytes, as Chapter 6 explained, so <code>Hayase</code> with its capital letter comes before <code>kagami</code>.</p>
+<p>Without <code>.clone()</code>, V4 refuses the later <code>ranges.join(&quot; &quot;)</code>. V3.5 allows it and sorts the original in place, so both lines would show the sorted order.</p>
 <h2 id="lists-of-shapes">Lists of shapes<a class="anchor" href="#lists-of-shapes" aria-label="Link to this section">#</a></h2>
 <p>The element type can be a shape. Indexing and field access chain: <code>contacts[0].tag</code> is the tag of the first contact.</p>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/book_lists_shapes.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">shape</span> <span class="c-type">Contact</span> {
     tag<span class="c-op">:</span> <span class="c-type">word</span>
@@ -264,7 +267,7 @@ closest: BETA-2 at 10</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/book_lists_handles.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">default mode only</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span><span class="badge flag">default mode only</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Like a shape, a list is a handle. Default mode only.</span>
 <span class="c-kw">task</span> <span class="c-fn">add_contact</span>(ranges<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span>, range<span class="c-op">:</span> <span class="c-type">int</span>) {
@@ -292,7 +295,7 @@ closest: BETA-2 at 10</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_list_nested.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> grid <span class="c-op">=</span> [[<span class="c-num">1</span>, <span class="c-num">2</span>], [<span class="c-num">3</span>, <span class="c-num">4</span>]]
@@ -314,7 +317,7 @@ type error: list element expects List&lt;int&gt;, got List&lt;int&gt; (line 2)
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_list_in_shape.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">shape</span> <span class="c-type">Squadron</span> {
     name<span class="c-op">:</span> <span class="c-type">word</span>
@@ -368,7 +371,7 @@ Kagami</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/lists.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> [<span class="c-num">40</span>, <span class="c-num">75</span>, <span class="c-num">20</span>]
@@ -394,7 +397,7 @@ Kagami</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/nested_lists.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- V3 cannot nest lists. V4 can.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
@@ -415,7 +418,7 @@ Kagami</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/list_pop.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> [<span class="c-num">40</span>, <span class="c-num">75</span>, <span class="c-num">20</span>]
@@ -435,7 +438,7 @@ Hayase, Suzumiya</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/list_equality.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge bad">rejected</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge bad">rejected</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> fuel <span class="c-op">=</span> [<span class="c-num">40</span>, <span class="c-num">75</span>]
@@ -444,7 +447,13 @@ Hayase, Suzumiya</code></pre>
 }</code></pre>
   <div class="ex-out">
     <div class="ex-out-head">V4 diagnostic</div>
-    <pre class="stdout err"><code>error: native list operators are not yet supported</code></pre>
+    <pre class="stdout err"><code>error: native list operators are not yet supported
+ --&gt; list_equality.fk:3:8
+  |
+3 |     if fuel == [40, 75] { give back 1 }
+  |        ^^^^^^^^^^^^^^^^
+
+FREAK V4: 1 error after the codegen stage; no program was produced</code></pre>
   </div>
 </figure>
 <p>An index out of range stops a V4 program with a message, as in V3.</p>
@@ -456,10 +465,10 @@ Hayase, Suzumiya</code></pre>
 <p>Part II ends with Chapter 10, on bytes, which is still to be written. The next written chapter is <a href="book-handling-failure.html">Chapter 14</a>, on handling failure.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#a-first-list">A first list</a></li><li><a href="#making-lists">Making lists</a></li><li><a href="#searching-joining-and-comparing">Searching, joining and comparing</a></li><li><a href="#sorting">Sorting</a></li><li><a href="#lists-of-shapes">Lists of shapes</a></li><li><a href="#lists-are-handles">Lists are handles</a></li><li><a href="#what-a-list-cannot-hold">What a list cannot hold</a></li><li><a href="#the-older-array-handles">The older array handles</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>

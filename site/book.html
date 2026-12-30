@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Freak Book &middot; FREAK V3</title>
+<title>The Freak Book &middot; FREAK docs</title>
 <meta name="description" content="Learn FREAK from the first program to the compiler&#x27;s insides, with every listing compiled and run before it was printed.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -73,11 +73,11 @@
 <p class="lede">Learn FREAK from the first program to the compiler&#x27;s insides, with every listing compiled and run before it was printed.</p>
 <p>This is a book you read in order. It starts by installing the compiler and printing one line, and it ends inside the compiler that printed it. Along the way it teaches the language that ships today, shows where the next compiler already behaves differently, and marks clearly the parts of FREAK that exist only on paper so far.</p>
 <p>If you want to look something up instead, the reference pages in the sidebar are organised by topic. This book is organised by what you need to know next.</p>
-<div class="summary-card"><div class="sc-num">132/132</div><div class="sc-body"><strong>executable examples compile and pass</strong><span>Verified with freak 0.16.2 (Afterburner) on 2026-12-25T10:16:34Z. Every code block on this site marked <em>compiles</em> was built, executed, and checked against its reviewed expected output.</span></div></div>
-<div class="summary-card v4"><div class="sc-num">63/63</div><div class="sc-body"><strong>V4 notes match the V4 preview in FREAK v0.16.2</strong><span>Checked with <code>freak v4</code> from the v0.16.2 release, built from Freak-lang commit <code>1a379cf4a0</code> (2026-12-24), on 2026-12-25T10:16:53Z. V4 has no release of its own; these notes describe that preview and nothing newer.</span></div></div>
+<div class="summary-card"><div class="sc-num">132/132</div><div class="sc-body"><strong>executable examples compile and pass</strong><span>Verified with freak 0.17.0 (Takemikazuchi) on 2026-12-30T12:42:01Z. Every code block on this site marked <em>compiles</em> was built, executed, and checked against its reviewed expected output.</span></div></div>
+<div class="summary-card v4"><div class="sc-num">63/63</div><div class="sc-body"><strong>V4 notes match V4 in FREAK v0.17.0</strong><span>Checked with V4 from the v0.17.0 release, built from Freak-lang commit <code>04a87dccdf</code> (2026-12-29), on 2026-12-30T12:41:24Z. V4 is the default compiler since v0.17.0; these notes describe that release and nothing newer.</span></div></div>
 <h2 id="three-kinds-of-statement">Three kinds of statement<a class="anchor" href="#three-kinds-of-statement" aria-label="Link to this section">#</a></h2>
 <p>FREAK has two compilers and one specification, and they do not agree yet. The book never blurs them.</p>
-<div class="tablewrap"><table><thead><tr><th>Mark</th><th>Means</th><th>Checked against</th></tr></thead><tbody><tr><td>Ordinary text and listings</td><td>It works in <strong>V3</strong>, the compiler you can install</td><td>The released V3 compiler: each listing was built, run, and its output compared</td></tr><tr><td><strong>In V4</strong> sections and boxes</td><td>The next compiler, <strong>V4</strong>, behaves this way</td><td>The V4 preview bundled in that same release (<code>freak v4</code>), named on every page</td></tr><tr><td><strong>Planned</strong> boxes</td><td>The specification describes it; no compiler runs it yet</td><td>The specification only. Treat it as a plan, not a promise</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Mark</th><th>Means</th><th>Checked against</th></tr></thead><tbody><tr><td>Listings</td><td>They work with the release: plain <code>freak build</code> (<strong>V4</strong>), or <code>--v3.5</code> where the badge says so</td><td>Each listing was built, run, and its output compared</td></tr><tr><td>Ordinary text</td><td>It describes <strong>V3.5</strong>, unless it says V4. The text is being moved to V4</td><td>The listings beside it</td></tr><tr><td><strong>In V4</strong> sections and boxes</td><td>The default compiler, <strong>V4</strong>, behaves this way</td><td>V4 in that same release, named on every page</td></tr><tr><td><strong>Planned</strong> boxes</td><td>The specification describes it; no compiler runs it yet</td><td>The specification only. Treat it as a plan, not a promise</td></tr></tbody></table></div>
 <p><a href="book-introduction.html">The introduction</a> explains each of these, and how the checking works.</p>
 <h2 id="part-i-first-sortie">Part I: First sortie<a class="anchor" href="#part-i-first-sortie" aria-label="Link to this section">#</a></h2>
 <p>Everything you need to write small, complete programs.</p>
@@ -94,10 +94,10 @@
 <div class="tablewrap"><table><thead><tr><th>Part</th><th>Chapters</th></tr></thead><tbody><tr><td>II. Working with data</td><td>Bytes and bits</td></tr><tr><td>III. Ownership</td><td>What ownership is · The strict borrow checker in V3 · Meiya, the V4 borrow checker</td></tr><tr><td>IV. Building programs</td><td>A tour of the standard library · Input, output and the terminal · Network clients · Serving HTTP · TLS, crypto and randomness · Green tasks with oni · Calling C · Hangar · Testing · Tools around the compiler</td></tr><tr><td>V. Projects</td><td>A command-line tool · A squadron roster · A web service · A chat server · Using community packages</td></tr><tr><td>VI. The anime layer</td><td>Narrative syntax you can run · The audit suite</td></tr><tr><td>VII. The V4 language</td><td>Optional and fallible values · Routes and patterns · Doctrines, generics and <code>dyn</code> · Closures · Collections · Modules and packages · Concurrency · The advanced types · Build modes, voices and tests · Moving from V3.5 to V4</td></tr><tr><td>VIII. Inside the compilers</td><td>How V3.5 works · How V4 works · Reading diagnostics · Contributing</td></tr><tr><td>Appendices</td><td>Reserved words · Operators · Command line · Types and conversions · Grammar · Glossary · Feature status · How this book is checked</td></tr></tbody></table></div>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#three-kinds-of-statement">Three kinds of statement</a></li><li><a href="#part-i-first-sortie">Part I: First sortie</a></li><li><a href="#part-ii-working-with-data">Part II: Working with data</a></li><li><a href="#part-iv-building-programs">Part IV: Building programs</a></li><li><a href="#still-to-be-written">Still to be written</a></li></ul></aside>

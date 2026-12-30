@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FREAK V3 &middot; FREAK V3</title>
-<meta name="description" content="The complete, verified reference for the language the shipping FREAK V3 compiler actually accepts.">
+<title>FREAK V3 &middot; FREAK docs</title>
+<meta name="description" content="The verified reference for FREAK 0.17.0: V3.5 in full, and V4, the default compiler, where the pages say so.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -70,17 +70,17 @@
   <main id="main">
     <article class="prose">
 <h1 id="freak-v3">FREAK V3<a class="anchor" href="#freak-v3" aria-label="Link to this section">#</a></h1>
-<p class="lede">The complete, verified reference for the language the shipping FREAK V3 compiler actually accepts.</p>
-<p>FREAK is a programming language written entirely by AI. Its compiler is self-hosted: the compiler that builds FREAK programs is itself written in FREAK. This site documents <strong>V3</strong> — the shipping, self-hosted generation that lives in <code>src/compiler/v3/</code>, as released in 0.16.2 &quot;Afterburner&quot;.</p>
-<div class="summary-card"><div class="sc-num">132/132</div><div class="sc-body"><strong>executable examples compile and pass</strong><span>Verified with freak 0.16.2 (Afterburner) on 2026-12-25T10:16:34Z. Every code block on this site marked <em>compiles</em> was built, executed, and checked against its reviewed expected output.</span></div></div>
+<p class="lede">The verified reference for FREAK 0.17.0: V3.5 in full, and V4, the default compiler, where the pages say so.</p>
+<p>FREAK is a programming language written entirely by AI. Its compiler is self-hosted: the compiler that builds FREAK programs is itself written in FREAK. Since 0.17.0 &quot;Takemikazuchi&quot; the default compiler is <strong>V4</strong>. Most reference pages here were written for <strong>V3.5</strong>, which every install still carries: add <code>--v3.5</code> to a command to use it. Every listing was checked with 0.17.0, and one that needs V3.5 has a <code>--v3.5</code> badge.</p>
+<div class="summary-card"><div class="sc-num">132/132</div><div class="sc-body"><strong>executable examples compile and pass</strong><span>Verified with freak 0.17.0 (Takemikazuchi) on 2026-12-30T12:42:01Z. Every code block on this site marked <em>compiles</em> was built, executed, and checked against its reviewed expected output.</span></div></div>
 <h2 id="why-this-site-exists">Why this site exists<a class="anchor" href="#why-this-site-exists" aria-label="Link to this section">#</a></h2>
 <p>The project ships a specification, <code>freak-full-bible.md</code>, that describes the <em>complete</em> language: variants, doctrines, closures, generics, lifetimes, squadron concurrency, probability types, and more. That document is explicit that it describes the destination, not the present.</p>
 <p>The V3 compiler implements a <strong>much smaller</strong> language than the bible. Not a slightly smaller one — a fundamentally smaller one. Roughly a fifth of the bible&#x27;s surface compiles today.</p>
-<p>Badged executable examples are real files under <code>examples/</code>, compiled by the released V3 compiler, executed, and checked against reviewed expected output. Inline illustrative fragments are labelled separately; they are not independently verified programs. Proposed or unsupported syntax must not borrow a working example&#x27;s verification badge.</p>
+<p>Badged executable examples are real files under <code>examples/</code>, compiled by the released compiler, executed, and checked against reviewed expected output. Inline illustrative fragments are labelled separately; they are not independently verified programs. Proposed or unsupported syntax must not borrow a working example&#x27;s verification badge.</p>
 <p>For the feature-by-feature comparison against the specification, see <a href="conformance.html">Bible vs V3</a>. For what to write instead of the features that are missing, see <a href="not-in-v3.html">Not in V3</a>.</p>
-<h2 id="stable-and-preview">Stable and preview<a class="anchor" href="#stable-and-preview" aria-label="Link to this section">#</a></h2>
-<p>One release ships two compilers. Use the stable one unless you are trying V4 on purpose.</p>
-<div class="tablewrap"><table><thead><tr><th></th><th>Stable: V3.5</th><th>Preview: V4</th></tr></thead><tbody><tr><td>Command</td><td><code>freak build</code>, <code>freak run</code>, <code>freak check</code></td><td>The same with <code>--v4</code>: <code>freak build --v4 app.fk</code></td></tr><tr><td>Hangar packages and <code>use pkg::{...}</code></td><td>Yes</td><td>Yes, since 0.16.2</td></tr><tr><td>Standard library (<code>fs</code>, <code>process</code>, <code>time</code>, <code>json</code>, <code>http</code>, ...)</td><td>Yes</td><td>Most of it; some calls give back a <code>result</code> or need a <code>use</code> line, see the <a href="https://github.com/FREAK-lang-dev/Freak-lang/blob/main/docs/v4-migration.md">migration guide</a></td></tr><tr><td>Generics, closures, <code>maybe</code>/<code>result</code> and <code>?</code>, Map/Set</td><td>No, see <a href="not-in-v3.html">Not in V3</a></td><td>Yes, partly</td></tr><tr><td>Diagnostics</td><td>Source line and caret</td><td>Source line and caret</td></tr><tr><td>Documented on this site</td><td>Everything outside the V4 notes</td><td>Only the V4 notes in The Freak Book, pinned to one commit</td></tr><tr><td>Stability</td><td>Follows stable releases; changes are listed in the changelog</td><td>Changes between commits; no compatibility promise yet</td></tr></tbody></table></div>
+<h2 id="two-compilers">Two compilers<a class="anchor" href="#two-compilers" aria-label="Link to this section">#</a></h2>
+<div class="tablewrap"><table><thead><tr><th></th><th>Default: V4</th><th>V3.5</th></tr></thead><tbody><tr><td>Command</td><td><code>freak build</code>, <code>freak run</code>, <code>freak check</code>, <code>freak test</code></td><td>The same with <code>--v3.5</code></td></tr><tr><td>Used for</td><td>Single files, and projects marked <code>edition = &quot;alternative-4&quot;</code> whose packages are marked too</td><td>Every other project, with a one-line note saying why</td></tr><tr><td>Statements outside <code>task main()</code></td><td>Refused</td><td>Run in order</td></tr><tr><td>Standard library (<code>string</code>, <code>math</code>, <code>json</code>, ...)</td><td>Needs a <code>use std::...</code> line</td><td>Available without one</td></tr><tr><td>Generics, closures, <code>maybe</code>/<code>result</code> and <code>?</code>, Map/Set</td><td>Yes, partly</td><td>No, see <a href="not-in-v3.html">Not in V3</a></td></tr><tr><td>Using a word, list or shape after giving it away</td><td>Refused</td><td>Allowed, unless <code>--strict-borrow</code></td></tr></tbody></table></div>
+<p>The <a href="https://github.com/FREAK-lang-dev/Freak-lang/blob/main/docs/v4-migration.md">migration guide</a> lists every difference.</p>
 <p>To install and run your first program, start with <a href="book-getting-started.html">The Freak Book, chapter 1</a>.</p>
 <h2 id="hello-freak">Hello, FREAK<a class="anchor" href="#hello-freak" aria-label="Link to this section">#</a></h2>
 <figure class="example">
@@ -148,20 +148,20 @@
 <p><strong>Four scalars, shapes, and two builtin types.</strong> <code>int</code>, <code>num</code>, <code>word</code>, <code>bool</code>, <code>void</code>, the <code>shape</code> records you declare, plus <code>List&lt;T&gt;</code> and <code>ByteBuffer</code>. No <code>maybe&lt;T&gt;</code>, no <code>result&lt;T,E&gt;</code>, no <code>Map&lt;K,V&gt;</code>, no tuples. Alongside <code>List&lt;T&gt;</code> an older untyped array handle survives, addressed by an <code>int</code>.</p>
 <p><strong>No implicit returns.</strong> Every value-returning path needs <code>give back</code>.</p>
 <h2 id="two-backends">Two backends<a class="anchor" href="#two-backends" aria-label="Link to this section">#</a></h2>
-<p>V3 emits either LLVM IR or portable C.</p>
+<p>V3.5 emits either LLVM IR or portable C.</p>
 <div class="tablewrap"><table><thead><tr><th>Backend</th><th>Flag</th><th>Status</th></tr></thead><tbody><tr><td>LLVM IR</td><td><code>--llvm</code> (default)</td><td>Full surface, including shapes, methods and <code>std::ui</code></td></tr><tr><td>C</td><td><code>--c</code></td><td>Scalars, control flow, words, arrays and native calls. Shape storage is <em>not</em> a claimed executable path</td></tr></tbody></table></div>
-<p>If your program uses shapes, use the default LLVM backend. Every example on this site was verified through it.</p>
+<p>If your program uses shapes, use the default LLVM backend. V4 always uses LLVM.</p>
 <h2 id="where-to-go-next">Where to go next<a class="anchor" href="#where-to-go-next" aria-label="Link to this section">#</a></h2>
 <ul><li><a href="book-getting-started.html">The Freak Book, chapter 1</a> — install FREAK and run a first program</li><li><a href="getting-started.html">Build from source</a> — build the compiler yourself</li><li><a href="language-basics.html">Bindings &amp; types</a> — the value model</li><li><a href="shapes.html">Shapes &amp; impl</a> — the only user-defined type</li><li><a href="arrays.html">Lists &amp; arrays</a> — the two collection surfaces</li><li><a href="console.html">Coloured output</a> — ANSI escapes and terminal handling</li><li><a href="stdlib.html">Standard library</a> — the complete callable surface</li><li><a href="conformance.html">Bible vs V3</a> — the specification comparison</li></ul>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
-  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#why-this-site-exists">Why this site exists</a></li><li><a href="#stable-and-preview">Stable and preview</a></li><li><a href="#hello-freak">Hello, FREAK</a></li><li><a href="#the-language-in-one-screen">The language in one screen</a></li><li><a href="#what-makes-v3-unusual">What makes V3 unusual</a></li><li><a href="#two-backends">Two backends</a></li><li><a href="#where-to-go-next">Where to go next</a></li></ul></aside>
+  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#why-this-site-exists">Why this site exists</a></li><li><a href="#two-compilers">Two compilers</a></li><li><a href="#hello-freak">Hello, FREAK</a></li><li><a href="#the-language-in-one-screen">The language in one screen</a></li><li><a href="#what-makes-v3-unusual">What makes V3 unusual</a></li><li><a href="#two-backends">Two backends</a></li><li><a href="#where-to-go-next">Where to go next</a></li></ul></aside>
 </div>
 <script src="assets/search-index.js"></script>
 <script src="assets/app.js"></script>
