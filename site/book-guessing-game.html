@@ -261,9 +261,13 @@ Your guess: You guessed: 50</code></pre>
     <span class="c-kw">pilot</span> micros <span class="c-op">=</span> time<span class="c-op">::</span><span class="c-fn">monotonic_ns</span>() <span class="c-op">/</span> <span class="c-num">1000</span>
     <span class="c-kw">pilot</span> from_clock <span class="c-op">=</span> micros <span class="c-op">%</span> <span class="c-num">100</span> <span class="c-op">+</span> <span class="c-num">1</span>
 
-    <span class="c-com">-- No argument, or one that is not a number: use the clock&#x27;s secret.</span>
+    <span class="c-com">-- No argument, or one that is no number from 1 to 100: use the clock&#x27;s.</span>
     <span class="c-kw">pilot</span> argument <span class="c-op">=</span> process<span class="c-op">::</span><span class="c-fn">arg</span>(<span class="c-num">1</span>) <span class="c-kw">or else</span> <span class="c-str">&quot;&quot;</span>
-    <span class="c-kw">give back</span> argument.<span class="c-fn">to_int</span>() <span class="c-kw">or else</span> from_clock
+    <span class="c-kw">pilot</span> chosen <span class="c-op">=</span> argument.<span class="c-fn">to_int</span>() <span class="c-kw">or else</span> <span class="c-num">0</span>
+    <span class="c-kw">if</span> chosen <span class="c-op">&lt;</span> <span class="c-num">1</span> <span class="c-kw">or</span> chosen <span class="c-op">&gt;</span> <span class="c-num">100</span> {
+        <span class="c-kw">give back</span> from_clock
+    }
+    <span class="c-kw">give back</span> chosen
 }
 
 <span class="c-kw">task</span> <span class="c-fn">main</span>() {
@@ -352,11 +356,15 @@ Your guess: You got it in 4 guesses!</code></pre>
     <span class="c-kw">pilot</span> micros <span class="c-op">=</span> time<span class="c-op">::</span><span class="c-fn">monotonic_ns</span>() <span class="c-op">/</span> <span class="c-num">1000</span>
     <span class="c-kw">pilot</span> from_clock <span class="c-op">=</span> micros <span class="c-op">%</span> <span class="c-num">100</span> <span class="c-op">+</span> <span class="c-num">1</span>
 
-    <span class="c-com">-- No argument, or one that is not a number: use the clock&#x27;s secret.</span>
+    <span class="c-com">-- No argument, or one that is no number from 1 to 100: use the clock&#x27;s.</span>
     <span class="c-kw">pilot</span> argument <span class="c-op">=</span> process<span class="c-op">::</span><span class="c-fn">arg</span>(<span class="c-num">1</span>) <span class="c-kw">or else</span> <span class="c-str">&quot;&quot;</span>
-    <span class="c-kw">give back</span> argument.<span class="c-fn">to_int</span>() <span class="c-kw">or else</span> from_clock
+    <span class="c-kw">pilot</span> chosen <span class="c-op">=</span> argument.<span class="c-fn">to_int</span>() <span class="c-kw">or else</span> <span class="c-num">0</span>
+    <span class="c-kw">if</span> chosen <span class="c-op">&lt;</span> <span class="c-num">1</span> <span class="c-kw">or</span> chosen <span class="c-op">&gt;</span> <span class="c-num">100</span> {
+        <span class="c-kw">give back</span> from_clock
+    }
+    <span class="c-kw">give back</span> chosen
 }</code></pre></div>
-<p>A program can be started with arguments, extra words after its name on the command line. <code>process::arg(1)</code> is the first one; argument 0 is the program&#x27;s own name. There may be no first argument, so <code>or else &quot;&quot;</code> supplies an empty word. An empty word is not a number, and neither is <code>abc</code>, so in both cases the second <code>or else</code> falls back to the number from the clock.</p>
+<p>A program can be started with arguments, extra words after its name on the command line. <code>process::arg(1)</code> is the first one; argument 0 is the program&#x27;s own name. There may be no first argument, so <code>or else &quot;&quot;</code> supplies an empty word. An empty word is not a number, and neither is <code>abc</code>, so in both cases the second <code>or else</code> gives <code>0</code>. That is out of range, like a chosen <code>101</code>, which no allowed guess could ever match. For all of them the task gives back the clock&#x27;s number.</p>
 <p>This is not a cheat mode for its own sake. A program whose behaviour depends on the clock cannot be tested, because you cannot say in advance what it should print. Giving the secret from outside makes the game repeatable. The listing above was checked exactly that way: started with the argument <code>42</code>, and fed five lines of input.</p>
 <h2 id="playing-it">Playing it<a class="anchor" href="#playing-it" aria-label="Link to this section">#</a></h2>
 <p>To play with a chosen secret, pass it after <code>--</code>. Everything after <code>--</code> goes to your program, not to <code>freak</code>:</p>

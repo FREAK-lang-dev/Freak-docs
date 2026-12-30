@@ -272,9 +272,13 @@ task secret_number() -> int {
     pilot micros = time::monotonic_ns() / 1000
     pilot from_clock = micros % 100 + 1
 
-    -- No argument, or one that is not a number: use the clock's secret.
+    -- No argument, or one that is no number from 1 to 100: use the clock's.
     pilot argument = process::arg(1) or else ""
-    give back argument.to_int() or else from_clock
+    pilot chosen = argument.to_int() or else 0
+    if chosen < 1 or chosen > 100 {
+        give back from_clock
+    }
+    give back chosen
 }
 ```
 
@@ -282,7 +286,8 @@ A program can be started with arguments, extra words after its name on the
 command line. `process::arg(1)` is the first one; argument 0 is the program's
 own name. There may be no first argument, so `or else ""` supplies an empty word.
 An empty word is not a number, and neither is `abc`, so in both cases the second
-`or else` falls back to the number from the clock.
+`or else` gives `0`. That is out of range, like a chosen `101`, which no allowed
+guess could ever match. For all of them the task gives back the clock's number.
 
 This is not a cheat mode for its own sake. A program whose behaviour depends on
 the clock cannot be tested, because you cannot say in advance what it should
