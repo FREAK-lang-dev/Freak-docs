@@ -343,6 +343,8 @@ def example_card(name: str, data: dict, mode: str = "full") -> str:
     ran = ex.get("ran")
     if ok and ran:
         badge += '<span class="badge ok">runs</span>'
+    if ex.get("compiler_line"):
+        badge += '<span class="badge flag">--v3.5</span>'
     if ex.get("strict_borrow") is False:
         badge += '<span class="badge flag">default mode only</span>'
 
@@ -397,7 +399,7 @@ def diagnostic_card(name: str, data: dict) -> str:
     row = data.get("diagnostics", {}).get(name)
     if row is None:
         return f'<div class="callout warn"><p>Missing diagnostic: {html.escape(name)}</p></div>'
-    flags = " ".join(row.get("flags", []))
+    flags = " ".join(["--v3.5", *row.get("flags", [])])
     badge = '<span class="badge bad">does not compile</span>'
     if flags:
         badge += f'<span class="badge flag">{html.escape(flags)}</span>'
@@ -423,7 +425,7 @@ def v4_card(name: str, v4: dict | None) -> str:
         return f'<div class="callout warn"><p>Missing V4 example: {html.escape(name)}</p></div>'
     snap = v4["snapshot"]
     if snap.get("release"):
-        label = f'V4 preview {snap["release"]} · {snap["commit"][:10]}'
+        label = f'V4 in {snap["release"]} · {snap["commit"][:10]}'
     else:
         label = f'V4 snapshot {snap["commit"][:10]}'
     badge = f'<span class="badge v4">{html.escape(label)}</span>'
@@ -560,11 +562,11 @@ def render_blocks(lines: list[str], data: dict, headings: list, search_rows: lis
             if v4:
                 snap = v4["snapshot"]
                 if snap.get("release"):
-                    title_text = f'V4 notes match the V4 preview in FREAK {snap["release"]}'
-                    detail = (f'Checked with <code>freak v4</code> from the {html.escape(snap["release"])} release, '
+                    title_text = f'V4 notes match V4 in FREAK {snap["release"]}'
+                    detail = (f'Checked with V4 from the {html.escape(snap["release"])} release, '
                               f'built from Freak-lang commit <code>{html.escape(snap["commit"][:10])}</code> '
                               f'({html.escape(snap["commit_date"][:10])}), on {html.escape(v4["generated_utc"])}. '
-                              'V4 has no release of its own; these notes describe that preview and nothing newer.')
+                              'V4 is the default compiler since v0.17.0; these notes describe that release and nothing newer.')
                 else:
                     title_text = 'V4 notes match the pinned development snapshot'
                     detail = (f'Checked against Freak-lang commit <code>{html.escape(snap["commit"][:10])}</code> '
@@ -757,7 +759,7 @@ PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} &middot; FREAK V3</title>
+<title>{title} &middot; FREAK docs</title>
 <meta name="description" content="{desc}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -766,7 +768,7 @@ PAGE = """<!doctype html>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
@@ -854,7 +856,7 @@ def main() -> int:
         v4_foot = ""
         if v4:
             snap = v4["snapshot"]
-            where = (f'the V4 preview in {html.escape(snap["release"])}, built from '
+            where = (f'V4 in {html.escape(snap["release"])}, built from '
                      if snap.get("release") else "the development snapshot ")
             v4_foot = (
                 f"\n      <p>V4 boxes were checked against {where}"

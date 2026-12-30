@@ -6,7 +6,7 @@ self-hosted generation in
 
 Written against what the compiler **actually accepts**, not what the
 specification promises. Badged executable examples are real files in
-[`examples/`](examples/), compiled by a released V3 binary, executed, and checked
+[`examples/`](examples/), compiled by a released FREAK binary (plain `freak build`, which is V4 since 0.17.0, or `--v3.5` where the listing says so), executed, and checked
 against reviewed expected output. Inline illustrative fragments are labelled
 separately and do not carry a verification claim.
 
