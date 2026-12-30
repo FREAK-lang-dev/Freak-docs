@@ -237,11 +237,11 @@ side: `-7 % 2` is `-1`.
 subtraction.** Parentheses change the order.
 
 **Arithmetic that goes past the largest or smallest int stops the program.**
-The last line of the listing never runs. The program prints `FREAK: integer
-overflow in addition` to the error stream and ends with exit code 1. A number
-literal too large to fit is refused when you build.
+The last line of the listing never runs. The program prints `FREAK V4: int
+addition overflow` to the error stream and ends with exit code 101 (V3.5 words
+the message differently and uses 1). A number literal too large to fit is refused when you build.
 
-**Dividing an int by zero stops the program too**, with `FREAK: integer
+**Dividing an int by zero stops the program too**, with `FREAK V4: int
 division by zero`, and so does taking a remainder by zero. If a divisor could
 be zero, test it before you divide.
 
@@ -492,7 +492,7 @@ reserved in any letter case, and single-word keywords work only in lowercase.
 
 There are four basic types. `int` is a 64-bit whole number whose division
 truncates, and whose overflow or division by zero stops the program. `num` is a 64-bit floating-point number,
-printed to ten significant digits. `bool` is true or false, combined with
+printed with up to six significant digits. `bool` is true or false, combined with
 `and`, `or` and `not`. `word` is text.
 
 Types never mix on their own, with one exception: an int becomes a num where a

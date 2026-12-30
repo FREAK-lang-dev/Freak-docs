@@ -6,6 +6,7 @@ task main() {
     pilot accented = "Café"
     say plain.length()
     say accented.length()
+    say accented.byte_length()
     say string_char_count(accented)
     say plain.char_at(0)
     say plain.char_at(4)

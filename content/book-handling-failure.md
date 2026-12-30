@@ -168,7 +168,7 @@ decision away from every caller in between.
 ### `panic`
 
 `panic(message)` is for mistakes. It prints `PANIC:` and the message to the
-error stream and ends the program with exit code 1:
+error stream and ends the program with exit code 101:
 
 {{example:book_failure_panic}}
 

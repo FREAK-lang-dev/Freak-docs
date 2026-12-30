@@ -38,7 +38,7 @@ are missing, see [Not in V3](not-in-v3.html).
 |---|---|---|
 | Command | `freak build`, `freak run`, `freak check`, `freak test` | The same with `--v3.5` |
 | Used for | Single files, and projects marked `edition = "alternative-4"` whose packages are marked too | Every other project, with a one-line note saying why |
-| Statements outside `task main()` | Refused | Run in order |
+| Statements outside `task main()` | Refused | Run in order, in a file with no `main` |
 | Standard library (`string`, `math`, `json`, ...) | Needs a `use std::...` line | Available without one |
 | Generics, closures, `maybe`/`result` and `?`, Map/Set | Yes, partly | No, see [Not in V3](not-in-v3.html) |
 | Using a word, list or shape after giving it away | Refused | Allowed, unless `--strict-borrow` |

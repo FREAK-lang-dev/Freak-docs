@@ -524,7 +524,7 @@
   },
   "book_words_length": {
     "stdout_any_of": [
-      "8\n4\n4\nV\ny"
+      "8\n4\n5\n4\nV\ny"
     ],
     "strict_borrow": true
   },
@@ -747,13 +747,15 @@
     "stdout_any_of": [
       "slot 0: Valkyrie-1\nslot 1: Valkyrie-2\nslot 2: Valkyrie-3"
     ],
-    "strict_borrow": true
+    "strict_borrow": true,
+    "compiler": "v3.5"
   },
   "book_structure_modules": {
     "stdout_any_of": [
       "fuel 100\nfuel 15\nValkyrie-1 on channel 4\nValkyrie-1: bingo fuel\nslot 2"
     ],
-    "strict_borrow": true
+    "strict_borrow": true,
+    "compiler": "v3.5"
   },
   "book_word_argument_default": {
     "stdout_any_of": [

@@ -189,8 +189,8 @@ Call `configure_output()` first thing in `main`.
 Run it against your own file:
 
 ```sh
-freak run wordcount.fk -- README.md
-NO_COLOR=1 freak run wordcount.fk -- README.md
+freak run wordcount.fk --v3.5 -- README.md
+NO_COLOR=1 freak run wordcount.fk --v3.5 -- README.md
 ```
 
 ## What you would reach for next, and cannot

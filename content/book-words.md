@@ -46,18 +46,18 @@ be cut short. The compiler refuses the escape instead:
 A word that needs to carry arbitrary bytes, a zero included, is a
 `ByteBuffer`. Chapter 10 covers it.
 
-## Length counts bytes
+## Characters and bytes
 
-`length()` gives the size of a word in *bytes*, the units in which the text is
-stored. FREAK stores text as UTF-8, where each ASCII character, the unaccented
+`length()` gives the number of characters in a word. That is not always its size
+in *bytes*, the units in which the text is stored. FREAK stores text as UTF-8, where each ASCII character, the unaccented
 Latin letters, digits and common punctuation, takes one byte, and every other
 character takes two, three or four.
 
 {{example:book_words_length}}
 
 `length()` counts characters, so `Café` is 4 long. V3.5 counts bytes there and
-says 5, because `é` takes two; `string_char_count` counts characters on both
-compilers, and `byte_length()` counts bytes on both.
+says 5, because `é` takes two. `byte_length()` counts bytes, and
+`string_char_count` counts characters on both compilers.
 
 `char_at(4)` gives back a word holding the character at that position, counting
 from 0. With `--v3.5` it gives back a byte, which can cut a character in half,
@@ -272,8 +272,9 @@ int. Chapter 33 explains that.
 
 ## Summary
 
-A word is UTF-8 text. `length()` and indexing count bytes, which equal
-characters only for ASCII, and `string_char_count` counts characters. Methods
+A word is UTF-8 text. `length()` and `char_at` count characters and
+`byte_length()` counts bytes; the two agree only for ASCII. With `--v3.5`,
+`length()` and indexing count bytes. Methods
 never change a word; they give back new values. `substring` takes a start and
 a length. `split` and `join` convert between a word and a list. `==` compares
 contents and `<` orders byte by byte, with uppercase before lowercase.

@@ -1,5 +1,5 @@
--- std/string.fk ships as plain FREAK source and is always linked in by
--- `freak build` / `freak run`. Its tasks are global; there is no import.
+-- std/string.fk ships with the compiler as plain FREAK source.
+-- The `use` line names the tasks this file calls.
 use std::string::{string_repeat, string_reverse, string_count, string_pad_left, string_pad_right, string_index_of, is_digit, is_alpha, is_whitespace}
 
 task main() -> void {

@@ -472,7 +472,7 @@ Hello, Ada!
 
 Since 0.17.0 V4 is the compiler behind `freak run`, `freak build` and
 `freak check`. Everything you ran in this chapter used it. The older compiler,
-V3.5, is still in every install:
+V3.5, is still in every install. From the folder that holds `hello.fk`:
 
 ```sh
 freak run hello.fk --v3.5

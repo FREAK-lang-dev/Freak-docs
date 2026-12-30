@@ -16,12 +16,13 @@ chapter covers:
 
 In a program built from one file, every task and shape at the top level of the
 file shares one *namespace*, one set of names. The standard library is in it
-too. Its tasks are reachable by name, with no import line:
+too, once a `use` line names the tasks you want:
 
 {{example:book_structure_namespace}}
 
 `string_pad_right` and `string_reverse` come from `std/string.fk`, which the
-compiler adds to every build. `roster_line` and `roster_total` are this file's
+compiler carries with it. With `--v3.5` they are reachable without the `use`
+line. `roster_line` and `roster_total` are this file's
 own. Nothing in the call tells them apart, and nothing has to.
 
 Because there is one namespace, a name can mean only one thing. Two tasks of
@@ -188,7 +189,9 @@ manifest in full, and Chapter 23 will cover Hangar and packages.
 
 ## In V4
 
-Inside a project marked `edition = "alternative-4"`, `freak build` uses V4. It reads the same `hangar.toml` and builds its
+Inside a project marked `edition = "alternative-4"`, `freak build` uses V4, as
+long as every package the project uses is marked the same way. Otherwise it
+builds with V3.5 and prints a one-line note saying why. V4 reads the same `hangar.toml` and builds its
 modules and packages. Within one file, every task is visible everywhere, as in
 V3.
 
