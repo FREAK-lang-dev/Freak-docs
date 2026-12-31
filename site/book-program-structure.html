@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Program structure &middot; FREAK V3</title>
+<title>Program structure &middot; FREAK docs</title>
 <meta name="description" content="Know which names a program can see, how the standard library gets in, and how to split a program across several files.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -74,14 +74,16 @@
 <p>Every program so far has been one file. That works for a long time, but at some point a program wants to be several files, each about one thing. This chapter covers:</p>
 <ul><li>the single namespace of a one-file program</li><li>how the standard library reaches your program, and what <code>use std::</code> does</li><li>naming conventions that keep a flat namespace tidy</li><li>projects: a <code>hangar.toml</code>, modules, and <code>use self::</code></li><li>what a module can share, and the mistakes the compiler catches</li></ul>
 <h2 id="one-file-one-namespace">One file, one namespace<a class="anchor" href="#one-file-one-namespace" aria-label="Link to this section">#</a></h2>
-<p>In a program built from one file, every task and shape at the top level of the file shares one <em>namespace</em>, one set of names. The standard library is in it too. Its tasks are reachable by name, with no import line:</p>
+<p>In a program built from one file, every task and shape at the top level of the file shares one <em>namespace</em>, one set of names. The standard library is in it too, once a <code>use</code> line names the tasks you want:</p>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/book_structure_namespace.fk</span>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- One file, one namespace: your tasks and the standard library&#x27;s tasks</span>
-<span class="c-com">-- are all reachable by name, with no imports.</span>
+<span class="c-com">-- are all called by name. The `use` line says which library tasks you want.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>string<span class="c-op">::</span>{string_pad_right, string_reverse}
+
 <span class="c-kw">task</span> <span class="c-fn">roster_line</span>(callsign<span class="c-op">:</span> <span class="c-type">word</span>, fuel<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
     <span class="c-kw">pilot</span> padded <span class="c-op">=</span> <span class="c-fn">string_pad_right</span>(callsign, <span class="c-num">12</span>, <span class="c-str">&quot;.&quot;</span>)
     <span class="c-kw">give back</span> <span class="c-str">&quot;<span class="c-interp">{padded}</span> <span class="c-interp">{fuel}</span>&quot;</span>
@@ -109,12 +111,12 @@ Black-6..... 40
 6-kcalB</code></pre>
   </div>
 </figure>
-<p><code>string_pad_right</code> and <code>string_reverse</code> come from <code>std/string.fk</code>, which the compiler adds to every build. <code>roster_line</code> and <code>roster_total</code> are this file&#x27;s own. Nothing in the call tells them apart, and nothing has to.</p>
+<p><code>string_pad_right</code> and <code>string_reverse</code> come from <code>std/string.fk</code>, which the compiler carries with it. With <code>--v3.5</code> they are reachable without the <code>use</code> line. <code>roster_line</code> and <code>roster_total</code> are this file&#x27;s own. Nothing in the call tells them apart, and nothing has to.</p>
 <p>Because there is one namespace, a name can mean only one thing. Two tasks of your own with the same name do not build, even with different parameters:</p>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_task_name_twice.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">describe</span>(fuel<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
     <span class="c-kw">give back</span> <span class="c-str">&quot;fuel <span class="c-interp">{fuel}</span>&quot;</span>
@@ -141,7 +143,7 @@ Black-6..... 40
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_builtin_name_clash.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">word_from_int</span>(n<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
     <span class="c-kw">give back</span> <span class="c-str">&quot;a number&quot;</span>
@@ -211,7 +213,7 @@ Black-6..... 40
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_std_without_use.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- No `use std::math3d` line, so the math3d tasks are not linked in.</span>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() {
@@ -238,7 +240,7 @@ type error: cannot resolve the receiver type for field &#x27;x&#x27; (line 4)
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_std_unknown_module.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">use</span> std<span class="c-op">::</span>radar
 
@@ -262,7 +264,7 @@ Code generation skipped due to source admission errors.</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/book_structure_project/</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <div class="ex-file">examples/book_structure_project/hangar.toml</div>
   <pre class="code"><code>[project]
@@ -316,7 +318,7 @@ slot 2: Valkyrie-3</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_module_not_imported/</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <div class="ex-file">diagnostics/v3/book_module_not_imported/hangar.toml</div>
   <pre class="code"><code>[project]
@@ -358,7 +360,7 @@ roster = &quot;src/roster.fk&quot;
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_import_glob/</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <div class="ex-file">diagnostics/v3/book_import_glob/hangar.toml</div>
   <pre class="code"><code>[project]
@@ -408,7 +410,7 @@ Code generation skipped due to source admission errors.</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/book_structure_modules/</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <div class="ex-file">examples/book_structure_modules/hangar.toml</div>
   <pre class="code"><code>[project]
@@ -487,7 +489,7 @@ slot 2</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_import_name_clash/</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <div class="ex-file">diagnostics/v3/book_import_name_clash/hangar.toml</div>
   <pre class="code"><code>[project]
@@ -537,7 +539,7 @@ roster = &quot;src/roster.fk&quot;
 <figure class="example">
   <figcaption>
     <span class="ex-name">diagnostics/v3/book_self_outside_project.fk</span>
-    <span class="ex-badges"><span class="badge bad">does not compile</span></span>
+    <span class="ex-badges"><span class="badge bad">does not compile</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">use</span> <span class="c-type">self</span><span class="c-op">::</span>roster<span class="c-op">::</span>{callsign_for}
 
@@ -560,12 +562,12 @@ Code generation skipped due to source admission errors.</code></pre>
 <h3 id="other-projects">Other projects<a class="anchor" href="#other-projects" aria-label="Link to this section">#</a></h3>
 <p>A project can also use another project, a library, as a <em>dependency</em>. The library lists what it offers under <code>[exports]</code> in its manifest, and the project that uses it names it under <code>[dependencies]</code> and imports through that name, as in <code>use greeter::{greet}</code>. The <a href="hangar.html">Hangar page</a> covers the manifest in full, and Chapter 23 will cover Hangar and packages.</p>
 <h2 id="in-v4">In V4<a class="anchor" href="#in-v4" aria-label="Link to this section">#</a></h2>
-<p>Inside a project, <code>freak build --v4</code> reads the same <code>hangar.toml</code> and builds its modules and packages. Within one file, every task is visible everywhere, as in V3.</p>
+<p>Inside a project marked <code>edition = &quot;alternative-4&quot;</code>, <code>freak build</code> uses V4, as long as every package the project uses is marked the same way. Otherwise it builds with V3.5 and prints a one-line note saying why. V4 reads the same <code>hangar.toml</code> and builds its modules and packages. Within one file, every task is visible everywhere, as in V3.</p>
 <p>Between files there is a difference. A module&#x27;s tasks are private in V4 unless they are marked <code>launch</code>, so a project written for V3 needs that word on every task another file imports. It is accepted in a single file too:</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/structure_launch.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">launch</span> <span class="c-kw">task</span> <span class="c-fn">low</span>(amount<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">bool</span> {
     <span class="c-kw">give back</span> amount <span class="c-op">&lt;</span> <span class="c-num">20</span>
@@ -588,10 +590,10 @@ Code generation skipped due to source admission errors.</code></pre>
 <p>Part II continues with the chapters still to be written: <a href="book.html">the book&#x27;s contents</a> lists them.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#one-file-one-namespace">One file, one namespace</a></li><li><a href="#names-with-prefixes">Names with prefixes</a></li><li><a href="#how-the-standard-library-gets-in">How the standard library gets in</a></li><li><a href="#projects">Projects</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#planned">Planned</a></li><li><a href="#summary">Summary</a></li></ul></aside>

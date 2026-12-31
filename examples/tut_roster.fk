@@ -3,6 +3,7 @@
 -- Model a squadron with shapes, keep the members in a List, and compute
 -- a summary. Shows the two collection surfaces working side by side and
 -- the one restriction that catches people: a shape cannot hold a List.
+use std::algorithm::{array_sort_int, array_join, array_max_int}
 
 shape Airframe {
     model: word
@@ -24,11 +25,11 @@ impl Member {
         }
     }
 
-    task veteran(self) -> bool {
+    task veteran(lend self) -> bool {
         give back self.sorties >= 20
     }
 
-    task line(self) -> word {
+    task line(lend self) -> word {
         give back "{self.callsign}  {self.frame.model}  thrust {self.frame.thrust}  sorties {self.sorties}"
     }
 }
@@ -61,11 +62,11 @@ task main() -> void {
 
     -- A typed List holds the numbers we want to aggregate.
     pilot counts: List<int> = [ichi.sorties, ni.sorties, san.sorties]
-    say "total sorties: " + word_from_int(total_sorties(counts))
+    say "total sorties: " + word_from_int(total_sorties(counts.clone()))
     say "squadron size: " + word_from_int(counts.length())
 
     -- Names in a List<word>, indexed like any other list.
-    pilot names: List<word> = [ichi.callsign, ni.callsign, san.callsign]
+    pilot names: List<word> = [ichi.callsign.clone(), ni.callsign.clone(), san.callsign.clone()]
     pilot mut i: int = 0
     repeat names.length() times {
         say "  member " + word_from_int(i) + ": " + names[i]

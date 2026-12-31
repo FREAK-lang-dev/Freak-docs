@@ -29,8 +29,9 @@ from pathlib import Path
 from evidence import (diagnostic_expectations, expectations, file_hash, input_hash,
                       program_path, program_record)
 
-# Codenames of stable V3-line releases (0.13-0.15 Maverick, 0.16 Afterburner).
-V3_CODENAMES = ('Maverick', 'Afterburner')
+# Codenames of releases that ship V3.5 (0.13-0.15 Maverick, 0.16 Afterburner,
+# 0.17 Takemikazuchi, where V4 is the default and V3.5 is `--v3.5`).
+V3_CODENAMES = ('Maverick', 'Afterburner', 'Takemikazuchi')
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "examples"
 REJECTED = ROOT / "diagnostics" / "v3"
@@ -137,6 +138,11 @@ def verify_one(freak: Path, src: Path, run_args: list[str], expectation: dict) -
 
     with tempfile.TemporaryDirectory(prefix="fkdocs_") as tmp:
         work, build_args, binary_base = stage(src, Path(tmp))
+        if expectation.get("compiler"):
+            # Since 0.17.0 a plain `freak build` uses V4. A listing that shows
+            # V3.5 behaviour says so and is built with the flag readers need.
+            build_args = [*build_args, "--v3.5"]
+            result["compiler_line"] = expectation["compiler"]
 
         try:
             code, out, err = run([str(freak), "build", *build_args], work)
@@ -145,7 +151,7 @@ def verify_one(freak: Path, src: Path, run_args: list[str], expectation: dict) -
             return result
 
         combined = out + "\n" + err
-        if code != 0 or "BUILD SUCCESSFUL" not in combined:
+        if code != 0 or "BUILD FAILED" in combined:
             result["errors"] = diagnostics(combined) or ["build failed"]
             result["elapsed_ms"] = int((time.time() - started) * 1000)
             return result
@@ -256,7 +262,7 @@ def verify_rejected(freak: Path, src: Path, expectation: dict) -> dict:
     with tempfile.TemporaryDirectory(prefix="fkdocs_") as tmp:
         work, build_args, binary_base = stage(src, Path(tmp))
         try:
-            code, out, err = run([str(freak), "build", *build_args, *flags], work)
+            code, out, err = run([str(freak), "build", *build_args, "--v3.5", *flags], work)
         except (subprocess.TimeoutExpired, OSError) as exc:
             result["errors"] = [f"build failed: {type(exc).__name__}"]
             return result

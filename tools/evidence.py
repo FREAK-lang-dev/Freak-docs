@@ -15,7 +15,7 @@ import json
 import re
 from pathlib import Path
 
-EXPECTATION_KEYS = {'stdout_any_of', 'stdin', 'args', 'exit_code', 'strict_borrow'}
+EXPECTATION_KEYS = {'stdout_any_of', 'stdin', 'args', 'exit_code', 'strict_borrow', 'compiler'}
 DIAGNOSTIC_KEYS = {'contains', 'flags'}
 V4_RUN_KEYS = {'stdout_any_of', 'exit_code'}
 V4_REJECT_KEYS = {'rejected_with'}
@@ -140,6 +140,8 @@ def expectations(root: Path) -> dict:
             raise ValueError(f'{name}: exit_code must be an integer from 0 to 255')
         if not isinstance(expectation.get('strict_borrow', False), bool):
             raise ValueError(f'{name}: strict_borrow must be true or false')
+        if expectation.get('compiler', 'v3.5') != 'v3.5':
+            raise ValueError(f'{name}: compiler may only be v3.5; leave it out for the default compiler')
     return data
 
 
@@ -252,6 +254,8 @@ def validate(data: dict, root: Path) -> None:
             raise ValueError(f'{name}: the program was not run with the reviewed input')
         if row.get('args', []) != expected[name].get('args', []):
             raise ValueError(f'{name}: the program was not run with the reviewed arguments')
+        if row.get('compiler_line') != expected[name].get('compiler'):
+            raise ValueError(f'{name}: the program was not built with the reviewed compiler')
         if row.get('strict_borrow') is not expected[name].get('strict_borrow'):
             raise ValueError(f'{name}: the strict-borrow build was not recorded as reviewed')
     if data.get('compiled') != len(rows) or data.get('passed') != len(rows):

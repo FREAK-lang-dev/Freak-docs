@@ -1,4 +1,6 @@
 -- A sentinel: a value the caller can test for, that a real answer never is.
+use std::string::{string_index_of}
+
 task roster() -> List<word> {
     give back ["Valkyrie-1", "Valkyrie-2", "Black-6"]
 }

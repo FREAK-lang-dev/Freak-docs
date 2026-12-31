@@ -1,5 +1,7 @@
 -- array_unique works on a sorted array. It moves one of each value to the
 -- front and gives back how many there are. The array keeps its length.
+use std::algorithm::{array_sort_word, array_unique}
+
 task main() -> void {
     pilot names = array_new()
     for each name in ["Meiya", "Sumika", "Meiya", "Chizuru"] {

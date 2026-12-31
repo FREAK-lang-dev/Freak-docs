@@ -5,13 +5,16 @@
 -- program is tested.
 
 task secret_number() -> int {
-    if process::args_count() > 1 {
-        pilot chosen = process::arg(1).parse_int()
-        if parse_status() == 0 { give back chosen }
-        parse_clear_status()            -- not a number: fall back to the clock
-    }
     pilot micros = time::monotonic_ns() / 1000
-    give back micros % 100 + 1
+    pilot from_clock = micros % 100 + 1
+
+    -- No argument, or one that is no number from 1 to 100: use the clock's.
+    pilot argument = process::arg(1) or else ""
+    pilot chosen = argument.to_int() or else 0
+    if chosen < 1 or chosen > 100 {
+        give back from_clock
+    }
+    give back chosen
 }
 
 task main() {
@@ -31,10 +34,9 @@ task main() {
             break
         }
 
-        pilot guess = text.trim().parse_int()
-        if parse_status() != 0 {
-            parse_clear_status()
-            say "'{text}' is not a whole number. Try again."
+        pilot guess = text.trim().to_int() or else 0
+        if guess < 1 or guess > 100 {
+            say "'{text}' is not a number from 1 to 100. Try again."
             continue
         }
 

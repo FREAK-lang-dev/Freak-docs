@@ -157,7 +157,7 @@
     "stdout_any_of": [
       ""
     ],
-    "exit_code": 1
+    "exit_code": 101
   },
   "pilot_mut": {
     "stdout_any_of": [

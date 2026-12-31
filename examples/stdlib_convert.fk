@@ -1,4 +1,6 @@
 -- std/convert.fk: base conversion and safe parsing.
+use std::convert::{int_to_hex, int_to_bin, int_to_oct, char_to_digit, word_to_int_safe, bool_to_word}
+
 task main() -> void {
     say int_to_hex(255)
     say int_to_bin(10)

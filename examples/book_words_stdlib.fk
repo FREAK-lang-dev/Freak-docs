@@ -1,4 +1,6 @@
 -- Tasks from std/string.fk take the word as their first argument.
+use std::string::{string_reverse, string_center, string_pad_left, string_strip_prefix, string_index_of, string_count}
+
 task main() {
     say string_reverse("Café")
     say string_center("TSF", 9, "*")

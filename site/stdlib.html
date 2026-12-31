@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Standard library &middot; FREAK V3</title>
+<title>Standard library &middot; FREAK docs</title>
 <meta name="description" content="Every callable V3 recognises: the compiler builtins, and the FREAK-source modules linked into your build.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -149,6 +149,8 @@ hi
   <pre class="code"><code><span class="c-com">-- Two numeric surfaces exist side by side:</span>
 <span class="c-com">--   `math::*` are compiler builtins over `num` (floating point).</span>
 <span class="c-com">--   `std_*` come from std/math.fk and work on `int`.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>math<span class="c-op">::</span>{std_abs, std_max, std_min, std_clamp, std_pow, std_gcd, std_lcm, std_factorial, std_fibonacci, std_is_even, std_sign}
+
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
     <span class="c-com">-- builtins, num</span>
     <span class="c-kw">say</span> <span class="c-fn">format_num</span>(math<span class="c-op">::</span><span class="c-fn">sqrt</span>(<span class="c-num">144.0</span>))
@@ -206,7 +208,7 @@ true
     fs<span class="c-op">::</span><span class="c-fn">append</span>(<span class="c-str">&quot;sortie.log&quot;</span>, <span class="c-str">&quot;engage\n&quot;</span>)
 
     <span class="c-kw">if</span> fs<span class="c-op">::</span><span class="c-fn">exists</span>(<span class="c-str">&quot;sortie.log&quot;</span>) {
-        <span class="c-kw">say</span> fs<span class="c-op">::</span><span class="c-fn">read</span>(<span class="c-str">&quot;sortie.log&quot;</span>).<span class="c-fn">trim</span>()
+        <span class="c-kw">say</span> (fs<span class="c-op">::</span><span class="c-fn">read</span>(<span class="c-str">&quot;sortie.log&quot;</span>) <span class="c-kw">or else</span> <span class="c-str">&quot;&quot;</span>).<span class="c-fn">trim</span>()
     }
 
     fs<span class="c-op">::</span><span class="c-fn">make_dir</span>(<span class="c-str">&quot;hangar_out&quot;</span>)
@@ -293,7 +295,7 @@ no such file: no-orders.txt
 
     <span class="c-kw">pilot</span> <span class="c-kw">mut</span> i<span class="c-op">:</span> <span class="c-type">int</span> <span class="c-op">=</span> <span class="c-num">0</span>
     <span class="c-kw">repeat</span> argc <span class="c-kw">times</span> {
-        <span class="c-kw">say</span> <span class="c-str">&quot;arg <span class="c-interp">{i}</span>: &quot;</span> <span class="c-op">+</span> process<span class="c-op">::</span><span class="c-fn">arg</span>(i)
+        <span class="c-kw">say</span> <span class="c-str">&quot;arg <span class="c-interp">{i}</span>: &quot;</span> <span class="c-op">+</span> (process<span class="c-op">::</span><span class="c-fn">arg</span>(i) <span class="c-kw">or else</span> <span class="c-str">&quot;&quot;</span>)
         i <span class="c-op">+=</span> <span class="c-num">1</span>
     }
 
@@ -346,6 +348,8 @@ true</code></pre>
   <pre class="code"><code><span class="c-com">-- Two numeric surfaces exist side by side:</span>
 <span class="c-com">--   `math::*` are compiler builtins over `num` (floating point).</span>
 <span class="c-com">--   `std_*` come from std/math.fk and work on `int`.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>math<span class="c-op">::</span>{std_abs, std_max, std_min, std_clamp, std_pow, std_gcd, std_lcm, std_factorial, std_fibonacci, std_is_even, std_sign}
+
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
     <span class="c-com">-- builtins, num</span>
     <span class="c-kw">say</span> <span class="c-fn">format_num</span>(math<span class="c-op">::</span><span class="c-fn">sqrt</span>(<span class="c-num">144.0</span>))
@@ -379,6 +383,8 @@ true</code></pre>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- std/convert.fk: base conversion and safe parsing.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>convert<span class="c-op">::</span>{int_to_hex, int_to_bin, int_to_oct, char_to_digit, word_to_int_safe, bool_to_word}
+
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
     <span class="c-kw">say</span> <span class="c-fn">int_to_hex</span>(<span class="c-num">255</span>)
     <span class="c-kw">say</span> <span class="c-fn">int_to_bin</span>(<span class="c-num">10</span>)
@@ -411,6 +417,8 @@ true</code></pre>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- std/json.fk is a pure-FREAK parser. Values are `int` handles.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>json<span class="c-op">::</span>{json_init, json_parse, json_get_type, json_obj_len, json_obj_has, json_get_str, json_obj_get, json_get_int, json_get_bool, json_arr_len, json_arr_get}
+
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
     <span class="c-fn">json_init</span>()
 
@@ -450,14 +458,16 @@ true
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- std/version.fk implements semver parsing and constraint matching.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>version<span class="c-op">::</span>{ver_parse, ver_major, ver_minor, ver_patch, ver_pre, ver_build, ver_to_string, ver_lt, ver_gt, ver_eq, ver_satisfies}
+
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
     <span class="c-kw">pilot</span> parsed<span class="c-op">:</span> <span class="c-type">word</span> <span class="c-op">=</span> <span class="c-fn">ver_parse</span>(<span class="c-str">&quot;2.14.1-rc.1+build7&quot;</span>)
 
-    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">ver_major</span>(parsed))
-    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">ver_minor</span>(parsed))
-    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">ver_patch</span>(parsed))
-    <span class="c-kw">say</span> <span class="c-fn">ver_pre</span>(parsed)
-    <span class="c-kw">say</span> <span class="c-fn">ver_build</span>(parsed)
+    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">ver_major</span>(parsed.<span class="c-fn">clone</span>()))
+    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">ver_minor</span>(parsed.<span class="c-fn">clone</span>()))
+    <span class="c-kw">say</span> <span class="c-fn">word_from_int</span>(<span class="c-fn">ver_patch</span>(parsed.<span class="c-fn">clone</span>()))
+    <span class="c-kw">say</span> <span class="c-fn">ver_pre</span>(parsed.<span class="c-fn">clone</span>())
+    <span class="c-kw">say</span> <span class="c-fn">ver_build</span>(parsed.<span class="c-fn">clone</span>())
     <span class="c-kw">say</span> <span class="c-fn">ver_to_string</span>(parsed)
 
     <span class="c-kw">say</span> <span class="c-fn">word_from_bool</span>(<span class="c-fn">ver_lt</span>(<span class="c-str">&quot;1.2.3&quot;</span>, <span class="c-str">&quot;1.10.0&quot;</span>))
@@ -496,8 +506,9 @@ false</code></pre>
     <span class="ex-name">examples/stdlib_crypto.fk</span>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-kw">use</span> std<span class="c-op">::</span>crypto
-<span class="c-kw">use</span> std<span class="c-op">::</span>random
+  <pre class="code"><code><span class="c-kw">use</span> std<span class="c-op">::</span>convert<span class="c-op">::</span>{bool_to_word}
+<span class="c-kw">use</span> std<span class="c-op">::</span>crypto<span class="c-op">::</span>{crypto_sha256}
+<span class="c-kw">use</span> std<span class="c-op">::</span>random<span class="c-op">::</span>{random_secure_range, random_secure_hex}
 
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
     <span class="c-kw">pilot</span> data <span class="c-op">=</span> <span class="c-type">ByteBuffer</span><span class="c-op">::</span><span class="c-fn">new</span>()
@@ -532,10 +543,10 @@ true
 <div class="tablewrap"><table><thead><tr><th>Bible module</th><th>V3 equivalent</th></tr></thead><tbody><tr><td><code>std::collections</code> <code>List&lt;T&gt;</code></td><td>Typed <code>List&lt;T&gt;</code> with indexing, <code>push</code>/<code>pop</code>, <code>contains</code>/<code>join</code> and <code>==</code>; sorting through <code>list_sort_*</code></td></tr><tr><td><code>std::bytes</code> <code>ByteBuffer</code></td><td>The builtin <code>ByteBuffer</code> type</td></tr><tr><td><code>std::word</code> <code>WordBuilder</code></td><td><code>word_builder::*</code> over an <code>int</code> handle</td></tr><tr><td><code>std::net</code></td><td><code>tcp::socket_*</code>, including listen and accept</td></tr><tr><td><code>std::test</code></td><td><code>use std::test</code> links <code>test_fail</code>, <code>test_assert</code>, <code>test_assert_int</code> and <code>test_assert_word</code>; no <code>test</code> blocks or vibes ratings</td></tr></tbody></table></div>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#how-modules-are-loaded">How modules are loaded</a></li><li><a href="#prelude-builtins">Prelude builtins</a></li><li><a href="#conversion-builtins">Conversion builtins</a></li><li><a href="#word-methods"><code>word</code> methods</a></li><li><a href="#lists-and-arrays">Lists and arrays</a></li><li><a href="#wordbuilder">WordBuilder</a></li><li><a href="#bytebuffer">ByteBuffer</a></li><li><a href="#math-builtins"><code>math::</code> builtins</a></li><li><a href="#fs-builtins"><code>fs::</code> builtins</a></li><li><a href="#process-builtins"><code>process::</code> builtins</a></li><li><a href="#time-builtins"><code>time::</code> builtins</a></li><li><a href="#tcp-builtins"><code>tcp::</code> builtins</a></li><li><a href="#ui-builtins"><code>ui::</code> builtins</a></li><li><a href="#stdmath-integer-maths"><code>std::math</code> — integer maths</a></li><li><a href="#stdstring"><code>std::string</code></a></li><li><a href="#stdconvert"><code>std::convert</code></a></li><li><a href="#stdalgorithm"><code>std::algorithm</code></a></li><li><a href="#stdjson"><code>std::json</code></a></li><li><a href="#stdversion"><code>std::version</code></a></li><li><a href="#stdhttp"><code>std::http</code></a></li><li><a href="#stdhttp-server"><code>std::http_server</code></a></li><li><a href="#stdcrypto-and-stdrandom"><code>std::crypto</code> and <code>std::random</code></a></li><li><a href="#stdtls"><code>std::tls</code></a></li><li><a href="#stdffi"><code>std::ffi</code></a></li><li><a href="#oni-green-tasks"><code>oni::</code> green tasks</a></li><li><a href="#modules-that-do-not-exist">Modules that do not exist</a></li></ul></aside>

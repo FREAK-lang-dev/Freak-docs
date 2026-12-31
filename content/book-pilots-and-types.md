@@ -237,11 +237,11 @@ side: `-7 % 2` is `-1`.
 subtraction.** Parentheses change the order.
 
 **Arithmetic that goes past the largest or smallest int stops the program.**
-The last line of the listing never runs. The program prints `FREAK: integer
-overflow in addition` to the error stream and ends with exit code 1. A number
-literal too large to fit is refused when you build.
+The last line of the listing never runs. The program prints `FREAK V4: int
+addition overflow` to the error stream and ends with exit code 101 (V3.5 words
+the message differently and uses 1). A number literal too large to fit is refused when you build.
 
-**Dividing an int by zero stops the program too**, with `FREAK: integer
+**Dividing an int by zero stops the program too**, with `FREAK V4: int
 division by zero`, and so does taking a remainder by zero. If a divisor could
 be zero, test it before you divide.
 
@@ -260,12 +260,12 @@ never `.5`.
 
 {{example:book_num}}
 
-`say` prints a num with up to ten significant digits, and leaves off a
-fractional part that is zero. So `5.0` prints as `5`, and one third prints as
-`0.3333333333`. Very large and very small values are printed in scientific
-notation: `1.23456789e+11` is 1.23456789 times ten to the eleventh.
+`say` prints a num with up to six significant digits (ten with `--v3.5`), and
+leaves off a fractional part that is zero. So `5.0` prints as `5`, and one third
+prints as `0.333333`. Very large and very small values are printed in scientific
+notation: `1.23457e+11` is 1.23457 times ten to the eleventh.
 
-Ten digits is what is *printed*. The value itself is kept more precisely than
+Six digits is what is *printed*. The value itself is kept more precisely than
 that, and this is why `0.1 + 0.2` prints as `0.3` and still is not equal to
 `0.3`. Neither 0.1 nor 0.2 can be stored exactly in binary, and their sum
 differs from the stored 0.3 somewhere past the sixteenth digit. This is true
@@ -377,8 +377,8 @@ the fraction, and mixed arithmetic produces a num.
 
 {{v4:int_and_num}}
 
-Int arithmetic wraps at the limits in V4 today. V3 stops the program instead,
-as the specification says V4 will:
+Int arithmetic that passes the limits stops the program in V4 too, with exit
+code 101 where V3.5 uses 1:
 
 {{v4:overflow_wraps}}
 
@@ -466,7 +466,7 @@ single character.
 > [!planned]
 > The specification defines `big`, a whole number of any size, which cannot
 > overflow, with literals written like `999b`. V3 does not have it, and the
-> V4 preview recognises the type and cannot build it yet.
+> V4 recognises the type and cannot build it yet.
 
 {{v4:big_type}}
 
@@ -492,7 +492,7 @@ reserved in any letter case, and single-word keywords work only in lowercase.
 
 There are four basic types. `int` is a 64-bit whole number whose division
 truncates, and whose overflow or division by zero stops the program. `num` is a 64-bit floating-point number,
-printed to ten significant digits. `bool` is true or false, combined with
+printed with up to six significant digits. `bool` is true or false, combined with
 `and`, `or` and `not`. `word` is text.
 
 Types never mix on their own, with one exception: an int becomes a num where a

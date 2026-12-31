@@ -1,5 +1,7 @@
 -- One file, one namespace: your tasks and the standard library's tasks
--- are all reachable by name, with no imports.
+-- are all called by name. The `use` line says which library tasks you want.
+use std::string::{string_pad_right, string_reverse}
+
 task roster_line(callsign: word, fuel: int) -> word {
     pilot padded = string_pad_right(callsign, 12, ".")
     give back "{padded} {fuel}"

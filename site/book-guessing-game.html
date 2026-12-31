@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A guessing game &middot; FREAK V3</title>
+<title>A guessing game &middot; FREAK docs</title>
 <meta name="description" content="Build a complete program, one small step at a time: it picks a number, you guess, it tells you higher or lower.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -77,7 +77,7 @@
 Your guess: 50
 Too high.
 Your guess: abc
-&#x27;abc&#x27; is not a whole number. Try again.
+&#x27;abc&#x27; is not a number from 1 to 100. Try again.
 Your guess: 25
 Too low.
 Your guess: 37
@@ -133,13 +133,12 @@ Your guess: You guessed: 50</code></pre>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> text <span class="c-op">=</span> <span class="c-fn">ask</span>(<span class="c-str">&quot;Your guess: &quot;</span>)
 
-    <span class="c-kw">pilot</span> guess <span class="c-op">=</span> text.<span class="c-fn">trim</span>().<span class="c-fn">parse_int</span>()
-    <span class="c-kw">if</span> <span class="c-fn">parse_status</span>() <span class="c-op">!=</span> <span class="c-num">0</span> {
-        <span class="c-fn">parse_clear_status</span>()
-        <span class="c-kw">say</span> <span class="c-str">&quot;&#x27;<span class="c-interp">{text}</span>&#x27; is not a whole number.&quot;</span>
-    } <span class="c-kw">else</span> {
-        <span class="c-kw">pilot</span> doubled <span class="c-op">=</span> guess <span class="c-op">*</span> <span class="c-num">2</span>
-        <span class="c-kw">say</span> <span class="c-str">&quot;Twice your guess is <span class="c-interp">{doubled}</span>.&quot;</span>
+    <span class="c-kw">check</span> text.<span class="c-fn">trim</span>().<span class="c-fn">to_int</span>() {
+        <span class="c-kw">got</span> guess <span class="c-op">-&gt;</span> {
+            <span class="c-kw">pilot</span> doubled <span class="c-op">=</span> guess <span class="c-op">*</span> <span class="c-num">2</span>
+            <span class="c-kw">say</span> <span class="c-str">&quot;Twice your guess is <span class="c-interp">{doubled}</span>.&quot;</span>
+        }
+        <span class="c-kw">nobody</span> <span class="c-op">-&gt;</span> <span class="c-kw">say</span> <span class="c-str">&quot;&#x27;<span class="c-interp">{text}</span>&#x27; is not a whole number.&quot;</span>
     }
 }</code></pre>
   <div class="ex-out">
@@ -153,27 +152,26 @@ Your guess: You guessed: 50</code></pre>
 </figure>
 <p>Two method calls are chained on the first new line:</p>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
-<div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code>    <span class="c-kw">pilot</span> guess <span class="c-op">=</span> text.<span class="c-fn">trim</span>().<span class="c-fn">parse_int</span>()</code></pre></div>
-<p>A dot after a value calls a <em>method</em>, an operation that belongs to that type of value. <code>text.trim()</code> gives back the word with spaces removed from both ends, in case the player typed <code> 50 </code>. Then <code>.parse_int()</code> reads that word as a whole number. FREAK&#x27;s type for whole numbers is <code>int</code>, so <code>guess</code> is now an <code>int</code>.</p>
+<div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code>    <span class="c-kw">check</span> text.<span class="c-fn">trim</span>().<span class="c-fn">to_int</span>() {</code></pre></div>
+<p>A dot after a value calls a <em>method</em>, an operation that belongs to that type of value. <code>text.trim()</code> gives back the word with spaces removed from both ends, in case the player typed <code> 50 </code>. Then <code>.to_int()</code> tries to read that word as a whole number. FREAK&#x27;s type for whole numbers is <code>int</code>.</p>
 <p>You never wrote a type. FREAK works out that <code>text</code> is a word and <code>guess</code> is an int from the values they are given. The types are still there and still checked. They are inferred.</p>
 <h3 id="when-the-player-does-not-type-a-number">When the player does not type a number<a class="anchor" href="#when-the-player-does-not-type-a-number" aria-label="Link to this section">#</a></h3>
 <p>The check ran this step with the input <code>fifty</code>, which is not a number, and the program said so. This is the part that deserves attention:</p>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
-<div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code>    <span class="c-kw">if</span> <span class="c-fn">parse_status</span>() <span class="c-op">!=</span> <span class="c-num">0</span> {
-        <span class="c-fn">parse_clear_status</span>()
-        <span class="c-kw">say</span> <span class="c-str">&quot;&#x27;<span class="c-interp">{text}</span>&#x27; is not a whole number.&quot;</span>
-    } <span class="c-kw">else</span> {</code></pre></div>
-<p><code>parse_int</code> always gives back an int. If the word is not a number, it gives back <code>0</code>, and it records that the parse failed. <code>parse_status()</code> reports that record: <code>0</code> means no parse has failed, <code>1</code> means a word was not a number, and <code>2</code> means it was a number too large to hold. <code>!=</code> means &quot;is not equal to&quot;.</p>
-<p>So the pattern is: parse, then ask at once whether it worked. The record stays set until you clear it, which is what <code>parse_clear_status()</code> is for. If you forget to clear it, the next successful parse will still look like a failure.</p>
-<div class="callout warn"><div class="callout-title">Careful</div><p>There is a shorter method, <code>to_int()</code>, which also converts a word to an int. It is lenient: it reads as many digits as it finds at the start of the word, so <code>&quot;12abc&quot;</code> becomes <code>12</code>, and it gives back <code>0</code> when there are none. It records nothing, so you cannot tell <code>&quot;0&quot;</code> from <code>&quot;zero&quot;</code>. Use <code>parse_int()</code> for anything a person typed.</p></div>
-<p><code>if</code> runs the first block when its condition is true and the <code>else</code> block otherwise. Chapter 5 covers it properly.</p>
+<div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code>        <span class="c-kw">got</span> guess <span class="c-op">-&gt;</span> {
+            <span class="c-kw">pilot</span> doubled <span class="c-op">=</span> guess <span class="c-op">*</span> <span class="c-num">2</span>
+            <span class="c-kw">say</span> <span class="c-str">&quot;Twice your guess is <span class="c-interp">{doubled}</span>.&quot;</span>
+        }
+        <span class="c-kw">nobody</span> <span class="c-op">-&gt;</span> <span class="c-kw">say</span> <span class="c-str">&quot;&#x27;<span class="c-interp">{text}</span>&#x27; is not a whole number.&quot;</span></code></pre></div>
+<p>Not every word is a number, so <code>to_int()</code> does not give back a plain int. It gives back a <code>maybe&lt;int&gt;</code>: either a number or nothing. <code>check</code> looks inside. If there is a number, the <code>got</code> arm runs and names it <code>guess</code>. If there is nothing, the <code>nobody</code> arm runs. You cannot reach the number without saying what happens when there is none.</p>
+<p>When a stand-in value will do, <code>or else</code> is shorter: <code>text.to_int() or else 0</code> is the number, or <code>0</code> when there is none.</p>
+<div class="callout note"><div class="callout-title">Note</div><p>This program and the finished game need V4, the default compiler since 0.17.0. With <code>--v3.5</code>, <code>to_int()</code> gives back a plain int and reads <code>&quot;12abc&quot;</code> as <code>12</code>; V3.5 programs use <code>parse_int()</code> and <code>parse_status()</code> instead.</p></div>
 <h3 id="interpolation-takes-expressions">Interpolation takes expressions<a class="anchor" href="#interpolation-takes-expressions" aria-label="Link to this section">#</a></h3>
-<p>In the <code>else</code> block, the program doubles the guess before printing it:</p>
+<p>In the <code>got</code> arm, the program doubles the guess before printing it:</p>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
-<div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code>        <span class="c-kw">pilot</span> doubled <span class="c-op">=</span> guess <span class="c-op">*</span> <span class="c-num">2</span>
-        <span class="c-kw">say</span> <span class="c-str">&quot;Twice your guess is <span class="c-interp">{doubled}</span>.&quot;</span></code></pre></div>
+<div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code>            <span class="c-kw">pilot</span> doubled <span class="c-op">=</span> guess <span class="c-op">*</span> <span class="c-num">2</span>
+            <span class="c-kw">say</span> <span class="c-str">&quot;Twice your guess is <span class="c-interp">{doubled}</span>.&quot;</span></code></pre></div>
 <p>You can also write <code>{guess * 2}</code> inside the word: since 0.16.1 braces take a calculation or a call as well as a name. Giving the value a name first is often easier to read, and it is what this program does.</p>
-<div class="callout planned"><div class="callout-title">Planned</div><p>The specification gives conversion a different shape. <code>&quot;42&quot;.to_int()</code> would give back a <code>maybe&lt;int&gt;</code>, a value that is either a number or nothing. You would get the number out with <code>check</code> or <code>or else</code>, both of which make you say what happens when there is none. The status record is how V3 manages without that type. Part VII describes the planned design.</p></div>
 <h2 id="step-3-a-secret-number">Step 3: a secret number<a class="anchor" href="#step-3-a-secret-number" aria-label="Link to this section">#</a></h2>
 <p>The game needs a number the player cannot predict. Since 0.16.0 V3 has a random-number library, <code>std::random</code>, but this step takes its unpredictability from the clock, which needs no library at all and shows how a namespaced builtin works.</p>
 <figure class="example">
@@ -223,7 +221,7 @@ Your guess: You guessed: 50</code></pre>
     <span class="c-kw">pilot</span> secret <span class="c-op">=</span> <span class="c-num">42</span>
 
     <span class="c-kw">pilot</span> text <span class="c-op">=</span> <span class="c-fn">ask</span>(<span class="c-str">&quot;Your guess: &quot;</span>)
-    <span class="c-kw">pilot</span> guess <span class="c-op">=</span> text.<span class="c-fn">trim</span>().<span class="c-fn">parse_int</span>()
+    <span class="c-kw">pilot</span> guess <span class="c-op">=</span> text.<span class="c-fn">trim</span>().<span class="c-fn">to_int</span>() <span class="c-kw">or else</span> <span class="c-num">0</span>
 
     <span class="c-kw">if</span> guess <span class="c-op">&lt;</span> secret {
         <span class="c-kw">say</span> <span class="c-str">&quot;Too low.&quot;</span>
@@ -242,8 +240,9 @@ Your guess: You guessed: 50</code></pre>
     <pre class="stdout"><code>Your guess: Too high.</code></pre>
   </div>
 </figure>
+<p>A word that is not a number counts as <code>0</code> for now, which is always too low. <code>if</code> runs its block when its condition is true and moves on otherwise. Chapter 5 covers it properly.</p>
 <p><code>&lt;</code> and <code>&gt;</code> compare two numbers. An <code>if</code> can be followed by any number of <code>else if</code> branches and one final <code>else</code>. The conditions are tried from the top, and the first true one wins. If the guess is neither lower nor higher than the secret, only one possibility is left, so the last branch needs no condition.</p>
-<p>Both <code>guess</code> and <code>secret</code> are ints. Had you forgotten to parse the guess and tried to compare the word <code>text</code> with <code>secret</code>, the compiler would have refused to build the program. Chapter 3 shows what it says.</p>
+<p>Both <code>guess</code> and <code>secret</code> are ints. Had you forgotten to convert the guess and tried to compare the word <code>text</code> with <code>secret</code>, the compiler would have refused to build the program. Chapter 3 shows what it says.</p>
 <h2 id="step-5-guessing-until-it-is-right">Step 5: guessing until it is right<a class="anchor" href="#step-5-guessing-until-it-is-right" aria-label="Link to this section">#</a></h2>
 <p>One guess is not much of a game. The program has to keep asking. That needs a loop, and a way to stop.</p>
 <p>Here is the complete program. Read it once, and then go through the notes below.</p>
@@ -259,13 +258,16 @@ Your guess: You guessed: 50</code></pre>
 <span class="c-com">-- program is tested.</span>
 
 <span class="c-kw">task</span> <span class="c-fn">secret_number</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
-    <span class="c-kw">if</span> process<span class="c-op">::</span><span class="c-fn">args_count</span>() <span class="c-op">&gt;</span> <span class="c-num">1</span> {
-        <span class="c-kw">pilot</span> chosen <span class="c-op">=</span> process<span class="c-op">::</span><span class="c-fn">arg</span>(<span class="c-num">1</span>).<span class="c-fn">parse_int</span>()
-        <span class="c-kw">if</span> <span class="c-fn">parse_status</span>() <span class="c-op">==</span> <span class="c-num">0</span> { <span class="c-kw">give back</span> chosen }
-        <span class="c-fn">parse_clear_status</span>()            <span class="c-com">-- not a number: fall back to the clock</span>
-    }
     <span class="c-kw">pilot</span> micros <span class="c-op">=</span> time<span class="c-op">::</span><span class="c-fn">monotonic_ns</span>() <span class="c-op">/</span> <span class="c-num">1000</span>
-    <span class="c-kw">give back</span> micros <span class="c-op">%</span> <span class="c-num">100</span> <span class="c-op">+</span> <span class="c-num">1</span>
+    <span class="c-kw">pilot</span> from_clock <span class="c-op">=</span> micros <span class="c-op">%</span> <span class="c-num">100</span> <span class="c-op">+</span> <span class="c-num">1</span>
+
+    <span class="c-com">-- No argument, or one that is no number from 1 to 100: use the clock&#x27;s.</span>
+    <span class="c-kw">pilot</span> argument <span class="c-op">=</span> process<span class="c-op">::</span><span class="c-fn">arg</span>(<span class="c-num">1</span>) <span class="c-kw">or else</span> <span class="c-str">&quot;&quot;</span>
+    <span class="c-kw">pilot</span> chosen <span class="c-op">=</span> argument.<span class="c-fn">to_int</span>() <span class="c-kw">or else</span> <span class="c-num">0</span>
+    <span class="c-kw">if</span> chosen <span class="c-op">&lt;</span> <span class="c-num">1</span> <span class="c-kw">or</span> chosen <span class="c-op">&gt;</span> <span class="c-num">100</span> {
+        <span class="c-kw">give back</span> from_clock
+    }
+    <span class="c-kw">give back</span> chosen
 }
 
 <span class="c-kw">task</span> <span class="c-fn">main</span>() {
@@ -285,10 +287,9 @@ Your guess: You guessed: 50</code></pre>
             <span class="c-kw">break</span>
         }
 
-        <span class="c-kw">pilot</span> guess <span class="c-op">=</span> text.<span class="c-fn">trim</span>().<span class="c-fn">parse_int</span>()
-        <span class="c-kw">if</span> <span class="c-fn">parse_status</span>() <span class="c-op">!=</span> <span class="c-num">0</span> {
-            <span class="c-fn">parse_clear_status</span>()
-            <span class="c-kw">say</span> <span class="c-str">&quot;&#x27;<span class="c-interp">{text}</span>&#x27; is not a whole number. Try again.&quot;</span>
+        <span class="c-kw">pilot</span> guess <span class="c-op">=</span> text.<span class="c-fn">trim</span>().<span class="c-fn">to_int</span>() <span class="c-kw">or else</span> <span class="c-num">0</span>
+        <span class="c-kw">if</span> guess <span class="c-op">&lt;</span> <span class="c-num">1</span> <span class="c-kw">or</span> guess <span class="c-op">&gt;</span> <span class="c-num">100</span> {
+            <span class="c-kw">say</span> <span class="c-str">&quot;&#x27;<span class="c-interp">{text}</span>&#x27; is not a number from 1 to 100. Try again.&quot;</span>
             <span class="c-kw">continue</span>
         }
 
@@ -327,7 +328,7 @@ abc
     <div class="ex-out-head">Program output</div>
     <pre class="stdout"><code>Guess the number! It is between 1 and 100.
 Your guess: Too high.
-Your guess: &#x27;abc&#x27; is not a whole number. Try again.
+Your guess: &#x27;abc&#x27; is not a number from 1 to 100. Try again.
 Your guess: Too low.
 Your guess: Too low.
 Your guess: You got it in 4 guesses!</code></pre>
@@ -345,24 +346,25 @@ Your guess: You got it in 4 guesses!</code></pre>
 <p><code>attempts += 1</code> is short for <code>attempts = attempts + 1</code>.</p>
 <h3 id="continue-and-break"><code>continue</code> and <code>break</code><a class="anchor" href="#continue-and-break" aria-label="Link to this section">#</a></h3>
 <p>Two statements change the course of a loop from inside.</p>
-<p><code>continue</code> abandons the rest of the current pass and goes back to the top of the loop. The program uses it after a guess that is not a number: there is nothing to compare, so it asks again. Because <code>continue</code> comes before <code>attempts += 1</code>, a mistyped guess is not counted.</p>
+<p><code>continue</code> abandons the rest of the current pass and goes back to the top of the loop. The program uses it after a guess that is not a number from 1 to 100: <code>or else 0</code> turns text that is no number into <code>0</code>, which is out of range, so it asks again. Because <code>continue</code> comes before <code>attempts += 1</code>, a mistyped guess is not counted.</p>
 <p><code>break</code> leaves the loop at once. The program uses it when the player gives no guess at all. That happens when the player presses Enter on an empty line, and also when the input ends, for instance because the program was fed from a file that ran out. Without this check, a program reading from an exhausted input would ask forever.</p>
 <p>After the loop, <code>solved</code> tells the two ways of leaving apart. It is true only if the player actually found the number.</p>
 <h3 id="a-secret-you-can-choose">A secret you can choose<a class="anchor" href="#a-secret-you-can-choose" aria-label="Link to this section">#</a></h3>
 <p>Look again at <code>secret_number</code>:</p>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
 <div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">secret_number</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
-    <span class="c-kw">if</span> process<span class="c-op">::</span><span class="c-fn">args_count</span>() <span class="c-op">&gt;</span> <span class="c-num">1</span> {
-        <span class="c-kw">pilot</span> chosen <span class="c-op">=</span> process<span class="c-op">::</span><span class="c-fn">arg</span>(<span class="c-num">1</span>).<span class="c-fn">parse_int</span>()
-        <span class="c-kw">if</span> <span class="c-fn">parse_status</span>() <span class="c-op">==</span> <span class="c-num">0</span> { <span class="c-kw">give back</span> chosen }
-        <span class="c-fn">parse_clear_status</span>()            <span class="c-com">-- not a number: fall back to the clock</span>
-    }
     <span class="c-kw">pilot</span> micros <span class="c-op">=</span> time<span class="c-op">::</span><span class="c-fn">monotonic_ns</span>() <span class="c-op">/</span> <span class="c-num">1000</span>
-    <span class="c-kw">give back</span> micros <span class="c-op">%</span> <span class="c-num">100</span> <span class="c-op">+</span> <span class="c-num">1</span>
+    <span class="c-kw">pilot</span> from_clock <span class="c-op">=</span> micros <span class="c-op">%</span> <span class="c-num">100</span> <span class="c-op">+</span> <span class="c-num">1</span>
+
+    <span class="c-com">-- No argument, or one that is no number from 1 to 100: use the clock&#x27;s.</span>
+    <span class="c-kw">pilot</span> argument <span class="c-op">=</span> process<span class="c-op">::</span><span class="c-fn">arg</span>(<span class="c-num">1</span>) <span class="c-kw">or else</span> <span class="c-str">&quot;&quot;</span>
+    <span class="c-kw">pilot</span> chosen <span class="c-op">=</span> argument.<span class="c-fn">to_int</span>() <span class="c-kw">or else</span> <span class="c-num">0</span>
+    <span class="c-kw">if</span> chosen <span class="c-op">&lt;</span> <span class="c-num">1</span> <span class="c-kw">or</span> chosen <span class="c-op">&gt;</span> <span class="c-num">100</span> {
+        <span class="c-kw">give back</span> from_clock
+    }
+    <span class="c-kw">give back</span> chosen
 }</code></pre></div>
-<p>A program can be started with arguments, extra words after its name on the command line. <code>process::args_count()</code> says how many there are, and <code>process::arg(1)</code> is the first one. Argument 0 is the program&#x27;s own name, which is why the count has to be greater than 1 for there to be a real argument.</p>
-<p>If an argument is given and it is a number, the task gives it back immediately. A <code>give back</code> ends the task on the spot, so the lines after it run only when there was no usable argument.</p>
-<p>Notice that the argument is parsed with the same care as the player&#x27;s guesses. The parse is checked at once, and a failure is cleared. Without those two lines, starting the game with an argument that is not a number would leave the failure recorded, and the player&#x27;s first perfectly good guess would be reported as not a number.</p>
+<p>A program can be started with arguments, extra words after its name on the command line. <code>process::arg(1)</code> is the first one; argument 0 is the program&#x27;s own name. There may be no first argument, so <code>or else &quot;&quot;</code> supplies an empty word. An empty word is not a number, and neither is <code>abc</code>, so in both cases the second <code>or else</code> gives <code>0</code>. That is out of range, like a chosen <code>101</code>, which no allowed guess could ever match. For all of them the task gives back the clock&#x27;s number.</p>
 <p>This is not a cheat mode for its own sake. A program whose behaviour depends on the clock cannot be tested, because you cannot say in advance what it should print. Giving the secret from outside makes the game repeatable. The listing above was checked exactly that way: started with the argument <code>42</code>, and fed five lines of input.</p>
 <h2 id="playing-it">Playing it<a class="anchor" href="#playing-it" aria-label="Link to this section">#</a></h2>
 <p>To play with a chosen secret, pass it after <code>--</code>. Everything after <code>--</code> goes to your program, not to <code>freak</code>:</p>
@@ -374,45 +376,11 @@ Your guess: You got it in 4 guesses!</code></pre>
 ./src/main 42</code></pre></div>
 <p>Try the edges. Type a word instead of a number. Type a number with spaces around it. Press Enter on an empty line. The program has an answer for each.</p>
 <h2 id="in-v4">In V4<a class="anchor" href="#in-v4" aria-label="Link to this section">#</a></h2>
-<p>V4 does not build this game as it stands, because it has no <code>parse_int</code>. It can read what you type, though. <code>to_int()</code> gives back a <code>maybe&lt;int&gt;</code> in V4, and <code>or else</code> supplies the number to use when the text was not one:</p>
-<figure class="example v4">
-  <figcaption>
-    <span class="ex-name">examples-v4/ask.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
-  </figcaption>
-  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
-    <span class="c-kw">pilot</span> text <span class="c-op">=</span> <span class="c-fn">ask</span>(<span class="c-str">&quot;Your guess: &quot;</span>)
-    <span class="c-kw">pilot</span> guess <span class="c-op">=</span> text.<span class="c-fn">to_int</span>() <span class="c-kw">or else</span> <span class="c-num">0</span>
-    <span class="c-kw">say</span> <span class="c-str">&quot;You guessed <span class="c-interp">{guess}</span>.&quot;</span>
-    <span class="c-kw">give back</span> <span class="c-num">0</span>
-}</code></pre>
-  <div class="ex-out">
-    <div class="ex-out-head">Program output</div>
-    <pre class="stdout"><code>Your guess: You guessed 0.</code></pre>
-  </div>
-</figure>
-<p>The listing was checked with nothing typed, so it falls back to 0.</p>
-<p>A pilot can hold a word, and <code>say</code> fills it in:</p>
-<figure class="example v4">
-  <figcaption>
-    <span class="ex-name">examples-v4/word_pilot.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
-  </figcaption>
-  <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
-    <span class="c-kw">pilot</span> callsign <span class="c-op">=</span> <span class="c-str">&quot;Valkyrie-1&quot;</span>
-    <span class="c-kw">say</span> <span class="c-str">&quot;<span class="c-interp">{callsign}</span>, guess a number between 1 and 100.&quot;</span>
-    <span class="c-kw">give back</span> <span class="c-num">0</span>
-}</code></pre>
-  <div class="ex-out">
-    <div class="ex-out-head">Program output</div>
-    <pre class="stdout"><code>Valkyrie-1, guess a number between 1 and 100.</code></pre>
-  </div>
-</figure>
-<p>V4 also has everything the game <em>decides</em> with: ints, comparison, tasks, and loops. So here is the game&#x27;s logic with the conversation removed. The program plays against itself. It guesses the middle of the range, uses the verdict to halve the range, and counts its guesses. It gives the count back from <code>main</code>, where it becomes the exit code.</p>
+<p>This chapter&#x27;s programs are V4 programs. The game&#x27;s logic can also be written without the conversation: the program plays against itself. It guesses the middle of the range, uses the verdict to halve the range, and counts its guesses. It gives the count back from <code>main</code>, where it becomes the exit code.</p>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/guess_logic.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- The heart of the guessing game, without the talking: find a secret by</span>
 <span class="c-com">-- halving the range, and report the number of guesses as the exit code.</span>
@@ -454,7 +422,7 @@ Your guess: You got it in 4 guesses!</code></pre>
 <figure class="example v4">
   <figcaption>
     <span class="ex-name">examples-v4/pilot_mut.fk</span>
-    <span class="ex-badges"><span class="badge v4">V4 preview v0.16.2 · 1a379cf4a0</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge v4">V4 in v0.17.0 · 04a87dccdf</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
     <span class="c-kw">pilot</span> <span class="c-kw">mut</span> fuel <span class="c-op">=</span> <span class="c-num">50</span>
@@ -465,17 +433,17 @@ Your guess: You got it in 4 guesses!</code></pre>
     <div class="ex-out-head">Exit code 75</div>
   </div>
 </figure>
-<p>V3 builds both V4 listings as they stand and gives the same exit codes. The book keeps writing <code>pilot mut</code> for every pilot that changes. Neither compiler needs it, but it tells the reader which values are going to move.</p>
+<p>The book keeps writing <code>pilot mut</code> for every pilot that changes. The compiler does not need it, but it tells the reader which values are going to move.</p>
 <h2 id="summary">Summary<a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
 <p>You built a complete interactive program. Along the way you used:</p>
-<ul><li><code>pilot</code> to name a value, and <code>pilot mut</code> to say that it will change</li><li><code>ask</code> to read a line, and <code>say</code> with <code>{name}</code> interpolation to print</li><li>methods on words: <code>trim()</code> and <code>parse_int()</code>, with <code>parse_status()</code> to learn whether the parse worked</li><li>the types <code>word</code>, <code>int</code> and <code>bool</code>, which you wrote down only once, as a task&#x27;s return type</li><li><code>if</code>, <code>else if</code> and <code>else</code> to choose</li><li><code>repeat until</code> to loop, with <code>continue</code> and <code>break</code> to steer</li><li>a task that gives back a value, built-in operations in the <code>time::</code> and <code>process::</code> namespaces, and command-line arguments to make the program testable</li></ul>
+<ul><li><code>pilot</code> to name a value, and <code>pilot mut</code> to say that it will change</li><li><code>ask</code> to read a line, and <code>say</code> with <code>{name}</code> interpolation to print</li><li>methods on words: <code>trim()</code> and <code>to_int()</code>, with <code>check</code> and <code>or else</code> for text that is not a number</li><li>the types <code>word</code>, <code>int</code> and <code>bool</code>, which you wrote down only once, as a task&#x27;s return type</li><li><code>if</code>, <code>else if</code> and <code>else</code> to choose</li><li><code>repeat until</code> to loop, with <code>continue</code> and <code>break</code> to steer</li><li>a task that gives back a value, built-in operations in the <code>time::</code> and <code>process::</code> namespaces, and command-line arguments to make the program testable</li></ul>
 <p>Each of these was introduced quickly. The next three chapters go back over them with care. <a href="book-pilots-and-types.html">Chapter 3</a> starts with pilots and the types of the values they hold.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#setting-up">Setting up</a></li><li><a href="#step-1-asking-for-a-guess">Step 1: asking for a guess</a></li><li><a href="#step-2-from-a-word-to-a-number">Step 2: from a word to a number</a></li><li><a href="#step-3-a-secret-number">Step 3: a secret number</a></li><li><a href="#step-4-comparing-the-guess">Step 4: comparing the guess</a></li><li><a href="#step-5-guessing-until-it-is-right">Step 5: guessing until it is right</a></li><li><a href="#playing-it">Playing it</a></li><li><a href="#in-v4">In V4</a></li><li><a href="#summary">Summary</a></li></ul></aside>

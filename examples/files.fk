@@ -4,7 +4,7 @@ task main() -> void {
     fs::append("sortie.log", "engage\n")
 
     if fs::exists("sortie.log") {
-        say fs::read("sortie.log").trim()
+        say (fs::read("sortie.log") or else "").trim()
     }
 
     fs::make_dir("hangar_out")

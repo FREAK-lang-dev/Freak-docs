@@ -3,7 +3,7 @@ task main() {
     pilot secret = 42
 
     pilot text = ask("Your guess: ")
-    pilot guess = text.trim().parse_int()
+    pilot guess = text.trim().to_int() or else 0
 
     if guess < secret {
         say "Too low."

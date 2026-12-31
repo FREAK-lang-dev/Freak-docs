@@ -1,6 +1,8 @@
 -- Two numeric surfaces exist side by side:
 --   `math::*` are compiler builtins over `num` (floating point).
 --   `std_*` come from std/math.fk and work on `int`.
+use std::math::{std_abs, std_max, std_min, std_clamp, std_pow, std_gcd, std_lcm, std_factorial, std_fibonacci, std_is_even, std_sign}
+
 task main() -> void {
     -- builtins, num
     say format_num(math::sqrt(144.0))

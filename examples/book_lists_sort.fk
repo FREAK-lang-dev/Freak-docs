@@ -1,7 +1,10 @@
--- list_sort_int and list_sort_word sort the list you give them.
+-- list_sort_int and list_sort_word give back a sorted list.
+-- V4 takes the list you pass; clone it to keep the original.
+use std::algorithm::{list_sort_int, list_sort_word}
+
 task main() {
     pilot ranges = [40, 12, 75, 3]
-    pilot sorted = list_sort_int(ranges)
+    pilot sorted = list_sort_int(ranges.clone())
     say sorted.join(" ")
     say ranges.join(" ")
 

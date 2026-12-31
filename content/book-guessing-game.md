@@ -17,7 +17,7 @@ Guess the number! It is between 1 and 100.
 Your guess: 50
 Too high.
 Your guess: abc
-'abc' is not a whole number. Try again.
+'abc' is not a number from 1 to 100. Try again.
 Your guess: 25
 Too low.
 Your guess: 37
@@ -86,13 +86,13 @@ convert between them unless you ask, so ask.
 Two method calls are chained on the first new line:
 
 ```fk
-    pilot guess = text.trim().parse_int()
+    check text.trim().to_int() {
 ```
 
 A dot after a value calls a *method*, an operation that belongs to that type of
 value. `text.trim()` gives back the word with spaces removed from both ends, in
-case the player typed ` 50 `. Then `.parse_int()` reads that word as a whole
-number. FREAK's type for whole numbers is `int`, so `guess` is now an `int`.
+case the player typed ` 50 `. Then `.to_int()` tries to read that word as a
+whole number. FREAK's type for whole numbers is `int`.
 
 You never wrote a type. FREAK works out that `text` is a word and `guess` is an
 int from the values they are given. The types are still there and still
@@ -104,50 +104,39 @@ The check ran this step with the input `fifty`, which is not a number, and the
 program said so. This is the part that deserves attention:
 
 ```fk
-    if parse_status() != 0 {
-        parse_clear_status()
-        say "'{text}' is not a whole number."
-    } else {
+        got guess -> {
+            pilot doubled = guess * 2
+            say "Twice your guess is {doubled}."
+        }
+        nobody -> say "'{text}' is not a whole number."
 ```
 
-`parse_int` always gives back an int. If the word is not a number, it gives
-back `0`, and it records that the parse failed. `parse_status()` reports that
-record: `0` means no parse has failed, `1` means a word was not a number, and
-`2` means it was a number too large to hold. `!=` means "is not equal to".
+Not every word is a number, so `to_int()` does not give back a plain int. It
+gives back a `maybe<int>`: either a number or nothing. `check` looks inside.
+If there is a number, the `got` arm runs and names it `guess`. If there is
+nothing, the `nobody` arm runs. You cannot reach the number without saying what
+happens when there is none.
 
-So the pattern is: parse, then ask at once whether it worked. The record stays
-set until you clear it, which is what `parse_clear_status()` is for. If you
-forget to clear it, the next successful parse will still look like a failure.
+When a stand-in value will do, `or else` is shorter:
+`text.to_int() or else 0` is the number, or `0` when there is none.
 
-> [!warn]
-> There is a shorter method, `to_int()`, which also converts a word to an int.
-> It is lenient: it reads as many digits as it finds at the start of the word,
-> so `"12abc"` becomes `12`, and it gives back `0` when there are none. It
-> records nothing, so you cannot tell `"0"` from `"zero"`. Use `parse_int()`
-> for anything a person typed.
-
-`if` runs the first block when its condition is true and the `else` block
-otherwise. Chapter 5 covers it properly.
+> [!note]
+> This program and the finished game need V4, the default compiler since 0.17.0.
+> With `--v3.5`, `to_int()` gives back a plain int and reads `"12abc"` as `12`;
+> V3.5 programs use `parse_int()` and `parse_status()` instead.
 
 ### Interpolation takes expressions
 
-In the `else` block, the program doubles the guess before printing it:
+In the `got` arm, the program doubles the guess before printing it:
 
 ```fk
-        pilot doubled = guess * 2
-        say "Twice your guess is {doubled}."
+            pilot doubled = guess * 2
+            say "Twice your guess is {doubled}."
 ```
 
 You can also write `{guess * 2}` inside the word: since 0.16.1 braces take a
 calculation or a call as well as a name. Giving the value a name first is often
 easier to read, and it is what this program does.
-
-> [!planned]
-> The specification gives conversion a different shape. `"42".to_int()` would
-> give back a `maybe<int>`, a value that is either a number or nothing. You
-> would get the number out with `check` or `or else`, both of which make you
-> say what happens when there is none. The status record is how V3 manages
-> without that type. Part VII describes the planned design.
 
 ## Step 3: a secret number
 
@@ -207,12 +196,16 @@ secret is fixed at 42 for the moment.
 
 {{example:book_guess_compare}}
 
+A word that is not a number counts as `0` for now, which is always too low.
+`if` runs its block when its condition is true and moves on otherwise. Chapter 5
+covers it properly.
+
 `<` and `>` compare two numbers. An `if` can be followed by any number of
 `else if` branches and one final `else`. The conditions are tried from the top,
 and the first true one wins. If the guess is neither lower nor higher than the
 secret, only one possibility is left, so the last branch needs no condition.
 
-Both `guess` and `secret` are ints. Had you forgotten to parse the guess and
+Both `guess` and `secret` are ints. Had you forgotten to convert the guess and
 tried to compare the word `text` with `secret`, the compiler would have refused
 to build the program. Chapter 3 shows what it says.
 
@@ -256,8 +249,9 @@ plain `pilot` can be changed too, and Chapter 3 shows the form that cannot.
 Two statements change the course of a loop from inside.
 
 `continue` abandons the rest of the current pass and goes back to the top of
-the loop. The program uses it after a guess that is not a number: there is
-nothing to compare, so it asks again. Because `continue` comes before
+the loop. The program uses it after a guess that is not a number from 1 to
+100: `or else 0` turns text that is no number into `0`, which is out of range,
+so it asks again. Because `continue` comes before
 `attempts += 1`, a mistyped guess is not counted.
 
 `break` leaves the loop at once. The program uses it when the player gives no
@@ -275,30 +269,25 @@ Look again at `secret_number`:
 
 ```fk
 task secret_number() -> int {
-    if process::args_count() > 1 {
-        pilot chosen = process::arg(1).parse_int()
-        if parse_status() == 0 { give back chosen }
-        parse_clear_status()            -- not a number: fall back to the clock
-    }
     pilot micros = time::monotonic_ns() / 1000
-    give back micros % 100 + 1
+    pilot from_clock = micros % 100 + 1
+
+    -- No argument, or one that is no number from 1 to 100: use the clock's.
+    pilot argument = process::arg(1) or else ""
+    pilot chosen = argument.to_int() or else 0
+    if chosen < 1 or chosen > 100 {
+        give back from_clock
+    }
+    give back chosen
 }
 ```
 
 A program can be started with arguments, extra words after its name on the
-command line. `process::args_count()` says how many there are, and
-`process::arg(1)` is the first one. Argument 0 is the program's own name, which
-is why the count has to be greater than 1 for there to be a real argument.
-
-If an argument is given and it is a number, the task gives it back
-immediately. A `give back` ends the task on the spot, so the lines after it
-run only when there was no usable argument.
-
-Notice that the argument is parsed with the same care as the player's guesses.
-The parse is checked at once, and a failure is cleared. Without those two
-lines, starting the game with an argument that is not a number would leave the
-failure recorded, and the player's first perfectly good guess would be reported
-as not a number.
+command line. `process::arg(1)` is the first one; argument 0 is the program's
+own name. There may be no first argument, so `or else ""` supplies an empty word.
+An empty word is not a number, and neither is `abc`, so in both cases the second
+`or else` gives `0`. That is out of range, like a chosen `101`, which no allowed
+guess could ever match. For all of them the task gives back the clock's number.
 
 This is not a cheat mode for its own sake. A program whose behaviour depends on
 the clock cannot be tested, because you cannot say in advance what it should
@@ -334,20 +323,8 @@ around it. Press Enter on an empty line. The program has an answer for each.
 
 ## In V4
 
-V4 does not build this game as it stands, because it has no `parse_int`. It can
-read what you type, though. `to_int()` gives back a `maybe<int>` in V4, and
-`or else` supplies the number to use when the text was not one:
-
-{{v4:ask}}
-
-The listing was checked with nothing typed, so it falls back to 0.
-
-A pilot can hold a word, and `say` fills it in:
-
-{{v4:word_pilot}}
-
-V4 also has everything the game *decides* with: ints, comparison, tasks, and
-loops. So here is the game's logic with the conversation removed. The program
+This chapter's programs are V4 programs. The game's logic can also be written
+without the conversation: the program
 plays against itself. It guesses the middle of the range, uses the verdict to
 halve the range, and counts its guesses. It gives the count back from `main`,
 where it becomes the exit code.
@@ -363,9 +340,8 @@ as another way of saying the same thing:
 
 {{v4:pilot_mut}}
 
-V3 builds both V4 listings as they stand and gives the same exit codes. The
-book keeps writing `pilot mut` for every pilot that changes. Neither compiler
-needs it, but it tells the reader which values are going to move.
+The book keeps writing `pilot mut` for every pilot that changes. The compiler
+does not need it, but it tells the reader which values are going to move.
 
 ## Summary
 
@@ -373,7 +349,7 @@ You built a complete interactive program. Along the way you used:
 
 - `pilot` to name a value, and `pilot mut` to say that it will change
 - `ask` to read a line, and `say` with `{name}` interpolation to print
-- methods on words: `trim()` and `parse_int()`, with `parse_status()` to learn whether the parse worked
+- methods on words: `trim()` and `to_int()`, with `check` and `or else` for text that is not a number
 - the types `word`, `int` and `bool`, which you wrote down only once, as a task's return type
 - `if`, `else if` and `else` to choose
 - `repeat until` to loop, with `continue` and `break` to steer

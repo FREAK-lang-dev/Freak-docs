@@ -283,14 +283,16 @@ class ReviewedInputTests(unittest.TestCase):
         self.assertTrue(book)
         # True: also builds under --strict-borrow. False: the text says it
         # builds in the default mode only, and the strict build must refuse it.
-        self.assertEqual([name for name, row in book.items() if not isinstance(row.get('strict_borrow'), bool)], [])
+        # A listing only V4 can build has no strict V3.5 build to claim.
+        v4_only = {'book_guess', 'book_guess_parse', 'book_guess_compare', 'book_lists_sort'}
+        self.assertEqual({name for name, row in book.items() if not isinstance(row.get('strict_borrow'), bool)}, v4_only)
         # Part I promises that every listing builds both ways.
         content = Path(__file__).resolve().parents[1] / 'content'
         part_one = set()
         for page in ['introduction', 'getting-started', 'guessing-game', 'pilots-and-types', 'tasks', 'control-flow']:
             part_one |= set(evidence.EXAMPLE_REF.findall((content / f'book-{page}.md').read_text(encoding='utf-8')))
         self.assertTrue(part_one)
-        self.assertEqual(sorted(name for name in part_one if book[name]['strict_borrow'] is not True), [])
+        self.assertEqual(sorted(name for name in part_one - v4_only if book[name]['strict_borrow'] is not True), [])
 
     def test_project_folder_is_one_program_built_from_inside(self):
         project = self.root / 'examples/wing'
@@ -398,7 +400,7 @@ class RejectedProgramTests(unittest.TestCase):
     def test_reviewed_diagnostic_passes_and_keeps_only_compiler_lines(self):
         result = self.reject()
         self.assertTrue(result['passed'])
-        self.assertEqual(self.command[1:], ['build', 'bad.fk', '--strict-borrow'])
+        self.assertEqual(self.command[1:], ['build', 'bad.fk', '--v3.5', '--strict-borrow'])
         self.assertTrue(result['message'].startswith("type error: unknown binding 'altitude'"))
         self.assertIn('2 |     say altitude', result['message'])
         for banner in ['Lexing', 'Type checking', 'BUILD FAILED', 'error(s)']:

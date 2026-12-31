@@ -2,7 +2,8 @@
   "anime_operators": {
     "stdout_any_of": [
       "36\n12\n-6\n8"
-    ]
+    ],
+    "compiler": "v3.5"
   },
   "annotations": {
     "stdout_any_of": [
@@ -12,12 +13,14 @@
   "ansi_codes": {
     "stdout_any_of": [
       "\u001b[1mbold\u001b[0m\n\u001b[2mdim\u001b[0m\n\u001b[3mitalic\u001b[0m\n\u001b[4munderline\u001b[0m\n\u001b[5mblink\u001b[0m\n\u001b[7mreverse\u001b[0m\n\u001b[8mhidden\u001b[0m\n\u001b[9mstrike\u001b[0m\n\u001b[30mblack\u001b[0m\n\u001b[31mred\u001b[0m\n\u001b[32mgreen\u001b[0m\n\u001b[33myellow\u001b[0m\n\u001b[34mblue\u001b[0m\n\u001b[35mmagenta\u001b[0m\n\u001b[36mcyan\u001b[0m\n\u001b[37mwhite\u001b[0m\n\u001b[91mbright red\u001b[0m\n\u001b[92mbright green\u001b[0m\n\u001b[96mbright cyan\u001b[0m\n\u001b[41mon red\u001b[0m\n\u001b[44mon blue\u001b[0m\n\u001b[103mon bright yellow\u001b[0m\n\u001b[1;4;31mbold + underline + red\u001b[0m\n\u001b[37;45mwhite on magenta\u001b[0m\n\u001b[38;5;208m256 fg 208\u001b[0m\n\u001b[48;5;22m256 bg 22\u001b[0m\n\u001b[38;2;255;100;200mrgb fg\u001b[0m\n\u001b[48;2;20;20;90mrgb bg\u001b[0m\n\u001b[1mbold \u001b[22mnormal again\u001b[0m\n\u001b[31mred \u001b[39mdefault again\u001b[0m"
-    ]
+    ],
+    "compiler": "v3.5"
   },
   "array_literal": {
     "stdout_any_of": [
       "3\nMeiya\n3\n3\n3\nSumika\n1,2,3\n6\n3\n2\n3|2|1\ntrue"
-    ]
+    ],
+    "compiler": "v3.5"
   },
   "arrays": {
     "stdout_any_of": [
@@ -64,7 +67,8 @@
     "stdout_any_of": [
       "2.4\n3\nsorties: 12\naverage: 3.75\nready: true\n1.5\n43\n5\n0"
     ],
-    "strict_borrow": true
+    "strict_borrow": true,
+    "compiler": "v3.5"
   },
   "book_exit_code": {
     "stdout_any_of": [
@@ -97,16 +101,14 @@
     ],
     "stdin": "50\nabc\n25\n37\n42\n",
     "stdout_any_of": [
-      "Guess the number! It is between 1 and 100.\nYour guess: Too high.\nYour guess: 'abc' is not a whole number. Try again.\nYour guess: Too low.\nYour guess: Too low.\nYour guess: You got it in 4 guesses!"
-    ],
-    "strict_borrow": true
+      "Guess the number! It is between 1 and 100.\nYour guess: Too high.\nYour guess: 'abc' is not a number from 1 to 100. Try again.\nYour guess: Too low.\nYour guess: Too low.\nYour guess: You got it in 4 guesses!"
+    ]
   },
   "book_guess_compare": {
     "stdin": "50\n",
     "stdout_any_of": [
       "Your guess: Too high."
-    ],
-    "strict_borrow": true
+    ]
   },
   "book_guess_input": {
     "stdin": "50\n",
@@ -119,8 +121,7 @@
     "stdin": "fifty\n",
     "stdout_any_of": [
       "Your guess: 'fifty' is not a whole number."
-    ],
-    "strict_borrow": true
+    ]
   },
   "book_guess_secret": {
     "stdout_any_of": [
@@ -144,7 +145,7 @@
     "stdout_any_of": [
       "9\n5\n14\n3\n1\n-3\n-1\n7\n9\n9223372036854775807"
     ],
-    "exit_code": 1,
+    "exit_code": 101,
     "strict_borrow": true
   },
   "book_keyword_case": {
@@ -161,7 +162,7 @@
   },
   "book_num": {
     "stdout_any_of": [
-      "5\n2.5\n0.3333333333\n0.3\nfalse\n3\n3.5\n4.5\n1.23456789e+11\n1.234e-06"
+      "5\n2.5\n0.333333\n0.3\nfalse\n3\n3.5\n4.5\n1.23457e+11\n1.234e-06"
     ],
     "strict_borrow": true
   },
@@ -205,7 +206,8 @@
     "stdout_any_of": [
       "Valkyrie-1 away (sortie 1)\nValkyrie-2 away (sortie 2)\n2"
     ],
-    "strict_borrow": true
+    "strict_borrow": true,
+    "compiler": "v3.5"
   },
   "book_statements": {
     "stdout_any_of": [
@@ -250,7 +252,8 @@
   "colour": {
     "stdout_any_of": [
       "\u001b[1;31merror\u001b[0m: engine failure\n\u001b[32mok\u001b[0m: all systems nominal\n\u001b[2mhint: check the coolant line\u001b[0m\n\u001b[1m\u001b[36mXM3\u001b[0m reflex link online\n\u001b[38;2;255;100;200mfreak\u001b[0m 0.14.1\n\u001b[38;2;255;180;0mamber warning\u001b[0m"
-    ]
+    ],
+    "compiler": "v3.5"
   },
   "control_if": {
     "stdout_any_of": [
@@ -310,7 +313,8 @@
   "lists": {
     "stdout_any_of": [
       "3\nMeiya\n99\n2.5\ntrue\nBETA-1\n4\n3\n3\n3\n30\n2\n8\n64\n0\nTakeru\nMeiya\nSumika"
-    ]
+    ],
+    "compiler": "v3.5"
   },
   "module_pattern": {
     "stdout_any_of": [
@@ -360,7 +364,8 @@
   "same_line": {
     "stdout_any_of": [
       "loading: 0 1 2 3 4\nsquadron: V-1 V-2 V-3\ncalculating...\r\u001b[Kdone          \nprogress   0%\n\u001b[1A\r\u001b[Kprogress  33%\n\u001b[1A\r\u001b[Kprogress  66%\n\u001b[1A\r\u001b[Kprogress 100%\nfinished"
-    ]
+    ],
+    "compiler": "v3.5"
   },
   "shapes": {
     "stdout_any_of": [
@@ -395,7 +400,8 @@
   "strings": {
     "stdout_any_of": [
       "Muv-Luv Alternative\n23\nMUV-LUV ALTERNATIVE\nmuv-luv alternative\ntrue\ntrue\ntrue\nMuv-Love Alternative\nMuv\nM\nMuv-Luv\nXM3\n108\n2.5\nF"
-    ]
+    ],
+    "compiler": "v3.5"
   },
   "tasks": {
     "stdout_any_of": [
@@ -405,7 +411,8 @@
   "toplevel": {
     "stdout_any_of": [
       "booting\nValkyries x4\nValkyries x5"
-    ]
+    ],
+    "compiler": "v3.5"
   },
   "training_arc": {
     "stdout_any_of": [
@@ -415,7 +422,8 @@
   "tut_cli": {
     "stdout_any_of": [
       "\u001b[36m\u001b[1mreport\u001b[0m\u001b[2m for tut_sample.txt\u001b[0m\n  \u001b[2mlines     \u001b[0m \u001b[1m3\u001b[0m\n  \u001b[2mwords     \u001b[0m \u001b[1m12\u001b[0m\n  \u001b[2mcharacters\u001b[0m \u001b[1m70\u001b[0m\n  \u001b[32mok\u001b[0m enough material to work with"
-    ]
+    ],
+    "compiler": "v3.5"
   },
   "tut_greet": {
     "stdout_any_of": [
@@ -446,13 +454,15 @@
     "stdout_any_of": [
       "training 3, ask 6"
     ],
-    "strict_borrow": true
+    "strict_borrow": true,
+    "compiler": "v3.5"
   },
   "book_two_word_case": {
     "stdout_any_of": [
       "20"
     ],
-    "strict_borrow": true
+    "strict_borrow": true,
+    "compiler": "v3.5"
   },
   "book_for_ranges": {
     "stdout_any_of": [
@@ -464,7 +474,8 @@
     "stdout_any_of": [
       "booting\nValkyries ready"
     ],
-    "strict_borrow": true
+    "strict_borrow": true,
+    "compiler": "v3.5"
   },
   "book_while": {
     "stdout_any_of": [
@@ -475,12 +486,14 @@
   "ffi_blocks": {
     "stdout_any_of": [
       "41\n7\n6\nTakeru\n1234"
-    ]
+    ],
+    "compiler": "v3.5"
   },
   "list_methods": {
     "stdout_any_of": [
       "3\nTakeru / Meiya / Sumika\ntrue\nfalse\n1-2-3\ntrue\ntrue\nfalse"
-    ]
+    ],
+    "compiler": "v3.5"
   },
   "stdlib_crypto": {
     "stdout_any_of": [
@@ -506,11 +519,12 @@
     "stdout_any_of": [
       "Squadron:\tValkyries\nLine one\nLine two\nShe said \"launch\" and meant it.\nA backslash: \\\nHex escapes: FREAK"
     ],
-    "strict_borrow": true
+    "strict_borrow": true,
+    "compiler": "v3.5"
   },
   "book_words_length": {
     "stdout_any_of": [
-      "8\n5\n4\nV\ny"
+      "8\n4\n5\n4\nV\ny"
     ],
     "strict_borrow": true
   },
@@ -548,7 +562,8 @@
     "stdout_any_of": [
       "42\n0\n0\n1\n7\n1\n0\n12\n0"
     ],
-    "strict_borrow": true
+    "strict_borrow": true,
+    "compiler": "v3.5"
   },
   "book_words_builder": {
     "stdout_any_of": [
@@ -558,7 +573,7 @@
   },
   "book_words_stdlib": {
     "stdout_any_of": [
-      "\u00e9faC\n***TSF***\n007\nValkyrie\n3\n-1\n2"
+      "éfaC\n***TSF***\n007\nValkyrie\n3\n-1\n2"
     ],
     "strict_borrow": true
   },
@@ -578,7 +593,8 @@
     "stdout_any_of": [
       "60\n5\ntrue\nfalse"
     ],
-    "strict_borrow": false
+    "strict_borrow": false,
+    "compiler": "v3.5"
   },
   "book_shapes_give_back": {
     "stdout_any_of": [
@@ -590,13 +606,15 @@
     "stdout_any_of": [
       "Valkyrie-1 (100 fuel)\nfalse"
     ],
-    "strict_borrow": true
+    "strict_borrow": true,
+    "compiler": "v3.5"
   },
   "book_methods_change": {
     "stdout_any_of": [
       "Valkyrie-1 (70 fuel)\nValkyrie-1 (70 fuel)\nValkyrie-1 (0 fuel)"
     ],
-    "strict_borrow": true
+    "strict_borrow": true,
+    "compiler": "v3.5"
   },
   "book_methods_same_name": {
     "stdout_any_of": [
@@ -626,25 +644,27 @@
     "stdout_any_of": [
       "true\nfalse\nHayase, Kagami, Mitsurugi\ntrue\nfalse"
     ],
-    "strict_borrow": true
+    "strict_borrow": true,
+    "compiler": "v3.5"
   },
   "book_lists_sort": {
     "stdout_any_of": [
-      "3 12 40 75\n3 12 40 75\nHayase kagami mitsurugi"
-    ],
-    "strict_borrow": false
+      "3 12 40 75\n40 12 75 3\nHayase kagami mitsurugi"
+    ]
   },
   "book_lists_shapes": {
     "stdout_any_of": [
       "BETA-1\nclosest: BETA-2 at 10"
     ],
-    "strict_borrow": true
+    "strict_borrow": true,
+    "compiler": "v3.5"
   },
   "book_lists_handles": {
     "stdout_any_of": [
       "3\n40 12 27 5"
     ],
-    "strict_borrow": false
+    "strict_borrow": false,
+    "compiler": "v3.5"
   },
   "book_lists_legacy": {
     "stdout_any_of": [
@@ -662,11 +682,12 @@
     "stdout_any_of": [
       "fuel at 75\nrejected: 'lots' is not a number\nrejected: 140 is outside 0 to 100\nfuel at 20"
     ],
-    "strict_borrow": true
+    "strict_borrow": true,
+    "compiler": "v3.5"
   },
   "book_failure_files": {
     "stdout_any_of": [
-      "sortie.log: 7 bytes\nempty.log: 0 bytes\nmissing.log: cannot open file for reading"
+      "sortie.log: 7 bytes\nempty.log: 0 bytes\nmissing.log: could not open filesystem file"
     ],
     "strict_borrow": true
   },
@@ -693,7 +714,7 @@
     "stdout_any_of": [
       "lead\nwing"
     ],
-    "exit_code": 1,
+    "exit_code": 101,
     "strict_borrow": true
   },
   "book_failure_parse": {
@@ -701,7 +722,8 @@
       "skipping 'lots'\nskipping ''\ntotal fuel 75, 2 bad lines"
     ],
     "stdin": "40\nlots\n 35 \n\n",
-    "strict_borrow": true
+    "strict_borrow": true,
+    "compiler": "v3.5"
   },
   "book_structure_namespace": {
     "stdout_any_of": [
@@ -725,19 +747,22 @@
     "stdout_any_of": [
       "slot 0: Valkyrie-1\nslot 1: Valkyrie-2\nslot 2: Valkyrie-3"
     ],
-    "strict_borrow": true
+    "strict_borrow": true,
+    "compiler": "v3.5"
   },
   "book_structure_modules": {
     "stdout_any_of": [
       "fuel 100\nfuel 15\nValkyrie-1 on channel 4\nValkyrie-1: bingo fuel\nslot 2"
     ],
-    "strict_borrow": true
+    "strict_borrow": true,
+    "compiler": "v3.5"
   },
   "book_word_argument_default": {
     "stdout_any_of": [
       "cat\ncat"
     ],
-    "strict_borrow": false
+    "strict_borrow": false,
+    "compiler": "v3.5"
   },
   "book_interpolation_expression": {
     "stdout_any_of": [

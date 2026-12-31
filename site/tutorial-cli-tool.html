@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tutorial 2: A command-line tool &middot; FREAK V3</title>
+<title>Tutorial 2: A command-line tool &middot; FREAK docs</title>
 <meta name="description" content="Read arguments, read a file, count what is in it, and print a coloured report that respects NO_COLOR. About 25 minutes.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -71,6 +71,7 @@
     <article class="prose">
 <h1 id="tutorial-2-a-command-line-tool">Tutorial 2: A command-line tool<a class="anchor" href="#tutorial-2-a-command-line-tool" aria-label="Link to this section">#</a></h1>
 <p class="lede">Read arguments, read a file, count what is in it, and print a coloured report that respects <code>NO_COLOR</code>. About 25 minutes.</p>
+<div class="callout note"><div class="callout-title">Note</div><p>The listings here are V3.5 programs: build them with <code>--v3.5</code>. V4, the default compiler, has no <code>\x</code> escapes yet and keeps only <code>fixed pilot</code> constants outside tasks. There, make the escape character with <code>char_to_word(27)</code>: <code>char_to_word(27) + &quot;[1m&quot;</code>.</p></div>
 <p>By the end you will have a small <code>wc</code>-style tool. Along the way: the argument API, file I/O without <code>result&lt;T,E&gt;</code>, hand-rolled text scanning, ANSI colour, and exit codes.</p>
 <p>Start from <a href="tutorial-first-program.html">Tutorial 1</a> if you have not written any FREAK yet.</p>
 <h2 id="step-1-arguments">Step 1 — Arguments<a class="anchor" href="#step-1-arguments" aria-label="Link to this section">#</a></h2>
@@ -183,7 +184,7 @@
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/tut_cli.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Tutorial 2, finished program.</span>
 <span class="c-com">--</span>
@@ -294,18 +295,18 @@
   </div>
 </figure>
 <p>Run it against your own file:</p>
-<div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>freak run wordcount.fk -- README.md
-NO_COLOR=1 freak run wordcount.fk -- README.md</code></pre></div>
+<div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>freak run wordcount.fk --v3.5 -- README.md
+NO_COLOR=1 freak run wordcount.fk --v3.5 -- README.md</code></pre></div>
 <h2 id="what-you-would-reach-for-next-and-cannot">What you would reach for next, and cannot<a class="anchor" href="#what-you-would-reach-for-next-and-cannot" aria-label="Link to this section">#</a></h2>
 <p>Worth knowing before you plan a bigger tool:</p>
 <div class="tablewrap"><table><thead><tr><th>You might want</th><th>V3 reality</th></tr></thead><tbody><tr><td><code>result&lt;T, E&gt;</code> and <code>?</code></td><td>None. Sentinels and <code>process::exit</code></td></tr><tr><td><code>.split(&quot;,&quot;)</code> into a list</td><td>Works since 0.16.0 and gives a <code>List&lt;word&gt;</code>. <code>string_split</code> from <code>std/string.fk</code> still returns an encoded word</td></tr><tr><td>A map for counting words</td><td>No <code>Map&lt;K,V&gt;</code>. Two parallel collections and <code>array_find</code></td></tr><tr><td><code>for each line in lines</code></td><td><code>for each</code> walks a <code>List&lt;T&gt;</code> or an int range, not a word. Here, a counted loop plus an index</td></tr><tr><td>Writing to stderr</td><td><code>say_err(text)</code> since 0.16.1, or <code>io::write_err(text)</code> for no newline</td></tr><tr><td>A <code>-o</code> output flag</td><td><code>freak build -o NAME</code> or <code>--output=NAME</code>. Default: the source basename</td></tr></tbody></table></div>
 <p>See <a href="not-in-v3.html">Not in V3</a> for substitutes.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#step-1-arguments">Step 1 — Arguments</a></li><li><a href="#step-2-reading-a-file">Step 2 — Reading a file</a></li><li><a href="#step-3-making-the-tool-self-contained">Step 3 — Making the tool self-contained</a></li><li><a href="#step-4-counting">Step 4 — Counting</a></li><li><a href="#step-5-colour">Step 5 — Colour</a></li><li><a href="#step-6-respecting-no-color">Step 6 — Respecting NO_COLOR</a></li><li><a href="#the-finished-tool">The finished tool</a></li><li><a href="#what-you-would-reach-for-next-and-cannot">What you would reach for next, and cannot</a></li></ul></aside>

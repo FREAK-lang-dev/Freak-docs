@@ -46,26 +46,25 @@ be cut short. The compiler refuses the escape instead:
 A word that needs to carry arbitrary bytes, a zero included, is a
 `ByteBuffer`. Chapter 10 covers it.
 
-## Length counts bytes
+## Characters and bytes
 
-`length()` gives the size of a word in *bytes*, the units in which the text is
-stored. FREAK stores text as UTF-8, where each ASCII character, the unaccented
+`length()` gives the number of characters in a word. That is not always its size
+in *bytes*, the units in which the text is stored. FREAK stores text as UTF-8, where each ASCII character, the unaccented
 Latin letters, digits and common punctuation, takes one byte, and every other
 character takes two, three or four.
 
 {{example:book_words_length}}
 
-`Valkyrie` is eight ASCII letters and eight bytes. `Café` is four characters,
-but `é` takes two bytes, so its length is 5. When you need the number of
-characters, `string_char_count` from the standard library counts them.
+`length()` counts characters, so `Café` is 4 long. V3.5 counts bytes there and
+says 5, because `é` takes two. `byte_length()` counts bytes, and
+`string_char_count` counts characters on both compilers.
 
-Indexing works in bytes too. `plain[0]` and `plain.char_at(4)` each give back
-a word holding the byte at that position, counting from 0. On ASCII text a
-byte is a character, so these do what you expect. On other text they can cut a
-character in half.
+`char_at(4)` gives back a word holding the character at that position, counting
+from 0. With `--v3.5` it gives back a byte, which can cut a character in half,
+and `plain[0]` means the same thing; V4 has no `[ ]` on words.
 
 > [!warn]
-> Index into a word only when you know its text is ASCII: a callsign, a code,
+> With `--v3.5`, index into a word only when you know its text is ASCII: a callsign, a code,
 > a number. `"Café".char_at(3)` gives back half of the `é`, which prints as a
 > replacement character or as nothing at all, depending on your terminal.
 
@@ -247,7 +246,7 @@ signature.
 
 ## In V4
 
-V4's words are its own design, and the preview already has the core of them.
+V4's words are its own design, and it already has the core of them.
 One difference shows up at once: `length()` counts characters, not bytes.
 
 {{v4:words}}
@@ -273,8 +272,9 @@ int. Chapter 33 explains that.
 
 ## Summary
 
-A word is UTF-8 text. `length()` and indexing count bytes, which equal
-characters only for ASCII, and `string_char_count` counts characters. Methods
+A word is UTF-8 text. `length()` and `char_at` count characters and
+`byte_length()` counts bytes; the two agree only for ASCII. With `--v3.5`,
+`length()` and indexing count bytes. Methods
 never change a word; they give back new values. `substring` takes a start and
 a length. `split` and `join` convert between a word and a list. `==` compares
 contents and `<` orders byte by byte, with uppercase before lowercase.

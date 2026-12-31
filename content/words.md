@@ -219,7 +219,8 @@ namespaced calls over a handle rather than methods on an object.
 ## Standard-library word tasks
 
 `std/string.fk` is ordinary FREAK source linked in by `freak build` and
-`freak run`. Its tasks are global and take the word as a normal argument.
+`freak run`. Name the tasks you want in a `use std::string::{...}` line (V3.5
+does not need it). They take the word as a normal argument.
 
 {{example:stdlib_string}}
 

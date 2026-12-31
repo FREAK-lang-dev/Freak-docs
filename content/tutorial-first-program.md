@@ -138,15 +138,16 @@ impl Aviator {
     }
 
     -- With self: an instance method, called value.rank()
-    task rank(self) -> word {
+    task rank(lend self) -> word {
         if self.sorties >= 50 { give back "veteran" }
         give back "rookie"
     }
 }
 ```
 
-Write `self` bare, never `self: Aviator` — the compiler fills in the owning
-shape.
+Write `self` without a type, never `self: Aviator`: the compiler fills in the
+owning shape. `lend` borrows the value for the call. Without it the method takes
+the value over, and you could not use `takeru` again afterwards.
 
 ## Step 7 — Loops
 

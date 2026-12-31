@@ -7,7 +7,7 @@ task main() -> void {
 
     pilot mut i: int = 0
     repeat argc times {
-        say "arg {i}: " + process::arg(i)
+        say "arg {i}: " + (process::arg(i) or else "")
         i += 1
     }
 

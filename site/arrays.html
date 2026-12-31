@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lists &amp; arrays &middot; FREAK V3</title>
+<title>Lists &amp; arrays &middot; FREAK docs</title>
 <meta name="description" content="V3 has two collection surfaces: a typed List&lt;T&gt;, and an older untyped handle. Know which one you are holding.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -78,7 +78,7 @@
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/lists.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- `List&lt;T&gt;` is V3&#x27;s typed sequence. The element type must be a scalar</span>
 <span class="c-com">-- (`int`, `num`, `word`, `bool`) or the name of a shape. Nesting is not</span>
@@ -191,7 +191,7 @@ xs.<span class="c-fn">push</span>(<span class="c-num">20</span>)
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/list_methods.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
     <span class="c-kw">pilot</span> squad <span class="c-op">=</span> <span class="c-str">&quot;Takeru,Meiya,Sumika&quot;</span>.<span class="c-fn">split</span>(<span class="c-str">&quot;,&quot;</span>)
@@ -271,7 +271,7 @@ charlie</code></pre>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/array_literal.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- An array literal infers `List&lt;T&gt;` from its elements. Numbers stay</span>
 <span class="c-com">-- numbers -- there is no need to convert them to `word` any more.</span>
@@ -354,7 +354,7 @@ true</code></pre>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- Transform, filter and reduce a List&lt;int&gt; with `for each` and `push`.</span>
-<span class="c-com">-- V3 has no closures, so each step is a small task.</span>
+<span class="c-com">-- Each step is a small task.</span>
 <span class="c-kw">task</span> <span class="c-fn">doubled</span>(xs<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span>) <span class="c-op">-&gt;</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> {
     <span class="c-kw">pilot</span> <span class="c-kw">mut</span> out<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> <span class="c-op">=</span> []
     <span class="c-kw">for each</span> x <span class="c-kw">in</span> xs {
@@ -384,8 +384,8 @@ true</code></pre>
 <span class="c-kw">task</span> <span class="c-fn">main</span>() {
     <span class="c-kw">pilot</span> kills<span class="c-op">:</span> <span class="c-type">List</span><span class="c-op">&lt;</span><span class="c-type">int</span><span class="c-op">&gt;</span> <span class="c-op">=</span> [<span class="c-num">3</span>, <span class="c-num">4</span>, <span class="c-num">5</span>, <span class="c-num">8</span>]
     <span class="c-kw">pilot</span> twice <span class="c-op">=</span> <span class="c-fn">doubled</span>(kills)
-    <span class="c-kw">pilot</span> big <span class="c-op">=</span> <span class="c-fn">over</span>(twice, <span class="c-num">8</span>)
-    <span class="c-kw">pilot</span> sum <span class="c-op">=</span> <span class="c-fn">total</span>(big)
+    <span class="c-kw">pilot</span> big <span class="c-op">=</span> <span class="c-fn">over</span>(twice.<span class="c-fn">clone</span>(), <span class="c-num">8</span>)
+    <span class="c-kw">pilot</span> sum <span class="c-op">=</span> <span class="c-fn">total</span>(big.<span class="c-fn">clone</span>())
     <span class="c-kw">say</span> twice.<span class="c-fn">length</span>()
     <span class="c-kw">say</span> big.<span class="c-fn">length</span>()
     <span class="c-kw">say</span> sum
@@ -399,7 +399,7 @@ true</code></pre>
     <span class="ex-name">examples/algorithm_sorting.fk</span>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-kw">use</span> std<span class="c-op">::</span>algorithm
+  <pre class="code"><code><span class="c-kw">use</span> std<span class="c-op">::</span>algorithm<span class="c-op">::</span>{array_sort_word, array_join, list_sort_word, list_sort_int}
 
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
     <span class="c-kw">pilot</span> h <span class="c-op">=</span> <span class="c-fn">array_new</span>()
@@ -407,7 +407,7 @@ true</code></pre>
     <span class="c-fn">array_push</span>(h, <span class="c-str">&quot;Meiya&quot;</span>)
     <span class="c-fn">array_push</span>(h, <span class="c-str">&quot;Chizuru&quot;</span>)
     <span class="c-fn">array_sort_word</span>(h)
-    <span class="c-kw">say</span> <span class="c-fn">word_join</span>(h)
+    <span class="c-kw">say</span> <span class="c-fn">array_join</span>(h, <span class="c-str">&quot;&quot;</span>)
     <span class="c-kw">pilot</span> sorted <span class="c-op">=</span> <span class="c-fn">list_sort_word</span>([<span class="c-str">&quot;Yuuko&quot;</span>, <span class="c-str">&quot;Kasumi&quot;</span>, <span class="c-str">&quot;Marimo&quot;</span>])
     <span class="c-kw">say</span> sorted.<span class="c-fn">join</span>(<span class="c-str">&quot;, &quot;</span>)
     <span class="c-kw">say</span> <span class="c-fn">list_sort_int</span>([<span class="c-num">3</span>, <span class="c-num">1</span>, <span class="c-num">2</span>]).<span class="c-fn">join</span>(<span class="c-str">&quot; &quot;</span>)
@@ -427,6 +427,8 @@ Kasumi, Marimo, Yuuko
   </figcaption>
   <pre class="code"><code><span class="c-com">-- array_unique works on a sorted array. It moves one of each value to the</span>
 <span class="c-com">-- front and gives back how many there are. The array keeps its length.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>algorithm<span class="c-op">::</span>{array_sort_word, array_unique}
+
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
     <span class="c-kw">pilot</span> names <span class="c-op">=</span> <span class="c-fn">array_new</span>()
     <span class="c-kw">for each</span> name <span class="c-kw">in</span> [<span class="c-str">&quot;Meiya&quot;</span>, <span class="c-str">&quot;Sumika&quot;</span>, <span class="c-str">&quot;Meiya&quot;</span>, <span class="c-str">&quot;Chizuru&quot;</span>] {
@@ -470,10 +472,10 @@ Sumika
 <p>Still none. <code>Map&lt;K,V&gt;</code>, <code>Set&lt;T&gt;</code> and <code>Lineup&lt;T&gt;</code> do not exist, and the <code>{ &quot;k&quot;: v }</code> map literal does not parse. For small lookups, use two parallel collections and <code>array_find</code>.</p>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#the-list-type">The List type</a></li><li><a href="#the-legacy-handle">The legacy handle</a></li><li><a href="#mixing-the-two">Mixing the two</a></li><li><a href="#iterating">Iterating</a></li><li><a href="#stdalgorithmfk-helpers">std/algorithm.fk helpers</a></li><li><a href="#memory">Memory</a></li><li><a href="#passing-collections-to-tasks">Passing collections to tasks</a></li><li><a href="#maps-and-sets">Maps and sets</a></li></ul></aside>

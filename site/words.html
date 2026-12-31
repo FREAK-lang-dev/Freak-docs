@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Words &amp; interpolation &middot; FREAK V3</title>
+<title>Words &amp; interpolation &middot; FREAK docs</title>
 <meta name="description" content="word is the string type. Its methods are compiler builtins, and {...} interpolation has precise rules.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,12 +12,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
-  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">V3 docs</span></a>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
   <div class="searchbox">
     <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
     <div id="results" class="results" hidden></div>
   </div>
-  <span class="compiler-tag">freak 0.16.2 (Afterburner)</span>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
 </header>
 <div class="layout">
   <aside class="sidebar"><nav class="sidebar-nav">
@@ -82,7 +82,7 @@
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/strings.fk</span>
-    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span><span class="badge flag">--v3.5</span></span>
   </figcaption>
   <pre class="code"><code><span class="c-com">-- `word` is FREAK&#x27;s string type. These methods are compiler builtins,</span>
 <span class="c-com">-- available with no import.</span>
@@ -280,14 +280,16 @@ reused</code></pre>
 <div class="callout note"><div class="callout-title">Note</div><p><code>finish</code> consumes the builder — do not reuse the handle afterwards. Use <code>clear</code> to keep building with the same allocation, and <code>discard</code> when you are abandoning it without producing a word.</p></div>
 <p>This is V3&#x27;s answer to the bible&#x27;s <code>WordBuilder</code> from §7.2. The API is namespaced calls over a handle rather than methods on an object.</p>
 <h2 id="standard-library-word-tasks">Standard-library word tasks<a class="anchor" href="#standard-library-word-tasks" aria-label="Link to this section">#</a></h2>
-<p><code>std/string.fk</code> is ordinary FREAK source linked in by <code>freak build</code> and <code>freak run</code>. Its tasks are global and take the word as a normal argument.</p>
+<p><code>std/string.fk</code> is ordinary FREAK source linked in by <code>freak build</code> and <code>freak run</code>. Name the tasks you want in a <code>use std::string::{...}</code> line (V3.5 does not need it). They take the word as a normal argument.</p>
 <figure class="example">
   <figcaption>
     <span class="ex-name">examples/stdlib_string.fk</span>
     <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
   </figcaption>
-  <pre class="code"><code><span class="c-com">-- std/string.fk ships as plain FREAK source and is always linked in by</span>
-<span class="c-com">-- `freak build` / `freak run`. Its tasks are global; there is no import.</span>
+  <pre class="code"><code><span class="c-com">-- std/string.fk ships with the compiler as plain FREAK source.</span>
+<span class="c-com">-- The `use` line names the tasks this file calls.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>string<span class="c-op">::</span>{string_repeat, string_reverse, string_count, string_pad_left, string_pad_right, string_index_of, is_digit, is_alpha, is_whitespace}
+
 <span class="c-kw">task</span> <span class="c-fn">main</span>() <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
     <span class="c-kw">say</span> <span class="c-fn">string_repeat</span>(<span class="c-str">&quot;ha&quot;</span>, <span class="c-num">3</span>)
     <span class="c-kw">say</span> <span class="c-fn">string_reverse</span>(<span class="c-str">&quot;FREAK&quot;</span>)
@@ -330,7 +332,7 @@ true</code></pre>
 }
 
 <span class="c-kw">impl</span> <span class="c-type">Report</span> {
-    <span class="c-kw">task</span> <span class="c-fn">show</span>(<span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">task</span> <span class="c-fn">show</span>(<span class="c-kw">lend</span> <span class="c-type">self</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
         <span class="c-kw">give back</span> <span class="c-str">&quot;total=<span class="c-interp">{self.total}</span> longest=<span class="c-interp">{self.longest}</span>&quot;</span>
     }
 }
@@ -367,12 +369,12 @@ true</code></pre>
     <span class="c-kw">repeat</span> <span class="c-fn">array_len</span>(words) <span class="c-kw">times</span> {
         <span class="c-kw">pilot</span> w<span class="c-op">:</span> <span class="c-type">word</span> <span class="c-op">=</span> <span class="c-fn">array_get</span>(words, i)
         <span class="c-kw">if</span> w.<span class="c-fn">length</span>() <span class="c-op">&gt;</span> longest.<span class="c-fn">length</span>() {
-            longest <span class="c-op">=</span> w
+            longest <span class="c-op">=</span> w.<span class="c-fn">clone</span>()
         }
         i <span class="c-op">+=</span> <span class="c-num">1</span>
     }
 
-    <span class="c-com">-- `result` is a reserved word in V3, so the binding is `summary`.</span>
+    <span class="c-com">-- `result` is a reserved word, so the binding is `summary`.</span>
     <span class="c-kw">pilot</span> summary<span class="c-op">:</span> <span class="c-type">Report</span> <span class="c-op">=</span> <span class="c-type">Report</span> { total<span class="c-op">:</span> <span class="c-fn">array_len</span>(words), longest<span class="c-op">:</span> longest }
     <span class="c-fn">array_release</span>(words)
     <span class="c-kw">give back</span> summary
@@ -393,10 +395,10 @@ NEGOTIATE</code></pre>
 </figure>
     </article>
     <footer class="pagefoot">
-      <p>Badged executable examples were compiled and run with the released <strong>freak 0.16.2 (Afterburner)</strong>.
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
       132/132 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
-      <p>V4 boxes were checked against the V4 preview in v0.16.2, built from <strong>1a379cf4a0</strong> (2026-12-24); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
   <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#literals-and-escapes">Literals and escapes</a></li><li><a href="#methods">Methods</a></li><li><a href="#checked-parsing">Checked parsing</a></li><li><a href="#concatenation-and-conversion">Concatenation and conversion</a></li><li><a href="#indexing">Indexing</a></li><li><a href="#interpolation">Interpolation</a></li><li><a href="#printing-without-a-newline">Printing without a newline</a></li><li><a href="#building-words-incrementally">Building words incrementally</a></li><li><a href="#standard-library-word-tasks">Standard-library word tasks</a></li><li><a href="#splitting-into-an-array">Splitting into an array</a></li></ul></aside>
