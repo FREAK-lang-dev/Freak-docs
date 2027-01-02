@@ -65,6 +65,7 @@ command and flag.
 | `--waifu` | Captain Tomoshi reacts to your builds. Off by default |
 | `--strict-borrow` | Enable the opt-in Phase-1 ownership checker |
 | `-o NAME`, `--output=NAME` | Name of the output binary. Default: the source basename |
+| `--shared` | Build a `.dll` (Windows) or `.so` (Linux) for C#, Unity or C instead of a program. See [Shared libraries](shared-libraries.html) |
 | `--lib-dir=DIR`, `--link=NAME` | Extra library folders and libraries for [native C libraries](ffi.html). Both repeat |
 | `--timings`, `--timings=json` | Print a per-phase millisecond table after the build (also on `test`, `hangar` and `bootstrap-v4`). `FREAK_TIMINGS=1` or `json` does the same |
 

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared libraries: FREAK in C# &middot; FREAK docs</title>
+<meta name="description" content="freak build --shared turns a FREAK file into a .dll or .so that C#, Unity or C can load. This page is a complete C# program that calls FREAK.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
+  <a class="brand" href="index.html"><span class="brand-mark">FREAK</span><span class="brand-sub">docs</span></a>
+  <div class="searchbox">
+    <input type="search" id="q" placeholder="Search the docs&hellip;  (press /)" autocomplete="off" spellcheck="false" aria-label="Search documentation">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <span class="compiler-tag">freak 0.17.0 (Takemikazuchi)</span>
+</header>
+<div class="layout">
+  <aside class="sidebar"><nav class="sidebar-nav">
+<div class="nav-group"><div class="nav-group-title">The Freak Book</div><ul>
+<li><a href="book.html">Contents</a></li>
+<li><a href="book-introduction.html">Introduction</a></li>
+<li><a href="book-getting-started.html">1 · Getting started</a></li>
+<li><a href="book-guessing-game.html">2 · A guessing game</a></li>
+<li><a href="book-pilots-and-types.html">3 · Pilots, values and types</a></li>
+<li><a href="book-tasks.html">4 · Tasks</a></li>
+<li><a href="book-control-flow.html">5 · Control flow</a></li>
+<li><a href="book-words.html">6 · Words</a></li>
+<li><a href="book-shapes.html">7 · Shapes</a></li>
+<li><a href="book-methods.html">8 · Methods and impl</a></li>
+<li><a href="book-lists.html">9 · Lists</a></li>
+<li><a href="book-handling-failure.html">14 · Handling failure</a></li>
+<li><a href="book-program-structure.html">15 · Program structure</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Start here</div><ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="getting-started.html">Build from source</a></li>
+<li><a href="cli.html">Compiler CLI</a></li>
+<li><a href="hangar.html">Hangar & packages</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Tutorials</div><ul>
+<li><a href="tutorial-first-program.html">1 · Your first program</a></li>
+<li><a href="tutorial-cli-tool.html">2 · A command-line tool</a></li>
+<li><a href="tutorial-data.html">3 · Modelling data</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Language</div><ul>
+<li><a href="language-basics.html">Bindings & types</a></li>
+<li><a href="tasks.html">Tasks</a></li>
+<li><a href="control-flow.html">Control flow</a></li>
+<li><a href="operators.html">Operators</a></li>
+<li><a href="words.html">Words & interpolation</a></li>
+<li><a href="shapes.html">Shapes & impl</a></li>
+<li><a href="arrays.html">Lists & arrays</a></li>
+<li><a href="console.html">Coloured output</a></li>
+<li><a href="anime-layer.html">Anime layer</a></li>
+<li><a href="ffi.html">extern & FFI</a></li>
+<li><a href="shared-libraries.html" class="active">Shared libraries & C#</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">Reference</div><ul>
+<li><a href="stdlib.html">Standard library</a></li>
+<li><a href="grammar.html">Grammar</a></li>
+<li><a href="conformance.html">Bible vs V3</a></li>
+<li><a href="not-in-v3.html">Not in V3</a></li>
+<li><a href="examples.html">Verified examples</a></li>
+</ul></div>
+</nav></aside>
+  <main id="main">
+    <article class="prose">
+<h1 id="shared-libraries-freak-in-c">Shared libraries: FREAK in C#<a class="anchor" href="#shared-libraries-freak-in-c" aria-label="Link to this section">#</a></h1>
+<p class="lede"><code>freak build --shared</code> turns a FREAK file into a <code>.dll</code> or <code>.so</code> that C#, Unity or C can load. This page is a complete C# program that calls FREAK.</p>
+<p>It needs FREAK 0.17.0 or newer, on Windows or Linux, x64. macOS <code>.dylib</code> files can&#x27;t be built yet.</p>
+<h2 id="a-complete-example">A complete example<a class="anchor" href="#a-complete-example" aria-label="Link to this section">#</a></h2>
+<p>Put these three files in one folder. The library doesn&#x27;t have to be called <code>plugin</code>: <a href="#the-name-of-the-library">pick your own name</a>.</p>
+<h3 id="pluginfk"><code>plugin.fk</code><a class="anchor" href="#pluginfk" aria-label="Link to this section">#</a></h3>
+<figure class="example">
+  <figcaption>
+    <span class="ex-name">examples/shared_plugin.fk</span>
+    <span class="ex-badges"><span class="badge ok">compiles</span><span class="badge ok">runs</span></span>
+  </figcaption>
+  <pre class="code"><code><span class="c-com">-- plugin.fk: a library that C# calls.</span>
+<span class="c-com">-- freak build plugin.fk --shared makes plugin.dll or libplugin.so.</span>
+<span class="c-kw">use</span> std<span class="c-op">::</span>ffi<span class="c-op">::</span>{c_int, c_float, c_bool}
+
+<span class="c-attr">@extern_callback</span>(<span class="c-str">&quot;C&quot;</span>)
+<span class="c-kw">launch</span> <span class="c-kw">task</span> <span class="c-fn">add</span>(a<span class="c-op">:</span> c_int, b<span class="c-op">:</span> c_int) <span class="c-op">-&gt;</span> c_int {
+    <span class="c-kw">give back</span> a <span class="c-op">+</span> b
+}
+
+<span class="c-attr">@extern_callback</span>(<span class="c-str">&quot;C&quot;</span>)
+<span class="c-kw">launch</span> <span class="c-kw">task</span> <span class="c-fn">is_even</span>(value<span class="c-op">:</span> c_int) <span class="c-op">-&gt;</span> c_bool {
+    <span class="c-kw">give back</span> value <span class="c-op">%</span> <span class="c-num">2</span> <span class="c-op">==</span> <span class="c-num">0</span>
+}
+
+<span class="c-com">-- A C# float[]: FREAK changes it in place.</span>
+<span class="c-attr">@extern_callback</span>(<span class="c-str">&quot;C&quot;</span>)
+<span class="c-kw">launch</span> <span class="c-kw">task</span> <span class="c-fn">scale_all</span>(values<span class="c-op">:</span> <span class="c-op">*</span><span class="c-kw">mut</span> c_float, count<span class="c-op">:</span> c_int, by<span class="c-op">:</span> c_float) <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
+    <span class="c-kw">trust me</span> <span class="c-str">&quot;C# passes an array of count floats and holds it for the call&quot;</span> on my honor <span class="c-kw">as</span> .ace {
+        <span class="c-kw">pilot</span> <span class="c-kw">mut</span> index <span class="c-op">=</span> <span class="c-num">0</span>
+        <span class="c-kw">repeat</span> <span class="c-kw">until</span> index <span class="c-op">&gt;=</span> count {
+            <span class="c-kw">pilot</span> slot <span class="c-op">=</span> values.<span class="c-fn">offset</span>(index)
+            slot.<span class="c-fn">write</span>(slot.<span class="c-fn">read</span>() <span class="c-op">*</span> by)
+            index <span class="c-op">+=</span> <span class="c-num">1</span>
+        }
+    }
+}
+
+<span class="c-com">-- Text from C#: UTF-8 bytes and how many there are.</span>
+<span class="c-kw">task</span> <span class="c-fn">text_from</span>(data<span class="c-op">:</span> <span class="c-op">*</span>const tiny, length<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">word</span> {
+    <span class="c-kw">pilot</span> buffer <span class="c-op">=</span> <span class="c-type">ByteBuffer</span><span class="c-op">::</span><span class="c-fn">with_capacity</span>(length)
+    <span class="c-kw">trust me</span> <span class="c-str">&quot;C# passes length readable bytes&quot;</span> on my honor <span class="c-kw">as</span> .ace {
+        <span class="c-kw">pilot</span> <span class="c-kw">mut</span> index <span class="c-op">=</span> <span class="c-num">0</span>
+        <span class="c-kw">repeat</span> <span class="c-kw">until</span> index <span class="c-op">&gt;=</span> length {
+            buffer.<span class="c-fn">write_byte</span>(data.<span class="c-fn">offset</span>(index).<span class="c-fn">read</span>())
+            index <span class="c-op">+=</span> <span class="c-num">1</span>
+        }
+    }
+    <span class="c-kw">pilot</span> text <span class="c-op">=</span> buffer.<span class="c-fn">to_word</span>()
+    buffer.<span class="c-fn">release</span>()
+    <span class="c-kw">give back</span> text
+}
+
+<span class="c-com">-- Text to C#: copied into the caller&#x27;s buffer. Gives back how many bytes the</span>
+<span class="c-com">-- whole text needs, so C# can tell when its buffer was too small.</span>
+<span class="c-kw">task</span> <span class="c-fn">text_into</span>(text<span class="c-op">:</span> <span class="c-type">word</span>, out<span class="c-op">:</span> <span class="c-op">*</span><span class="c-kw">mut</span> tiny, capacity<span class="c-op">:</span> <span class="c-type">int</span>) <span class="c-op">-&gt;</span> <span class="c-type">int</span> {
+    <span class="c-kw">pilot</span> buffer <span class="c-op">=</span> <span class="c-type">ByteBuffer</span><span class="c-op">::</span><span class="c-fn">new</span>()
+    buffer.<span class="c-fn">write_word</span>(text)
+    <span class="c-kw">pilot</span> length <span class="c-op">=</span> buffer.<span class="c-fn">length</span>()
+    <span class="c-kw">trust me</span> <span class="c-str">&quot;C# passes capacity writable bytes&quot;</span> on my honor <span class="c-kw">as</span> .ace {
+        <span class="c-kw">pilot</span> <span class="c-kw">mut</span> index <span class="c-op">=</span> <span class="c-num">0</span>
+        <span class="c-kw">repeat</span> <span class="c-kw">until</span> index <span class="c-op">&gt;=</span> length <span class="c-kw">or</span> index <span class="c-op">&gt;=</span> capacity {
+            out.<span class="c-fn">offset</span>(index).<span class="c-fn">write</span>(buffer.<span class="c-fn">read_byte</span>())
+            index <span class="c-op">+=</span> <span class="c-num">1</span>
+        }
+    }
+    buffer.<span class="c-fn">release</span>()
+    <span class="c-kw">give back</span> length
+}
+
+<span class="c-attr">@extern_callback</span>(<span class="c-str">&quot;C&quot;</span>)
+<span class="c-kw">launch</span> <span class="c-kw">task</span> <span class="c-fn">greet</span>(name<span class="c-op">:</span> <span class="c-op">*</span>const tiny, name_length<span class="c-op">:</span> c_int, out<span class="c-op">:</span> <span class="c-op">*</span><span class="c-kw">mut</span> tiny, capacity<span class="c-op">:</span> c_int) <span class="c-op">-&gt;</span> c_int {
+    <span class="c-kw">pilot</span> greeting <span class="c-op">=</span> <span class="c-str">&quot;Hello, &quot;</span> <span class="c-op">+</span> <span class="c-fn">text_from</span>(name, name_length) <span class="c-op">+</span> <span class="c-str">&quot;!&quot;</span>
+    <span class="c-kw">give back</span> <span class="c-fn">text_into</span>(greeting, out, capacity)
+}
+
+<span class="c-com">-- FREAK calls back into C#.</span>
+<span class="c-attr">@extern_callback</span>(<span class="c-str">&quot;C&quot;</span>)
+<span class="c-kw">launch</span> <span class="c-kw">task</span> <span class="c-fn">count_down</span>(from<span class="c-op">:</span> c_int, tick<span class="c-op">:</span> <span class="c-kw">extern</span> [<span class="c-type">C</span>] <span class="c-kw">task</span>(left<span class="c-op">:</span> c_int) <span class="c-op">-&gt;</span> <span class="c-type">void</span>) <span class="c-op">-&gt;</span> <span class="c-type">void</span> {
+    <span class="c-kw">pilot</span> <span class="c-kw">mut</span> left <span class="c-op">=</span> from
+    <span class="c-kw">repeat</span> <span class="c-kw">until</span> left <span class="c-op">&lt;</span> <span class="c-num">0</span> {
+        <span class="c-kw">trust me</span> <span class="c-str">&quot;C# keeps the callback alive for this call&quot;</span> on my honor <span class="c-kw">as</span> .ace {
+            <span class="c-fn">tick</span>(left)
+        }
+        left <span class="c-op">-=</span> <span class="c-num">1</span>
+    }
+}
+
+<span class="c-com">-- `freak run plugin.fk` runs this to try the tasks out. C# never calls it.</span>
+<span class="c-kw">task</span> <span class="c-fn">main</span>() {
+    <span class="c-kw">say</span> <span class="c-fn">add</span>(<span class="c-num">40</span>, <span class="c-num">2</span>)
+    <span class="c-kw">say</span> <span class="c-fn">is_even</span>(<span class="c-num">7</span>)
+}</code></pre>
+  <div class="ex-out">
+    <div class="ex-out-head">Program output</div>
+    <pre class="stdout"><code>42
+false</code></pre>
+  </div>
+</figure>
+<p>A task is callable from outside when it has both <code>@extern_callback(&quot;C&quot;)</code> and <code>launch</code>. C# calls it under its own name.</p>
+<h3 id="programcs"><code>Program.cs</code><a class="anchor" href="#programcs" aria-label="Link to this section">#</a></h3>
+<div class="codeblock"><span class="code-lang">C#</span><pre class="code"><code>using System.Runtime.InteropServices;
+using System.Text;
+
+Console.WriteLine(Plugin.add(40, 2));
+Console.WriteLine(Plugin.is_even(7));
+
+float[] speeds = { 1f, 2f, 3f };
+Plugin.scale_all(speeds, speeds.Length, 2f);
+Console.WriteLine(string.Join(&quot; &quot;, speeds));
+
+Console.WriteLine(Plugin.Greet(&quot;Takeru&quot;));
+
+Plugin.Tick onTick = left =&gt; Console.WriteLine($&quot;{left}...&quot;);
+Plugin.count_down(3, onTick);
+GC.KeepAlive(onTick);
+
+static class Plugin
+{
+    // Finds plugin.dll on Windows and libplugin.so on Linux.
+    const string Library = &quot;plugin&quot;;
+
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+    public static extern int add(int a, int b);
+
+    // C# expects a 4-byte bool unless told otherwise; c_bool is one byte.
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+    [return: MarshalAs(UnmanagedType.I1)]
+    public static extern bool is_even(int value);
+
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+    public static extern void scale_all([In, Out] float[] values, int count, float by);
+
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+    static extern int greet(byte[] name, int nameLength, [Out] byte[] output, int capacity);
+
+    public static string Greet(string name)
+    {
+        byte[] input = Encoding.UTF8.GetBytes(name);
+        byte[] output = new byte[256];
+        int length = greet(input, input.Length, output, output.Length);
+        if (length &gt; output.Length)
+        {
+            output = new byte[length];
+            greet(input, input.Length, output, output.Length);
+        }
+        return Encoding.UTF8.GetString(output, 0, length);
+    }
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate void Tick(int left);
+
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+    public static extern void count_down(int from, Tick tick);
+}</code></pre></div>
+<h3 id="democsproj"><code>Demo.csproj</code><a class="anchor" href="#democsproj" aria-label="Link to this section">#</a></h3>
+<div class="codeblock"><span class="code-lang">XML</span><pre class="code"><code>&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;
+  &lt;PropertyGroup&gt;
+    &lt;OutputType&gt;Exe&lt;/OutputType&gt;
+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;PlatformTarget&gt;x64&lt;/PlatformTarget&gt;
+  &lt;/PropertyGroup&gt;
+  &lt;ItemGroup&gt;
+    &lt;None Update=&quot;plugin.dll;libplugin.so&quot; CopyToOutputDirectory=&quot;PreserveNewest&quot; /&gt;
+  &lt;/ItemGroup&gt;
+&lt;/Project&gt;</code></pre></div>
+<p>The <code>None</code> line copies the library next to the C# program, which is where <code>DllImport</code> looks for it. <code>net10.0</code> is the current long-term .NET. If you use another version, write that one.</p>
+<h3 id="build-and-run">Build and run<a class="anchor" href="#build-and-run" aria-label="Link to this section">#</a></h3>
+<div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>freak build plugin.fk --shared
+dotnet run</code></pre></div>
+<p>The first command writes <code>plugin.dll</code> on Windows and <code>libplugin.so</code> on Linux, next to <code>plugin.fk</code>. The program prints:</p>
+<div class="codeblock"><pre class="code"><code>42
+False
+2 4 6
+Hello, Takeru!
+3...
+2...
+1...
+0...</code></pre></div>
+<p>After you change <code>plugin.fk</code>, run both commands again.</p>
+<h2 id="the-name-of-the-library">The name of the library<a class="anchor" href="#the-name-of-the-library" aria-label="Link to this section">#</a></h2>
+<p>The library is named after the <code>.fk</code> file. Nothing else decides it, so call it what you like:</p>
+<div class="tablewrap"><table><thead><tr><th>You build</th><th>Windows</th><th>Linux</th></tr></thead><tbody><tr><td><code>plugin.fk</code></td><td><code>plugin.dll</code></td><td><code>libplugin.so</code></td></tr><tr><td><code>radar.fk</code></td><td><code>radar.dll</code></td><td><code>libradar.so</code></td></tr></tbody></table></div>
+<p>C# has to know the name too. To rename the example to <code>radar</code>, change these three places:</p>
+<ol><li>The file: <code>radar.fk</code>, and <code>freak build radar.fk --shared</code>.</li><li><code>Program.cs</code>: <code>const string Library = &quot;radar&quot;;</code>. Leave out <code>lib</code>, <code>.dll</code> and <code>.so</code>, and the same line works on both systems.</li><li><code>Demo.csproj</code>: <code>Update=&quot;radar.dll;libradar.so&quot;</code>.</li></ol>
+<p>To keep the file&#x27;s name and change only the library&#x27;s, use <code>-o</code>: <code>freak build plugin.fk --shared -o radar.dll</code> on Windows, or <code>-o libradar.so</code> on Linux. Steps 2 and 3 stay the same.</p>
+<p>Task names are separate from this. C# finds <code>add</code> because the task is called <code>add</code>, whatever the library is called.</p>
+<h2 id="which-types-to-use">Which types to use<a class="anchor" href="#which-types-to-use" aria-label="Link to this section">#</a></h2>
+<p>Write the C type in every exported task. Plain <code>int</code> and <code>num</code> are refused there.</p>
+<div class="tablewrap"><table><thead><tr><th>FREAK</th><th>C#</th><th>C</th></tr></thead><tbody><tr><td><code>c_int</code></td><td><code>int</code></td><td><code>int</code></td></tr><tr><td><code>c_uint</code></td><td><code>uint</code></td><td><code>unsigned int</code></td></tr><tr><td><code>c_isize</code></td><td><code>nint</code></td><td><code>intptr_t</code></td></tr><tr><td><code>c_float</code></td><td><code>float</code></td><td><code>float</code></td></tr><tr><td><code>c_double</code></td><td><code>double</code></td><td><code>double</code></td></tr><tr><td><code>c_uchar</code></td><td><code>byte</code></td><td><code>unsigned char</code></td></tr><tr><td><code>c_bool</code></td><td><code>bool</code> with <code>[MarshalAs(UnmanagedType.I1)]</code></td><td><code>bool</code></td></tr><tr><td><code>*mut c_float</code></td><td><code>float[]</code></td><td><code>float *</code></td></tr><tr><td><code>*const tiny</code></td><td><code>byte[]</code></td><td><code>const unsigned char *</code></td></tr><tr><td><code>extern [C] task(left: c_int) -&gt; void</code></td><td>a delegate</td><td><code>void (*)(int)</code></td></tr></tbody></table></div>
+<p><code>word</code>, <code>List</code> and shapes can&#x27;t cross on their own:</p>
+<ul><li><strong>Text</strong> goes as UTF-8 bytes and a length. <code>text_from</code> and <code>text_into</code> above do both directions, so you can copy them.</li><li><strong>A list of numbers</strong> goes as an array and a count, like <code>scale_all</code>.</li><li><strong>A shape</strong> goes as its separate fields. A Unity <code>Vector3</code> is three <code>c_float</code> parameters, or a <code>float[]</code>.</li></ul>
+<p>A whole number that doesn&#x27;t fit its C type ends the process instead of being cut short. Floats round, as in C.</p>
+<h2 id="unity">Unity<a class="anchor" href="#unity" aria-label="Link to this section">#</a></h2>
+<div class="callout note"><div class="callout-title">Note</div><p>The library and the C# calls are tested with .NET on Linux and Windows. They have not been tried inside the Unity editor yet.</p></div>
+<ol><li>Build the library and put it in <code>Assets/Plugins/x86_64/</code>. Select it in Unity and check that the right platform is ticked.</li><li>Use the same <code>[DllImport]</code> lines in a script:</li></ol>
+<div class="codeblock"><span class="code-lang">C#</span><pre class="code"><code>using System.Runtime.InteropServices;
+using UnityEngine;
+
+public class FreakPlugin : MonoBehaviour
+{
+    [DllImport(&quot;plugin&quot;, CallingConvention = CallingConvention.Cdecl)]
+    static extern int add(int a, int b);
+
+    void Start() { Debug.Log(add(40, 2)); }
+}</code></pre></div>
+<p>Unity keeps a library loaded until the editor closes. Close Unity before you rebuild it, or give each build a new name with <code>-o</code> and use that name in <code>DllImport</code> too.</p>
+<p>With IL2CPP, a C# method that FREAK calls must be <code>static</code> and marked <code>[AOT.MonoPInvokeCallback(typeof(Tick))]</code>.</p>
+<h2 id="things-to-know">Things to know<a class="anchor" href="#things-to-know" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>A panic ends the whole process</strong>, the C# program or the Unity editor included. An index out of range is a panic, so check what C# gives you before you use it.</li><li><strong>Pointers from C# are only good during the call.</strong> Copy what you want to keep.</li><li><strong>Keep a delegate alive</strong> while FREAK can call it. That is what <code>GC.KeepAlive</code> does in the example.</li><li>Call the library from one thread at a time.</li><li><code>say</code> writes to standard output, which Unity&#x27;s Console doesn&#x27;t show. Pass in a C# method and call that instead, as <code>count_down</code> does.</li><li>Only the file you build exports tasks. For a task in an imported file, write a small launched task in the main file that calls it.</li><li>A task can&#x27;t have a name the C library uses, such as <code>open</code>, <code>close</code> or <code>read</code>. Give it a prefix.</li></ul>
+<h2 id="when-it-does-not-work">When it does not work<a class="anchor" href="#when-it-does-not-work" aria-label="Link to this section">#</a></h2>
+<div class="tablewrap"><table><thead><tr><th>C# says</th><th>Cause</th></tr></thead><tbody><tr><td><code>DllNotFoundException</code></td><td>The library isn&#x27;t next to the program, or the name in <code>DllImport</code> isn&#x27;t the file name without <code>lib</code> and the ending</td></tr><tr><td><code>EntryPointNotFoundException</code></td><td>The task is missing <code>launch</code> or <code>@extern_callback(&quot;C&quot;)</code>, or the name is spelled differently</td></tr><tr><td><code>BadImageFormatException</code></td><td>The C# program runs as 32-bit. Build it for x64</td></tr></tbody></table></div>
+<h2 id="build-options">Build options<a class="anchor" href="#build-options" aria-label="Link to this section">#</a></h2>
+<p><code>-o FILE</code> picks another place for the library. <code>--opt=N</code>, <code>--lto</code> and <code>-g</code> work as they do for programs. See the <a href="cli.html">compiler CLI</a>. For the other direction, FREAK calling a C library, see <a href="ffi.html">extern &amp; FFI</a>.</p>
+    </article>
+    <footer class="pagefoot">
+      <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
+      133/133 examples match their reviewed expected output. Illustrative snippets
+      are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
+      <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
+    </footer>
+  </main>
+  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#a-complete-example">A complete example</a></li><li><a href="#the-name-of-the-library">The name of the library</a></li><li><a href="#which-types-to-use">Which types to use</a></li><li><a href="#unity">Unity</a></li><li><a href="#things-to-know">Things to know</a></li><li><a href="#when-it-does-not-work">When it does not work</a></li><li><a href="#build-options">Build options</a></li></ul></aside>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

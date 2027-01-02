@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>extern &amp; FFI &middot; FREAK docs</title>
-<meta name="description" content="Since 0.16.0 V3 calls functions in C shared libraries through extern [C] { } blocks. The older one-line extern task still works for symbols the program already links.">
+<meta name="description" content="Since 0.16.0 V3 calls functions in C shared libraries through extern [C] { } blocks. The older one-line extern task still works for symbols the program already links. To call FREAK from C# or C, see [Shared libraries](shared-libraries.html).">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff64c8'/><stop offset='1' stop-color='%233cb4ff'/></linearGradient></defs><rect width='32' height='32' rx='7' fill='url(%23g)'/><path d='M11 8h11v4h-7v4h6v4h-6v8h-4z' fill='%23fff'/></svg>">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -58,6 +58,7 @@
 <li><a href="console.html">Coloured output</a></li>
 <li><a href="anime-layer.html">Anime layer</a></li>
 <li><a href="ffi.html" class="active">extern & FFI</a></li>
+<li><a href="shared-libraries.html">Shared libraries & C#</a></li>
 </ul></div>
 <div class="nav-group"><div class="nav-group-title">Reference</div><ul>
 <li><a href="stdlib.html">Standard library</a></li>
@@ -70,7 +71,7 @@
   <main id="main">
     <article class="prose">
 <h1 id="extern-ffi">extern &amp; FFI<a class="anchor" href="#extern-ffi" aria-label="Link to this section">#</a></h1>
-<p class="lede">Since 0.16.0 V3 calls functions in C shared libraries through <code>extern [C] { }</code> blocks. The older one-line <code>extern task</code> still works for symbols the program already links.</p>
+<p class="lede">Since 0.16.0 V3 calls functions in C shared libraries through <code>extern [C] { }</code> blocks. The older one-line <code>extern task</code> still works for symbols the program already links. To call FREAK from C# or C, see <a href="shared-libraries.html">Shared libraries</a>.</p>
 <h2 id="c-library-blocks">C library blocks<a class="anchor" href="#c-library-blocks" aria-label="Link to this section">#</a></h2>
 <p class="snippet-note"><small>Illustrative snippet; not independently verified. Use the badged executable examples for tested programs.</small></p>
 <div class="codeblock"><span class="code-lang">FREAK</span><pre class="code"><code><span class="c-kw">use</span> std<span class="c-op">::</span>ffi
@@ -186,7 +187,7 @@ Takeru
     </article>
     <footer class="pagefoot">
       <p>Badged executable examples were compiled and run with the released <strong>freak 0.17.0 (Takemikazuchi)</strong>.
-      132/132 examples match their reviewed expected output. Illustrative snippets
+      133/133 examples match their reviewed expected output. Illustrative snippets
       are labelled separately. Regenerate with <code>python tools/refresh.py</code>.</p>
       <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>

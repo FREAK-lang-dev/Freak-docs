@@ -779,5 +779,10 @@
     "stdout_any_of": [
       "Chizuru\nMeiya\nSumika\n4"
     ]
+  },
+  "shared_plugin": {
+    "stdout_any_of": [
+      "42\nfalse"
+    ]
   }
 }
