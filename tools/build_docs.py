@@ -67,6 +67,7 @@ NAV = [
         ("console", "Coloured output"),
         ("anime-layer", "Anime layer"),
         ("ffi", "extern & FFI"),
+        ("shared-libraries", "Shared libraries & C#"),
     ]),
     ("Reference", [
         ("stdlib", "Standard library"),
@@ -624,7 +625,7 @@ def render_blocks(lines: list[str], data: dict, headings: list, search_rows: lis
             code = "\n".join(block)
             buffer_text.append(code)
             rendered = highlight_fk(code) if lang == "fk" else html.escape(code)
-            label = {"fk": "FREAK", "sh": "shell", "text": "", "toml": "TOML"}.get(lang, lang)
+            label = {"fk": "FREAK", "sh": "shell", "text": "", "toml": "TOML", "csharp": "C#", "xml": "XML"}.get(lang, lang)
             tag = f'<span class="code-lang">{label}</span>' if label else ""
             if lang == 'fk':
                 out.append('<p class="snippet-note"><small>Illustrative snippet; not independently verified. '

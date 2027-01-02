@@ -1,6 +1,6 @@
 # extern & FFI
 
-> Since 0.16.0 V3 calls functions in C shared libraries through `extern [C] { }` blocks. The older one-line `extern task` still works for symbols the program already links.
+> Since 0.16.0 V3 calls functions in C shared libraries through `extern [C] { }` blocks. The older one-line `extern task` still works for symbols the program already links. To call FREAK from C# or C, see [Shared libraries](shared-libraries.html).
 
 ## C library blocks
 
