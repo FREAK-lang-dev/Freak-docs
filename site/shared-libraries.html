@@ -229,7 +229,7 @@ static class Plugin
 <div class="codeblock"><span class="code-lang">XML</span><pre class="code"><code>&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;
   &lt;PropertyGroup&gt;
     &lt;OutputType&gt;Exe&lt;/OutputType&gt;
-    &lt;TargetFramework&gt;net8.0&lt;/TargetFramework&gt;
+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
     &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
     &lt;PlatformTarget&gt;x64&lt;/PlatformTarget&gt;
   &lt;/PropertyGroup&gt;
@@ -237,7 +237,7 @@ static class Plugin
     &lt;None Update=&quot;plugin.dll;libplugin.so&quot; CopyToOutputDirectory=&quot;PreserveNewest&quot; /&gt;
   &lt;/ItemGroup&gt;
 &lt;/Project&gt;</code></pre></div>
-<p>The <code>None</code> line copies the library next to the C# program, which is where <code>DllImport</code> looks for it.</p>
+<p>The <code>None</code> line copies the library next to the C# program, which is where <code>DllImport</code> looks for it. <code>net10.0</code> is the current long-term .NET. If you use another version, write that one.</p>
 <h3 id="build-and-run">Build and run<a class="anchor" href="#build-and-run" aria-label="Link to this section">#</a></h3>
 <div class="codeblock"><span class="code-lang">shell</span><pre class="code"><code>freak build plugin.fk --shared
 dotnet run</code></pre></div>

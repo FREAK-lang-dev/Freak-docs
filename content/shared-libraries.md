@@ -81,7 +81,7 @@ static class Plugin
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
@@ -92,7 +92,8 @@ static class Plugin
 ```
 
 The `None` line copies the library next to the C# program, which is where
-`DllImport` looks for it.
+`DllImport` looks for it. `net10.0` is the current long-term .NET. If you use
+another version, write that one.
 
 ### Build and run
 
