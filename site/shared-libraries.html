@@ -74,7 +74,7 @@
 <p class="lede"><code>freak build --shared</code> turns a FREAK file into a <code>.dll</code> or <code>.so</code> that C#, Unity or C can load. This page is a complete C# program that calls FREAK.</p>
 <p>It needs FREAK 0.17.0 or newer, on Windows or Linux, x64. macOS <code>.dylib</code> files can&#x27;t be built yet.</p>
 <h2 id="a-complete-example">A complete example<a class="anchor" href="#a-complete-example" aria-label="Link to this section">#</a></h2>
-<p>Put these three files in one folder.</p>
+<p>Put these three files in one folder. The library doesn&#x27;t have to be called <code>plugin</code>: <a href="#the-name-of-the-library">pick your own name</a>.</p>
 <h3 id="pluginfk"><code>plugin.fk</code><a class="anchor" href="#pluginfk" aria-label="Link to this section">#</a></h3>
 <figure class="example">
   <figcaption>
@@ -251,6 +251,13 @@ Hello, Takeru!
 1...
 0...</code></pre></div>
 <p>After you change <code>plugin.fk</code>, run both commands again.</p>
+<h2 id="the-name-of-the-library">The name of the library<a class="anchor" href="#the-name-of-the-library" aria-label="Link to this section">#</a></h2>
+<p>The library is named after the <code>.fk</code> file. Nothing else decides it, so call it what you like:</p>
+<div class="tablewrap"><table><thead><tr><th>You build</th><th>Windows</th><th>Linux</th></tr></thead><tbody><tr><td><code>plugin.fk</code></td><td><code>plugin.dll</code></td><td><code>libplugin.so</code></td></tr><tr><td><code>radar.fk</code></td><td><code>radar.dll</code></td><td><code>libradar.so</code></td></tr></tbody></table></div>
+<p>C# has to know the name too. To rename the example to <code>radar</code>, change these three places:</p>
+<ol><li>The file: <code>radar.fk</code>, and <code>freak build radar.fk --shared</code>.</li><li><code>Program.cs</code>: <code>const string Library = &quot;radar&quot;;</code>. Leave out <code>lib</code>, <code>.dll</code> and <code>.so</code>, and the same line works on both systems.</li><li><code>Demo.csproj</code>: <code>Update=&quot;radar.dll;libradar.so&quot;</code>.</li></ol>
+<p>To keep the file&#x27;s name and change only the library&#x27;s, use <code>-o</code>: <code>freak build plugin.fk --shared -o radar.dll</code> on Windows, or <code>-o libradar.so</code> on Linux. Steps 2 and 3 stay the same.</p>
+<p>Task names are separate from this. C# finds <code>add</code> because the task is called <code>add</code>, whatever the library is called.</p>
 <h2 id="which-types-to-use">Which types to use<a class="anchor" href="#which-types-to-use" aria-label="Link to this section">#</a></h2>
 <p>Write the C type in every exported task. Plain <code>int</code> and <code>num</code> are refused there.</p>
 <div class="tablewrap"><table><thead><tr><th>FREAK</th><th>C#</th><th>C</th></tr></thead><tbody><tr><td><code>c_int</code></td><td><code>int</code></td><td><code>int</code></td></tr><tr><td><code>c_uint</code></td><td><code>uint</code></td><td><code>unsigned int</code></td></tr><tr><td><code>c_isize</code></td><td><code>nint</code></td><td><code>intptr_t</code></td></tr><tr><td><code>c_float</code></td><td><code>float</code></td><td><code>float</code></td></tr><tr><td><code>c_double</code></td><td><code>double</code></td><td><code>double</code></td></tr><tr><td><code>c_uchar</code></td><td><code>byte</code></td><td><code>unsigned char</code></td></tr><tr><td><code>c_bool</code></td><td><code>bool</code> with <code>[MarshalAs(UnmanagedType.I1)]</code></td><td><code>bool</code></td></tr><tr><td><code>*mut c_float</code></td><td><code>float[]</code></td><td><code>float *</code></td></tr><tr><td><code>*const tiny</code></td><td><code>byte[]</code></td><td><code>const unsigned char *</code></td></tr><tr><td><code>extern [C] task(left: c_int) -&gt; void</code></td><td>a delegate</td><td><code>void (*)(int)</code></td></tr></tbody></table></div>
@@ -286,7 +293,7 @@ public class FreakPlugin : MonoBehaviour
       <p>V4 boxes were checked against V4 in v0.17.0, built from <strong>04a87dccdf</strong> (2026-12-29); 63/63 V4 examples match their reviewed expectation. Regenerate with <code>python tools/refresh.py</code>.</p>
     </footer>
   </main>
-  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#a-complete-example">A complete example</a></li><li><a href="#which-types-to-use">Which types to use</a></li><li><a href="#unity">Unity</a></li><li><a href="#things-to-know">Things to know</a></li><li><a href="#when-it-does-not-work">When it does not work</a></li><li><a href="#build-options">Build options</a></li></ul></aside>
+  <aside class="toc"><div class="toc-title">On this page</div><ul><li><a href="#a-complete-example">A complete example</a></li><li><a href="#the-name-of-the-library">The name of the library</a></li><li><a href="#which-types-to-use">Which types to use</a></li><li><a href="#unity">Unity</a></li><li><a href="#things-to-know">Things to know</a></li><li><a href="#when-it-does-not-work">When it does not work</a></li><li><a href="#build-options">Build options</a></li></ul></aside>
 </div>
 <script src="assets/search-index.js"></script>
 <script src="assets/app.js"></script>

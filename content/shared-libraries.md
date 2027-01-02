@@ -7,7 +7,8 @@ files can't be built yet.
 
 ## A complete example
 
-Put these three files in one folder.
+Put these three files in one folder. The library doesn't have to be called
+`plugin`: [pick your own name](#the-name-of-the-library).
 
 ### `plugin.fk`
 
@@ -117,6 +118,31 @@ Hello, Takeru!
 ```
 
 After you change `plugin.fk`, run both commands again.
+
+## The name of the library
+
+The library is named after the `.fk` file. Nothing else decides it, so call it
+what you like:
+
+| You build | Windows | Linux |
+|---|---|---|
+| `plugin.fk` | `plugin.dll` | `libplugin.so` |
+| `radar.fk` | `radar.dll` | `libradar.so` |
+
+C# has to know the name too. To rename the example to `radar`, change these
+three places:
+
+1. The file: `radar.fk`, and `freak build radar.fk --shared`.
+2. `Program.cs`: `const string Library = "radar";`. Leave out `lib`, `.dll` and
+   `.so`, and the same line works on both systems.
+3. `Demo.csproj`: `Update="radar.dll;libradar.so"`.
+
+To keep the file's name and change only the library's, use `-o`:
+`freak build plugin.fk --shared -o radar.dll` on Windows, or
+`-o libradar.so` on Linux. Steps 2 and 3 stay the same.
+
+Task names are separate from this. C# finds `add` because the task is called
+`add`, whatever the library is called.
 
 ## Which types to use
 
