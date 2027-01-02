@@ -86,7 +86,7 @@ static class Plugin
     <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="*plugin.dll;*plugin.so" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="plugin.dll;libplugin.so" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
 ```
@@ -170,7 +170,8 @@ public class FreakPlugin : MonoBehaviour
 ```
 
 Unity keeps a library loaded until the editor closes. Close Unity before you
-rebuild it, or give each build a new name with `-o`.
+rebuild it, or give each build a new name with `-o` and use that name in
+`DllImport` too.
 
 With IL2CPP, a C# method that FREAK calls must be `static` and marked
 `[AOT.MonoPInvokeCallback(typeof(Tick))]`.
