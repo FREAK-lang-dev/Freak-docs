@@ -234,7 +234,7 @@ static class Plugin
     &lt;PlatformTarget&gt;x64&lt;/PlatformTarget&gt;
   &lt;/PropertyGroup&gt;
   &lt;ItemGroup&gt;
-    &lt;None Include=&quot;*plugin.dll;*plugin.so&quot; CopyToOutputDirectory=&quot;PreserveNewest&quot; /&gt;
+    &lt;None Update=&quot;plugin.dll;libplugin.so&quot; CopyToOutputDirectory=&quot;PreserveNewest&quot; /&gt;
   &lt;/ItemGroup&gt;
 &lt;/Project&gt;</code></pre></div>
 <p>The <code>None</code> line copies the library next to the C# program, which is where <code>DllImport</code> looks for it.</p>
@@ -270,7 +270,7 @@ public class FreakPlugin : MonoBehaviour
 
     void Start() { Debug.Log(add(40, 2)); }
 }</code></pre></div>
-<p>Unity keeps a library loaded until the editor closes. Close Unity before you rebuild it, or give each build a new name with <code>-o</code>.</p>
+<p>Unity keeps a library loaded until the editor closes. Close Unity before you rebuild it, or give each build a new name with <code>-o</code> and use that name in <code>DllImport</code> too.</p>
 <p>With IL2CPP, a C# method that FREAK calls must be <code>static</code> and marked <code>[AOT.MonoPInvokeCallback(typeof(Tick))]</code>.</p>
 <h2 id="things-to-know">Things to know<a class="anchor" href="#things-to-know" aria-label="Link to this section">#</a></h2>
 <ul><li><strong>A panic ends the whole process</strong>, the C# program or the Unity editor included. An index out of range is a panic, so check what C# gives you before you use it.</li><li><strong>Pointers from C# are only good during the call.</strong> Copy what you want to keep.</li><li><strong>Keep a delegate alive</strong> while FREAK can call it. That is what <code>GC.KeepAlive</code> does in the example.</li><li>Call the library from one thread at a time.</li><li><code>say</code> writes to standard output, which Unity&#x27;s Console doesn&#x27;t show. Pass in a C# method and call that instead, as <code>count_down</code> does.</li><li>Only the file you build exports tasks. For a task in an imported file, write a small launched task in the main file that calls it.</li><li>A task can&#x27;t have a name the C library uses, such as <code>open</code>, <code>close</code> or <code>read</code>. Give it a prefix.</li></ul>
